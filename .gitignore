@@ -1,0 +1,18 @@
+# Large binary assets — excluded from Git (track externally or via Git LFS)
+*.zip
+*.rar
+*.glb
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Node / build
+node_modules/
+dist/
+build/
+*.log
