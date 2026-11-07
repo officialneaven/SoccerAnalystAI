@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model + Stadium 3D — MU vs Arsenal</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1d12;font-family:system-ui,sans-serif}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  #hud{position:fixed;left:12px;top:12px;color:#fff;background:linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,.45));padding:10px 14px;border-radius:10px;max-width:340px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  #hud h1{font-size:16px;margin:0 0 4px;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+  #hud p{font-size:13px;margin:4px 0;color:#d8e6da}
+  #hud .note{font-size:12px;color:#a9c2ad}
+  #status{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;background:rgba(0,0,0,.7);padding:14px 20px;border-radius:10px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  #btns{position:fixed;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  #btns button{background:linear-gradient(180deg,rgba(30,30,30,.75),rgba(0,0,0,.6));color:#fff;border:1px solid #55765c;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.45);transition:box-shadow .2s}
+  #btns button:hover{box-shadow:0 0 16px rgba(255,255,255,.35),0 2px 10px rgba(0,0,0,.45)}
+  #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  #labels .plabel{position:absolute;left:0;top:0;white-space:nowrap;color:#fff;font-weight:700;font-size:15px;text-shadow:0 0 8px rgba(0,0,0,.95),0 2px 4px rgba(0,0,0,.9)}
+#btns select{background:linear-gradient(180deg,rgba(30,30,30,.75),rgba(0,0,0,.6));color:#fff;border:1px solid #55765c;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px;max-width:220px}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"./libs/three.module.js",
+  "three/addons/":"./libs/"
+}}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="labels"></div>
+<script>
+  // Chẩn đoán sớm: script thường, không cần thư viện. Nếu ba thấy dòng này
+  // mà không thấy gì thêm thì trình xem file đã chặn JavaScript hoặc WebGL.
+  window.__vizErr = [];
+  window.addEventListener('error', function (e) {
+    var el = document.getElementById('status');
+    if (el) el.textContent = 'Lỗi khi chạy: ' + (e.message || e.error);
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var el = document.getElementById('status');
+    if (el) el.textContent = 'Lỗi khi tải mô hình: ' + (e.reason && e.reason.message ? e.reason.message : e.reason);
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    var el = document.getElementById('status');
+    if (el) el.textContent = 'JavaScript đang chạy, đang chuẩn bị 3D…';
+  });
+</script>
+<div id="hud">
+  <h1>MU vs Arsenal — Model + Stadium 3D</h1>
+  <p>Đội hình 4-2-3-1, cầu thủ xương khớp từ repo football-match-viewer, sân Hòa Xuân.</p>
+  <p class="note">Tỉ lệ thật: cầu thủ cao 1,78m, sân 110×68m. Màu áo demo để phân biệt 2 đội (MU đỏ, Arsenal trắng), chưa phải áo đấu chính thức. Kéo để xoay, lăn để zoom.</p>
+  <p class="note" id="counts">Đang tải mô hình…</p>
+</div>
+<div id="btns">
+  <button id="btnCam">Góc truyền hình</button>
+  <button id="btnFollow">Theo bóng</button>
+  <button id="btnSide">Dọc sân</button>
+  <button id="btnClose">Gần cầu thủ</button>
+  <button id="btnNames">Tên: Bật</button>
+  <button id="btnSpin">Xoay quanh sân</button>
+  <select id="animSel" title="Dong tac cho cau thu"><option value="">Dong tac: Dung yen</option></select>
+</div>
+<div id="status">Đang tải mô hình 3D…</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
