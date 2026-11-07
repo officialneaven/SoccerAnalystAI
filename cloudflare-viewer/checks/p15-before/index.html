@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MU vs Arsenal — Mô phỏng FULL TRẬN (engine L5b+§1, seed 8)</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#87a6c4;font-family:system-ui,sans-serif}
+  #app{position:fixed;inset:0}
+  #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .plabel{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;color:#fff;text-align:center;pointer-events:none}
+  .plabel .nm{font-size:11px;font-weight:800;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap}
+  .plabel .ac{font-size:8px;color:#ffe27a;text-shadow:0 1px 3px #000,0 0 5px #000;white-space:nowrap}
+  .plabel .ph{font-size:8px;color:#a8d8ff;text-shadow:0 1px 3px #000,0 0 5px #000;white-space:nowrap}
+  .plabel .oc{font-size:8px;font-weight:800;text-shadow:0 1px 3px #000,0 0 5px #000;white-space:nowrap}
+  .plabel .err{font-size:8px;color:#ff6b6b;text-shadow:0 1px 3px #000;white-space:nowrap}
+  #squad{color:#fff;padding:6px 8px;display:flex;align-items:stretch;gap:8px}
+  #squad .squad-head{min-width:84px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding-right:8px;border-right:1px solid rgba(255,255,255,.18)}
+  #squad .squad-title{font-size:12px;font-weight:800}
+  #squad .squad-team{font-size:10px;color:#ffd166}
+  #squad .team-btns{display:flex;gap:4px}
+  #squad .team-btn{background:#1e3a24;color:#fff;border:1px solid #55765c;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px}
+  #squad .team-btn.active{border-color:#fff}
+  #squad .team{display:flex;gap:4px;flex:1;align-items:stretch}
+  #squad .chip{flex:1;min-width:0;text-align:center;background:rgba(255,255,255,.06);border-radius:6px;padding:3px 2px}
+  #squad .chip .num{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:50%;font-size:10px;font-weight:800;color:#fff}
+  #squad .chip .pos{font-size:9px;color:#ffd166;font-weight:700}
+  #squad .chip .who{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #squad .chip .segs{display:flex;gap:1px;justify-content:center;margin-top:2px}
+  #squad .chip .segs span{width:8px;height:3px;background:#fff}
+  #squad .chip .segs span.off{background:transparent;border:1px solid rgba(255,255,255,.45);box-sizing:border-box}
+  #hud{position:fixed;left:12px;top:12px;z-index:10;background:rgba(0,0,0,.62);color:#fff;border-radius:12px;padding:8px 10px;max-width:440px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+  #hud h1{font-size:13px;margin:0 0 4px}
+  #hud p{font-size:11px;margin:3px 0;color:#d7e3d8}
+  #hud .warn{color:#ffd166;font-weight:700}
+  #bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(10,14,20,.88);box-shadow:0 -6px 24px rgba(0,0,0,.45)}
+  #ctrl{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:8px 12px;color:#fff}
+  #ctrl .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  #ctrl button{background:#1e3a24;color:#fff;border:1px solid #55765c;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12px}
+  #ctrl button.active{border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.45)}
+  #scrub{flex:1;accent-color:#34c759;cursor:pointer}
+  #tlabel{font-size:12px;min-width:150px}
+  #phaselabel{font-size:12px;color:#ffd166}
+  #eventlabel{font-size:12px;color:#a8d8ff}
+  #status{font-size:11px;color:#ffb3b3}
+</style>
+<script type="importmap">
+{"imports":{"three":"./libs/three.module.js","three/addons/":"./libs/"}}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="labels"></div>
+<div id="hud">
+  <div style="display:flex;gap:8px;align-items:center"><h1 style="flex:1">MU vs Arsenal — Mô phỏng FULL TRẬN (engine L5b+§1, seed 8)</h1><button id="hudToggle" style="background:#1e3a24;color:#fff;border:1px solid #55765c;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12px">Mở rộng</button></div>
+  <p class="warn">MÔ PHỎNG FULL TRẬN — KHÔNG PHẢI TRẬN THẬT: engine L5b + AMEND-D §1 (DAMP-LEAD; §2/§3 chưa làm) mô phỏng từ fixture FM84 (seed 8), tỉ số chung cuộc MU 2–2 Arsenal. Chuyển động + bóng đúng timeline engine. Pose v1: chuyền/dẫn/xoạc/sút/ném biên dùng clip thật; xoạc trượt đất hạ hông + nghiêng người theo dữ liệu RIG; tackle đứng chưa có clip nên dùng dáng chạy (gap đã biết); GK dive chưa làm.</p>
+  <div id="hudDetail" style="display:none">
+  <p>Trận full 90 phút, 4 bàn thắng (Šeško 8:18, Fernandes 27:57, Rice 66:18, Saka 86:31 đá phạt). Timeline 1 khung hình/giây, viewer nội suy mượt ở runtime (cùng công thức exporter 10fps dùng offline). Tỉ số trực tiếp hiện ở thanh điều khiển; nút dưới cùng nhảy thẳng tới trước mỗi bàn 10 giây. Camera khóa 3 góc cố định — Truyền hình (bám theo bóng), Trên cao, Cận cảnh — chọn bằng nút Góc xem; không xoay tự do. Xoay ngang điện thoại để xem đủ sân. Arsenal mặc áo vàng sân khách cho khỏi trùng áo đỏ MU; đã bật bóng đổ dưới chân cầu thủ.</p>
+  <p>Năng lượng xem ở <b>bảng Squad dưới cùng</b> (mức demo xoay vòng, không phải số thật — gap đã biết; timeline có mang energy thật từng frame nhưng demo chưa đọc nó), vạch 4 nấc tách rời màu trắng — 4/3/2/1 nấc = Tràn đầy / Bình thường / Đuối sức / Kiệt sức (ngưỡng file 67). Tên trên sân không còn gauge đi kèm.</p>
+  <p>Dưới tên mỗi cầu thủ đang làm động tác: <b>pha</b> REACT (tiếp cận) → ACT (đang làm) → FINISH (hồi phục) và <b>kết quả</b> ✓ THÀNH CÔNG / ✗ THẤT BẠI / ? CHƯA RÕ. Kết quả ở demo này suy theo luật demo cho timeline mẫu (chuỗi mắt xích + ghi chú event), không phải cờ trận thật file 54. Chi tiết từng động tác xem file action-atlas-atomic.md.</p>
+  <p>Luật kỷ luật clip: một hành động chỉ map đúng clip khớp tư thế của nó; không khớp thì ghi THIẾU, cấm lấy clip gần giống thay thế (đặc biệt cấm lấy Tackle làm trượt đất).</p>
+  </div>
+  <p id="status">Đang tải sân + cầu thủ + timeline…</p>
+</div>
+<div id="bottom"><div id="ctrl">
+  <div class="row">
+    <button id="btnPlay">⏸ Tạm dừng</button>
+    <button data-speed="0.5">0.5x</button>
+    <button data-speed="1" class="active">1x</button>
+    <button data-speed="2">2x</button>
+    <button data-speed="4">4x</button>
+    <span style="margin-left:6px;color:#9fb89f;font-size:12px">Góc xem:</span>
+    <button data-camview="tv" class="active">📺 Truyền hình</button>
+    <button data-camview="overhead">🛰 Trên cao</button>
+    <button data-camview="closeup">🔍 Cận cảnh</button>
+    <span id="tlabel">t = 0:00 / 90:00</span>
+    <span id="scorelabel" style="font-size:13px;font-weight:800;color:#fff">MU 0–0 ARS</span>
+    <span id="phaselabel">Triển khai bóng</span>
+    <input id="scrub" type="range" min="0" max="1000" value="0">
+  </div>
+  <div class="row"><span id="eventlabel">Sự kiện: —</span><span id="syncnote" style="font-size:11px;color:#ff9a9a"></span></div>
+  <div class="row">Nhảy tới bàn thắng: <span id="goals"></span></div>
+</div>
+<div id="squad"></div></div>
+<script type="module" src="./demo-timeline.js"></script>
+</body>
+</html>

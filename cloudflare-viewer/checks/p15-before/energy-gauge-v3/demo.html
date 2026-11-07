@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Energy Gauge — ngắn, 4 nấc tách rời, trắng hết, không tia sét</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b1220;color:#e5e7eb;padding:24px}
+h1{font-size:20px} p{color:#9ca3af}
+.grid{display:flex;gap:20px;flex-wrap:wrap}
+.card{background:#111827;border:1px solid #374151;border-radius:16px;padding:16px;text-align:center;width:150px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.card b{display:block;margin-top:8px}.range{color:#9ca3af;font-size:13px}
+.segs{display:flex;gap:4px}.seg{width:14px;height:20px;border-radius:4px;background:#1f2937;border:1.5px solid #4b5563}.seg.on{background:#fff;border-color:#fff;box-shadow:0 0 6px rgba(255,255,255,.6)}
+input[type=range]{width:240px}
+</style></head>
+<body>
+<h1>Energy Gauge — ngắn, 4 nấc, trắng hết</h1>
+<p>Phân biệt bằng số nấc trắng tách rời, không phân biệt bằng màu, không tia sét: 4 nấc = Tràn đầy, 3 = Bình thường, 2 = Đuối sức, 1 = Kiệt sức. Thanh ngắn 60x24.</p>
+<div class="grid">
+<div class="card"><img src="energy-full-v3.svg" alt="Tràn đầy"><b>Tràn đầy</b><div class="range">75-100 • 4/4</div></div>
+<div class="card"><img src="energy-normal-v3.svg" alt="Bình thường"><b>Bình thường</b><div class="range">50-75 • 3/4</div></div>
+<div class="card"><img src="energy-tired-v3.svg" alt="Đuối sức"><b>Đuối sức</b><div class="range">25-50 • 2/4</div></div>
+<div class="card"><img src="energy-exhausted-v3.svg" alt="Kiệt sức"><b>Kiệt sức</b><div class="range">0-25 • 1/4</div></div>
+</div>
+<h2>Thử trực tiếp</h2>
+<p><img id="live" src="energy-full-v3.svg" alt="Energy gauge thử trực tiếp" style="background:#111827;padding:8px;border-radius:12px"></p>
+<p><input id="v" type="range" min="0" max="100" value="100"> <span id="out">100 — Tràn đầy • 4/4 vạch</span></p>
+<script>
+const v=document.getElementById('v'),o=document.getElementById('out'),img=document.getElementById('live');
+function st(x){return x>=75?['Tràn đầy','energy-full-v3.svg',4]:x>=50?['Bình thường','energy-normal-v3.svg',3]:x>=25?['Đuối sức','energy-tired-v3.svg',2]:['Kiệt sức','energy-exhausted-v3.svg',1];}
+v.oninput=()=>{const x=+v.value,s=st(x);img.src=s[1];o.textContent=x+' — '+s[0]+' • '+s[2]+'/4 vạch';};
+</script>
+</body></html>

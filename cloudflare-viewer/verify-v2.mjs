@@ -1,0 +1,21 @@
+// Verify v2: longer timeouts (shadows make software rendering slow).
+import { chromium } from '/home/hatch/tools/pw/node_modules/playwright/index.mjs';
+const browser = await chromium.launch({ args: ['--disable-gpu', '--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message.split('\n')[0]));
+page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 200)); });
+await page.goto('http://127.0.0.1:8893/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+await page.waitForFunction(() => window.__demo && window.__demo.ready, null, { timeout: 180000 });
+console.log('title:', await page.title());
+console.log('status:', (await page.locator('#status').textContent()).slice(0, 100));
+console.log('goal buttons:', await page.locator('#goals button').count());
+await page.screenshot({ path: '/home/hatch/workspace/SoccerAnalystAI/cloudflare-viewer/checks/v2-t0.jpg', timeout: 180000 });
+console.log('shot t0 ok');
+await page.evaluate(() => window.__demo.seek(2000));
+await page.waitForTimeout(2000);
+console.log('score at t=2000:', await page.locator('#scorelabel').textContent());
+await page.screenshot({ path: '/home/hatch/workspace/SoccerAnalystAI/cloudflare-viewer/checks/v2-t2000.jpg', timeout: 180000 });
+console.log('shot t2000 ok');
+console.log('ERRORS:', errors.length ? errors.join('\n') : 'none');
+await browser.close();

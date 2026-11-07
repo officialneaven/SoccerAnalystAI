@@ -1,0 +1,10 @@
+# Soccer sim full-match viewer — static assets only (no worker script).
+# Deploy: wrangler deploy --config cloudflare-viewer/wrangler.toml
+# (run from SoccerAnalystAI/, or cd cloudflare-viewer && wrangler deploy).
+# Auth: the project's existing Cloudflare credential (NhaTrang CRM .env
+# CLOUDFLARE_API_TOKEN, used transiently via environment — never stored here).
+name = "soccer-sim-viewer"
+compatibility_date = "2026-11-02"
+
+[assets]
+directory = "./public"
