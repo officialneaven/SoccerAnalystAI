@@ -1,0 +1,406 @@
+// AMEND-D §4 — tests T5–T8 (sim-level) for cycle-l5c.
+// Every test must FAIL on the L5b build and PASS on the fixed code.
+// T1–T4 are unit tests in pass.test.ts / offball-runs.test.ts;
+// T9 is the suite snapshot itself (full `node --test` run).
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Sim } from "../src/sim.ts";
+import { loadFixture } from "../src/fixtures.ts";
+import type { MatchConfig } from "../src/types.ts";
+
+const fixture = loadFixture(
+  new URL("../fixtures-mu-vs-arsenal.json", import.meta.url).pathname,
+);
+const attackX = (side: string, x: number) => (side === "home" ? x : 110 - x);
+const secondLast = (sim: any, side: string): number => {
+  const opps = sim.players
+    .filter((o: any) => o.side !== side)
+    .map((o: any) => attackX(side, o.x))
+    .sort((a: number, b: number) => b - a);
+  return opps.length >= 2 ? opps[1] : 0;
+};
+function config(seed: number): MatchConfig {
+  return {
+    seed,
+    matchDurationSeconds: 5400,
+    ticksPerSecond: 30,
+    engineVersion: "0.7.0",
+    datasetVersion: "fm84-2026-07-03",
+    tacticVersion: "4-2-3-1-placeholder",
+  };
+}
+
+// ---------------------------------------------------------------- T5
+// AMEND-D §2.5: a receiver on a live RETREAT run (direction points
+// back toward the own goal at kick, same carrier + possession as the
+// flight) must be held at the line during flight:
+//  (i)   post-kick overshoot (attackX − secondLast, end-of-tick
+//         line) never exceeds 0.35 m — the clamp caps the target
+//         at the START-of-tick line and the line drops ≤ ~0.15 m
+//         per tick, so a held receiver sits at ~0.11–0.15 m;
+//         calibrated on fixed code: max post-kick overshoot over
+//         433 retreat flights = 0.15 m (3 seeds).
+//  (ii)  a receiver already beyond the line at kick is snapped to
+//         it within 2 ticks (backstop, retreatHeld) — calibrated:
+//         all 49 beyond-at-kick cases snapped at offset 1.
+//  (iii) a GOALWARD receiver in the same setup is NOT clamped
+//         (through-ball survives) — at least one crosses > 0.5 m.
+//  (iv)  an m2-retreat receiver is clamped exactly like m1 —
+//         calibrated: 314 m2-retreat flights, max post-kick 0.14 m.
+// Identification is by run DIRECTION (not the runBranch field, so
+// the same scan runs on the L5b build, where the field does not
+// exist). On L5b (i)/(ii)/(iv) FAIL: retreat receivers run onto
+// the lead beyond the line (DIAG-L5b Q3: 14/18 RETREAT_SLOW had
+// lead flight before crossing).
+test("amend-D T5: retreat receiver held at the line in flight (m1 + m2)", () => {
+  type Flight = {
+    startTick: number;
+    target: any;
+    runKind: string | null;
+    runDirAtk: number;
+    kickOvershoot: number;
+    maxPostKickOvershoot: number;
+    snapOffsets: number[];
+  };
+  const retreatFlights: Flight[] = [];
+  const m2Retreat: Flight[] = [];
+  const beyondAtKick: Flight[] = [];
+  let goalwardCross = 0;
+  for (const seed of [42, 1, 2]) {
+    const sim: any = new Sim(fixture.home, fixture.away, config(seed));
+    sim.kickoff(0, "home");
+    sim.refreshTeamRoles(0);
+    let active: Flight | null = null;
+    for (let tick = 1; tick <= 162000; tick++) {
+      sim.step(tick);
+      const f = sim.flight;
+      if (active && (!f || f.startTick !== active.startTick)) active = null;
+      if (f && f.kind === "pass" && f.targetPlayer && (!active || active.startTick !== f.startTick)) {
+        const tp = f.targetPlayer;
+        const atkDir = tp.side === "home" ? 1 : -1;
+        const runDirAtk = tp.runDirX * atkDir;
+        const sl = secondLast(sim, tp.side);
+        const kickOver = attackX(tp.side, tp.x) - sl;
+        const isRetreat =
+          tp.runKind !== null && runDirAtk < 0 &&
+          tp.runPossSide === sim.possession && tp.runCarrier === f.passer;
+        const rec: Flight = {
+          startTick: f.startTick,
+          target: tp,
+          runKind: tp.runKind,
+          runDirAtk,
+          kickOvershoot: kickOver,
+          maxPostKickOvershoot: -Infinity,
+          snapOffsets: [],
+        };
+        active = rec;
+        if (isRetreat) {
+          retreatFlights.push(rec);
+          if (tp.runKind === "m2") m2Retreat.push(rec);
+          if (kickOver > 0) beyondAtKick.push(rec);
+        }
+      }
+      if (active && tick > active.startTick) {
+        const tp = active.target;
+        const over = attackX(tp.side, tp.x) - secondLast(sim, tp.side);
+        if (over > active.maxPostKickOvershoot) active.maxPostKickOvershoot = over;
+        if (active.kickOvershoot > 0 && over <= 0.35) active.snapOffsets.push(tick - active.startTick);
+        if (active.runKind !== null && active.runDirAtk > 0 && over > 0.5) goalwardCross += 1;
+      }
+    }
+  }
+  assert.ok(retreatFlights.length >= 3, `expected ≥3 retreat flights, found ${retreatFlights.length}`);
+  for (const r of retreatFlights) {
+    assert.ok(
+      r.maxPostKickOvershoot <= 0.35,
+      `retreat flight ${r.target.input.name} (${r.runKind}) overshot the line by ${r.maxPostKickOvershoot.toFixed(2)} m after kick`,
+    );
+  }
+  assert.ok(m2Retreat.length >= 3, `expected ≥3 m2-retreat flights, found ${m2Retreat.length}`);
+  for (const r of m2Retreat) {
+    assert.ok(
+      r.maxPostKickOvershoot <= 0.35,
+      `m2-retreat flight ${r.target.input.name} overshot the line by ${r.maxPostKickOvershoot.toFixed(2)} m after kick`,
+    );
+  }
+  assert.ok(beyondAtKick.length >= 1, `expected ≥1 retreat receiver beyond the line at kick, found ${beyondAtKick.length}`);
+  for (const b of beyondAtKick) {
+    assert.ok(
+      b.snapOffsets.length > 0 && b.snapOffsets[0] <= 2,
+      `receiver ${b.target.input.name} ${b.kickOvershoot.toFixed(2)} m beyond at kick was never snapped (offsets: ${b.snapOffsets.join(",")})`,
+    );
+  }
+  assert.ok(goalwardCross >= 1, `expected ≥1 goalward receiver crossing the line (through-ball survives), found ${goalwardCross}`);
+});
+
+// ---------------------------------------------------------------- T6
+// AMEND-D §3.6: CB build-up run. Setup (QC-3 V1): home DC at its
+// anchor, home DM carrier 20 m ahead on the same axis, stable
+// possession (lastPossessionTick = −1000 so recentRegain is false,
+// ball in progression → BuildUp role), decide(0) opens the window.
+// Preconditions, evaluated AFTER decide() at the boundary tick:
+//   P0: cb.teamRole === "BuildUp" at tick 1 (Progress would measure
+//       the OLD m1Direction, which passes on the exclusion-only
+//       build too — QC-3 V2: dirX +0.71, net +9.13 m);
+//   P1: CB ∉ anticipation store at window start (a stored CB runs
+//       M2 legs for the whole window — QC-3 V3: m2 90/90, net
+//       −12.75 m — and T6 cannot see M1 at all);
+//   P2: the carrier holds the ball through the window's movement
+//       (ticks 1–89); a carrier change AT the closing decide tick
+//       (tick 90) does not contaminate the displacement — the
+//       movement loop of step(90) runs before decide(90).
+// A window failing a precondition does not count; the next clean
+// seed is tried. Asserts: (a) first m1 leg sampled in the first 30
+// ticks has attack-component > 0; (b) net attack displacement over
+// the 90-tick cycle ∈ (0, 10.5 m] (calibrated: pace 14–16 fresh
+// +6.18…+7.22 m; tired non-flip ≤ ~10.2 m).
+function t6Setup(seed: number, lastPossTick: number, cbDx: number) {
+  const sim: any = new Sim(fixture.home, fixture.away, config(seed));
+  sim.kickoff(0, "home");
+  sim.refreshTeamRoles(0);
+  const cb = sim.players.find((p: any) => p.side === "home" && p.input.position === "DC");
+  const carrier = sim.players.find((p: any) => p.side === "home" && p.input.position === "DM");
+  const ax = cb.x;
+  const ay = cb.y;
+  carrier.x = ax + 20;
+  carrier.y = ay;
+  cb.x = ax + cbDx;
+  cb.y = ay;
+  sim.carrier = carrier;
+  sim.possession = "home";
+  sim.ballX = carrier.x;
+  sim.ballY = carrier.y;
+  sim.lastPossessionTick = lastPossTick;
+  sim.decide(0);
+  const ant = sim.anticipation;
+  const cbInStore = ant ? ant.players.includes(cb) : false;
+  if (!sim.carrier) {
+    sim.flight = null;
+    sim.carrier = carrier;
+    sim.possession = "home";
+    sim.ballX = carrier.x;
+    sim.ballY = carrier.y;
+  }
+  return { sim, cb, carrier, ax, ay, cbInStore };
+}
+
+function t6Window(seed: number, lastPossTick: number, cbDx: number) {
+  const { sim, cb, carrier, cbInStore } = t6Setup(seed, lastPossTick, cbDx);
+  // P1 (after decide(0) at the boundary tick).
+  if (cbInStore) return { clean: false, reason: `seed ${seed}: CB in anticipation store` };
+  const x0 = cb.x;
+  let firstM1Tick: number | null = null;
+  let firstM1Dir = 0;
+  let roleAtTick1: string | null = null;
+  let carrierLostAt: number | null = null;
+  for (let tick = 1; tick <= 90; tick++) {
+    sim.step(tick);
+    if (tick === 1) roleAtTick1 = cb.teamRole;
+    if (sim.carrier !== carrier) {
+      carrierLostAt = tick;
+      break;
+    }
+    if (cb.runKind === "m1" && firstM1Tick === null) {
+      firstM1Tick = tick;
+      firstM1Dir = cb.runDirX; // home: attackDir +1, so runDirX IS the attack-component
+    }
+  }
+  // P0 (role read after decide() at the boundary tick, via tick 1).
+  if (roleAtTick1 !== "BuildUp") return { clean: false, reason: `seed ${seed}: role ${roleAtTick1} at tick 1, not BuildUp` };
+  // P2: loss before the closing decide tick contaminates the window.
+  if (carrierLostAt !== null && carrierLostAt < 90) {
+    return { clean: false, reason: `seed ${seed}: carrier lost at tick ${carrierLostAt}` };
+  }
+  return { clean: true, firstM1Tick, firstM1Dir, net: cb.x - x0 };
+}
+
+test("amend-D T6: CB build-up run — first leg up, net displacement (0, 10.5 m]", () => {
+  let found: ReturnType<typeof t6Window> | null = null;
+  let reasons: string[] = [];
+  for (const seed of [1, 2, 42]) {
+    const w = t6Window(seed, -1000, 0);
+    if (w.clean) {
+      found = w;
+      break;
+    }
+    reasons.push(w.reason!);
+  }
+  assert.ok(found, `no clean P0+P1+P2 window on seeds [1,2,42]: ${reasons.join("; ")}`);
+  assert.ok(
+    found.firstM1Tick !== null && found.firstM1Tick <= 30,
+    `no m1 leg in the first 30 ticks (firstM1Tick=${found.firstM1Tick})`,
+  );
+  assert.ok(found.firstM1Dir > 0, `first leg must point UP toward the support point, dirX=${found.firstM1Dir}`);
+  assert.ok(
+    found.net > 0 && found.net <= 10.5,
+    `net attack displacement ${found.net.toFixed(2)} m must be in (0, 10.5 m]`,
+  );
+});
+
+test("amend-D T6 recovery: CB ahead of the support point runs back, net in [-10.5 m, 0)", () => {
+  let found: ReturnType<typeof t6Window> | null = null;
+  let reasons: string[] = [];
+  for (const seed of [1, 2, 42]) {
+    const w = t6Window(seed, -1000, 10);
+    if (w.clean) {
+      found = w;
+      break;
+    }
+    reasons.push(w.reason!);
+  }
+  assert.ok(found, `no clean P0+P1+P2 window on seeds [1,2,42]: ${reasons.join("; ")}`);
+  assert.ok(
+    found.firstM1Tick !== null && found.firstM1Tick <= 30,
+    `no m1 leg in the first 30 ticks (firstM1Tick=${found.firstM1Tick})`,
+  );
+  assert.ok(found.firstM1Dir < 0, `recovery leg must point DOWN toward the support point, dirX=${found.firstM1Dir}`);
+  assert.ok(
+    found.net < 0 && found.net >= -10.5,
+    `net attack displacement ${found.net.toFixed(2)} m must be in [-10.5 m, 0)`,
+  );
+});
+
+test("amend-D T6 degenerate: CB at the support point runs lateral (attack-component 0)", () => {
+  // CB placed exactly at shiftedRef (anchor + 25% × 20 m = anchor+5 m):
+  // |shiftedRef − playerPos| < 1 m → lateral [0, flank]. Only the
+  // first-leg direction is asserted — the net displacement is NOT
+  // (the second leg can carry a small attack component as the
+  // carrier drifts the shifted reference; calibrated ΔattackX ≈ 0.28 m).
+  let found: ReturnType<typeof t6Window> | null = null;
+  let reasons: string[] = [];
+  for (const seed of [1, 2, 42]) {
+    const w = t6Window(seed, -1000, 5);
+    if (w.clean) {
+      found = w;
+      break;
+    }
+    reasons.push(w.reason!);
+  }
+  assert.ok(found, `no clean P0+P1+P2 window on seeds [1,2,42]: ${reasons.join("; ")}`);
+  assert.ok(
+    found.firstM1Tick !== null && found.firstM1Tick <= 30,
+    `no m1 leg in the first 30 ticks (firstM1Tick=${found.firstM1Tick})`,
+  );
+  assert.equal(found.firstM1Dir, 0, `degenerate leg must be lateral, dirX=${found.firstM1Dir}`);
+});
+
+// ---------------------------------------------------------------- T7
+// AMEND-D §3.6: CB on a Progress run toward the opponents' line is
+// wall-clamped like a midfielder/forward. Setup: attacking_transition
+// (lastPossessionTick = 0 → recentRegain → Progress role), CB placed
+// 2 m onside of the line, carrier 20 m behind. Asserts: the CB
+// actually runs (advance ≥ 1 m in 90 ticks) and never crosses the
+// line by more than 0.35 m (calibrated on fixed code: advance
+// 2.35 m, max overshoot −0.57 m). On L5b the CB has no run at all —
+// it drifts back toward its anchor, so the advance assert FAILS.
+test("amend-D T7: CB Progress run is wall-clamped at secondLast", () => {
+  let found: { advance: number; maxOver: number; role: string | null } | null = null;
+  for (const seed of [1, 2, 42]) {
+    const { sim, cb, carrier, ay, cbInStore } = t6Setup(seed, 0, 0);
+    if (cbInStore) continue;
+    const sl0 = secondLast(sim, "home");
+    cb.x = sl0 - 2;
+    cb.y = ay;
+    carrier.x = cb.x - 20;
+    carrier.y = ay;
+    sim.ballX = carrier.x;
+    sim.ballY = carrier.y;
+    const x0 = cb.x;
+    let maxOver = -Infinity;
+    let roleAtTick1: string | null = null;
+    let lostAt: number | null = null;
+    for (let tick = 1; tick <= 90; tick++) {
+      sim.step(tick);
+      if (tick === 1) roleAtTick1 = cb.teamRole;
+      if (sim.carrier !== carrier) {
+        lostAt = tick;
+        break;
+      }
+      const over = attackX("home", cb.x) - secondLast(sim, "home");
+      if (over > maxOver) maxOver = over;
+    }
+    if (roleAtTick1 !== "Progress") continue;
+    if (lostAt !== null && lostAt < 90) continue;
+    found = { advance: cb.x - x0, maxOver, role: roleAtTick1 };
+    break;
+  }
+  assert.ok(found, "no clean Progress window on seeds [1,2,42]");
+  assert.ok(found.advance >= 1, `CB must actually run forward, advance ${found.advance.toFixed(2)} m`);
+  assert.ok(found.maxOver <= 0.35, `CB must not cross the line, max overshoot ${found.maxOver.toFixed(2)} m`);
+});
+
+// ---------------------------------------------------------------- T8
+// AMEND-D §3.6: GK sweep drift. Sweep scenario: own team has the
+// ball at a flank (ballY = 20), no danger — the home GK shuffles
+// sideways (ty = clamp(20, 30, 38) = 30) while tx stays at the
+// anchor x. Calibrated: y 34 → 30.00, x unchanged at 7.00.
+// On L5b the GK stands at its anchor (y stays 34) — FAIL.
+test("amend-D T8: GK sweeps sideways with the ball (ty = clamp(ballY, 30, 38), tx = anchor x)", () => {
+  const sim: any = new Sim(fixture.home, fixture.away, config(42));
+  sim.kickoff(0, "home");
+  sim.refreshTeamRoles(0);
+  const gk = sim.players.find((p: any) => p.side === "home" && p.input.position === "GK");
+  const carrier = sim.players.find((p: any) => p.side === "home" && p.input.position === "DM");
+  carrier.x = 60;
+  carrier.y = 20;
+  sim.carrier = carrier;
+  sim.possession = "home";
+  sim.ballX = 60;
+  sim.ballY = 20;
+  const y0 = gk.y;
+  const x0 = gk.x;
+  const sweep0 = sim.gkSweepTicks ?? 0;
+  for (let tick = 1; tick <= 90; tick++) sim.step(tick);
+  assert.ok(Math.abs(gk.y - 30) < 1, `GK must shuffle to ty=30, y=${gk.y.toFixed(2)} (started ${y0.toFixed(2)})`);
+  assert.ok(Math.abs(gk.x - x0) < 0.5, `GK tx must stay at the anchor x, x=${gk.x.toFixed(2)} (started ${x0.toFixed(2)})`);
+  assert.ok((sim.gkSweepTicks ?? 0) - sweep0 > 0, "gkSweepTicks must count sweep ticks");
+});
+
+// Danger case (guard, passes on L5b too — line positioning predates
+// §3): ball deep in the home third → line positioning (1.5 m off
+// the line) still wins over the sweep. Calibrated: x 7.00 → 1.50.
+test("amend-D T8 danger: line positioning beats sweep when dangerAttack > 73", () => {
+  const sim: any = new Sim(fixture.home, fixture.away, config(42));
+  sim.kickoff(0, "home");
+  sim.refreshTeamRoles(0);
+  const gk = sim.players.find((p: any) => p.side === "home" && p.input.position === "GK");
+  const carrier = sim.players.find((p: any) => p.side === "away" && p.input.position === "DM");
+  carrier.x = 10;
+  carrier.y = 20;
+  sim.carrier = carrier;
+  sim.possession = "away";
+  sim.ballX = 10;
+  sim.ballY = 20;
+  for (let tick = 1; tick <= 90; tick++) sim.step(tick);
+  assert.ok(Math.abs(gk.x - 1.5) < 0.5, `GK must take the line position x=1.5, x=${gk.x.toFixed(2)}`);
+});
+
+// Shot case (guard, passes on L5b too — shot-tracking predates §3):
+// a shot flying at the home GK while dangerAttack ≤ 73 (ball still
+// at midfield, (65, 48) → danger 45) must be handled by
+// shot-tracking, not the sweep. gkShotHandled is a code local, so
+// the test uses its observables: gkState becomes Diving / Preparing
+// for Save, the GK moves DOWN toward the shot target (y = 20) —
+// the sweep would pull it UP toward clamp(48, 30, 38) = 38 — and
+// the global sweep counter grows by at most one GK's worth of
+// ticks (the AWAY GK still sweeps; the home GK must not).
+test("amend-D T8 shot: shot-tracking beats sweep (gkShotHandled)", () => {
+  const sim: any = new Sim(fixture.home, fixture.away, config(42));
+  sim.kickoff(0, "home");
+  sim.refreshTeamRoles(0);
+  const gk = sim.players.find((p: any) => p.side === "home" && p.input.position === "GK");
+  const shooter = sim.players.find((p: any) => p.side === "away" && p.input.position === "STC");
+  sim.launchFlight("shot", 65, 48, 2, 20, 25, 0, 0, { shooter, shotOnTarget: true, shotComingOut: false });
+  const y0 = gk.y;
+  const sweep0 = sim.gkSweepTicks ?? 0;
+  for (let tick = 1; tick <= 20; tick++) sim.step(tick);
+  assert.ok(
+    gk.gkState === "Diving" || gk.gkState === "Preparing for Save",
+    `GK must be in a shot-tracking state, gkState=${gk.gkState}`,
+  );
+  assert.ok(y0 - gk.y >= 1, `GK must move toward the shot target (y=20), y ${y0.toFixed(2)} -> ${gk.y.toFixed(2)}`);
+  assert.ok(
+    (sim.gkSweepTicks ?? 0) - sweep0 <= 20,
+    `sweep must not run for the shot-facing GK (counter +${(sim.gkSweepTicks ?? 0) - sweep0} over 20 ticks, at most the other GK's 20)`,
+  );
+});

@@ -1,0 +1,3873 @@
+// Simulation core, v0.4 calibrated (not a full FM clone).
+// v0.3 added the long-term club strength layer (file 22): strength
+// 0-100 per team, factor 0.85 + strength/100 x 0.30, relative factor
+// clamped 0.85-1.15, applied to shot/pass/tackle probabilities.
+// v0.4 calibrates rates to FM84 2025 PL data (file 24): per team per
+// 90 min, targets are shots ~11-14, xG ~1.3-1.6, goals ~1.2-1.6,
+// passes attempted ~440-545, pass completion ~90%, tackles ~10.
+// Changes vs v0.3: dribble speed ~3 m/s (was ~8 m/s), tackle check
+// every 900 ticks within 2.5 m (was every 30 ticks within 4 m), shot
+// only on a 15% roll when in range (was automatic), shot probability
+// scaled by 0.28 and capped at 0.25 (was cap 0.50), shot xG recorded
+// as q x 0.22 (was raw q), pass base raised to 0.82 with smaller
+// penalties (was base 0.50), 35% of decisions are dribble-only, and
+// pass target is picked among the 3 most advanced teammates instead
+// of always #1 (which ping-ponged the ball and gave 0 shots).
+// Calibration result (20 seeds, 90 min, file 24): goals 0.97/team,
+// shots 8.3/10.0, xG 1.41/1.62, passes 520/621, comp 81%/85%,
+// tackles 10.6/8.6 — all within ~25% of FM84 2025 PL targets except
+// Arsenal passes, which run ~15% high.
+// Principle (ba, file 08-impact-matrix.md): no parameter stands alone
+// and no event is decided by a single attribute. Every event outcome
+// below is a product of several factors, and the factors are written
+// into the event detail so the chain can be audited:
+// - Movement: pace x stamina (fatigue) x work rate.
+// - Tackle: defender tackling x work rate vs carrier decisions x pace.
+// - Shot: distance x angle x pressure (nearest defender distance AND
+//   tackling) x finishing x energy (fatigue) x chain bonus (previous
+//   successful action in the same possession, decaying with ticks)
+//   x opponent GK (CA proxy, labelled as proxy).
+// - Pass: passing x vision x decisions x energy vs pass distance and
+//   nearest defender tackling at the target.
+// Coefficients here are PROVISIONAL engine weights, not measured
+// impact cells. Impact cells (0.00-1.00, file 08) stay UNKNOWN until
+// measured by ablation with paired seeds; they must not be confused
+// with these weights.
+// - Fixed timestep 30 Hz, pitch 110 x 68 m, 11v11.
+// - Snapshots every 30 ticks for replay seek; replay playback
+//   (src/replay.ts) never re-runs this AI.
+import { SeededRng } from "./rng.ts";
+import { fatigueFactor as atomicFatigueFactor } from "./atomic.ts";
+import { assignRoles } from "./team-roles.ts";
+import type { TeamRole } from "./team-roles.ts";
+import { normalizeKey, resolvePosition } from "./safe-key.ts";
+import {
+  RUN_CAP_M1_M,
+  RUN_CAP_M2_M,
+  attackDir,
+  attackRunGate,
+  runBranchFromDir,
+  M2_TOP_K,
+  M2_PRESS_DIST_M,
+  M1_SPRINT_PACE,
+  m1Direction,
+  m1BuildUpDirectionBackLine,
+  m2Direction,
+  shiftedReference,
+  secondLastAttackX,
+  laneClear,
+  reflectAtEdge,
+  runTarget,
+  wallClampTargetX,
+  wallBackstopX,
+} from "./offball.ts";
+import {
+  stepBall,
+  launchState,
+  type BallState,
+} from "./ball-physics.ts";
+import {
+  computeLeadPoint,
+  scorePassTarget,
+  gkTargetPenalty,
+  receiverReadiness,
+  turnPenalty,
+  failureOffset,
+  jogSpeedMS,
+  sprintSpeedMS,
+  unreachableLeadDiscount,
+  PASS_SPEED_M_S,
+  SHOT_SPEED_M_S,
+  ARRIVAL_RADIUS_M,
+  CONTROL_RADIUS_M,
+} from "./pass.ts";
+import type {
+  Attributes,
+  Manifest,
+  MatchConfig,
+  MatchEvent,
+  MatchResult,
+  PhaseLabel,
+  PlayerInput,
+  PlayerState,
+  Snapshot,
+  TeamInput,
+  TeamSide,
+} from "./types.ts";
+import {
+  gkSaveProb,
+  gkCatchProb,
+  gkDistributionProb,
+  isOneOnOne,
+  type GkState,
+} from "./gk.ts";
+import {
+  penaltyPOnTarget,
+  penaltyCorrectSideProb,
+  penaltySaveProb,
+  penaltyXg,
+  penaltyPlacementSide,
+  penaltyDiveSide,
+  penaltySideY,
+  penaltyGkEarlyLeave,
+  type PenaltySide,
+} from "./penalty.ts";
+import {
+  fkCurlDir,
+  fkLaunch,
+  fkBend,
+} from "./freekick.ts";
+// Slice 2 module law (2026-10-31): goal kick, throw-in, corner
+// and shared restart-taker selection live in their own modules
+// (pure logic); sim.ts only orchestrates (placement, movement,
+// events). Penalty/FK already followed this pattern.
+import { goalKickSpot } from "./goalkick.ts";
+import { nearestCandidateIndex } from "./restart-takers.ts";
+import {
+  shouldClear,
+  clearanceTarget,
+  touchlineSpotY,
+} from "./throwin.ts";
+import {
+  CORNER_CONTEST_RADIUS_M,
+  CORNER_ATTACKER_RUN_M,
+  CORNER_DEFENDER_RUN_M,
+  CORNER_GK_RUN_M,
+  pickCornerZone,
+  cornerContestScore,
+  cornerGridOffset,
+} from "./corner.ts";
+
+export const PITCH_LENGTH = 110;
+export const PITCH_WIDTH = 68;
+
+const ANCHORS: Record<string, [number, number]> = {
+  GK: [5, 34],
+  DR: [25, 10],
+  DC: [25, 34],
+  DL: [25, 58],
+  DM: [40, 34],
+  MC: [50, 34],
+  AMC: [65, 34],
+  AML: [65, 12],
+  AMR: [65, 56],
+  STC: [80, 34],
+  WBL: [40, 8],
+  WBR: [40, 60],
+  MR: [50, 56],
+  ML: [50, 12],
+};
+
+function anchorFor(position: string, side: TeamSide): [number, number] {
+  const pos = resolvePosition(position);
+  // Safe anchor: SW không có trong ANCHORS → đá như DC trung tâm
+  // (sweeper là hậu vệ trung tâm), không rơi về giữa sân chung chung.
+  const a = ANCHORS[pos] ?? (pos === "SW" ? ANCHORS.DC : [50, 34]);
+  // Away attacks the opposite goal, so mirror the anchor on x.
+  return side === "home" ? a : [PITCH_LENGTH - a[0], a[1]];
+}
+
+function anchorForPlayer(p: PlayerInput, side: TeamSide): [number, number] {
+  if (p.anchor) {
+    return side === "home" ? p.anchor : [PITCH_LENGTH - p.anchor[0], p.anchor[1]];
+  }
+  return anchorFor(p.position, side);
+}
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, v));
+}
+
+function dist(x1: number, y1: number, x2: number, y2: number): number {
+  return Math.hypot(x2 - x1, y2 - y1);
+}
+
+// Provisional shot-quality estimator (same shape as xg-estimator.py v0.1).
+export function shotQualityEst(
+  distanceM: number,
+  angleDeg: number,
+  pressure01: number,
+): number {
+  const z =
+    1.9 -
+    0.09 * distanceM +
+    0.012 * angleDeg -
+    1.1 * pressure01;
+  return 1 / (1 + Math.exp(-z));
+}
+
+type Effort = "sprint" | "jog" | "walk";
+
+interface SimPlayer {
+  input: PlayerInput;
+  side: TeamSide;
+  x: number;
+  y: number;
+  // Per-tick velocity (m/s), from the last movePlayer displacement.
+  // Used for receiver lead points and as a PROXY for facing (the sim
+  // has no body-orientation state); never presented as facing itself.
+  vx: number;
+  vy: number;
+  energy: number; // 100 fresh, falls with effort / stamina
+  distanceCovered: number;
+  effort: Effort;
+  // Stage I: effort ticks (see assignEffort counter pass).
+  sprintTicks: number; jogTicks: number; walkTicks: number;
+  injured: boolean;
+  // Discipline (video-study parity): yellows accumulate per foul roll;
+  // sentOff is RECORDED ONLY — 10v11 dismissal is not implemented
+  // (needs bench + shape logic), so play continues 11v11. Labelled
+  // limitation, not a hidden rule.
+  yellows: number;
+  sentOff: boolean;
+  receiptTick: number;
+  receiptX: number;
+  receiptY: number;
+  // v0.7 metrics (M01-M100): tracked live, per player, per match.
+  distSprint: number; distJog: number; distWalk: number;
+  distH1: number; distH2: number;
+  pressDist: number; pressDistHigh: number; pressDistMid: number; pressDistLow: number;
+  pressing: boolean; pressEpisodes: number; pressEpisodeDist: number;
+  pressEffective: number; pressBypassed: number; pressSoloEpisodes: number; pressCoordinatedEpisodes: number;
+  unforcedErrors: number; outOfShapeTicks: number;
+  sprintToStealDist: number; sprintToStealCount: number;
+  tacklesAttempted: number; tacklesWon: number;
+  foulCounter: number; foulDangerous: number; foulBuildup: number; foulOther: number;
+  foulThirdLow: number; foulThirdMid: number; foulThirdHigh: number;
+  passThrough: number; passOneTouch: number; passShort: number; passLong: number; passCross: number; passNormal: number;
+  // 2026-10-31 round: GK subsystem + defending + loose-ball states.
+  gkState: GkState; // GK only; outfield players stay "Standing"
+  defState: string | null; // defenders: Jockeying/Covering/Marking/Guarding/Pressing
+  // Stage F: team-assigned structural role (per phase), distinct
+  // from defState (executed this tick). Null until the first
+  // phase assignment (tick 0).
+  teamRole: TeamRole | null;
+  // Off-ball runs (cycle-offball-implement 2026-11-03, design M1/M2,
+  // re-implemented L4 2026-11-04 with the amendment-A line gate):
+  // a run is a DIRECTION, not a point. The movement target is
+  // re-issued ahead of the player every tick, so a runner never
+  // arrives-and-stops at a static point (the standing-trap root).
+  runDirX: number; runDirY: number; // unit direction; (0, 0) = no run
+  runStartX: number; runStartY: number; // position where the run was issued
+  runCapM: number; // distance cap for this run (M1 10 m, M2 3 m PROVISIONAL; M1 Attack goalward/retreat caps are line-capped per amendment A §1.2)
+  runKind: "m1" | "m2" | null;
+  // AMEND-D §2.3(b): branch of the live run, derived from the
+  // REFLECTED run direction at issue (goalward/lateral/retreat).
+  // Null when there is no live run; cleared alongside runKind.
+  runBranch: "goalward" | "lateral" | "retreat" | null;
+  runSpeed: Effort; // 'jog' | 'sprint' for this run
+  runCarrier: SimPlayer | null; // carrier at issue; run ends if carrier changes
+  runPossSide: TeamSide | null; // possession side at issue; run ends if it changes
+  pressCloseEmitted: boolean; // close-press event already fired this episode
+  markTarget: SimPlayer | null; // marking stickiness: kept mark (Stage E)
+  saves: number; savesCaught: number; savesParried: number;
+  blocks: number; takeBallWins: number;
+  holdUntil: number; // distribution hold: carrier holds ball until this tick
+  peakSpeedInstant: number; // max per-tick speed (m/s) this match (Stage K)
+}
+
+interface NearestDefender {
+  player: SimPlayer;
+  distance: number;
+}
+
+// In-flight ball. Ball-physics frame: u = along the kick direction,
+// w = perpendicular, y = up. Sim position = start + u*dir + w*perp.
+// Passes carry their kick-time classification (type, tags, counters)
+// so arrival applies exactly what the kick decided; shots carry their
+// pre-rolled outcome (see flight field comment).
+interface Flight {
+  kind: "pass" | "shot" | "corner";
+  ball: BallState; // u = ball.x, w = ball.z, up = ball.y
+  startX: number;
+  startY: number;
+  dirX: number;
+  dirY: number;
+  perpX: number;
+  perpY: number;
+  targetX: number;
+  targetY: number;
+  startTick: number;
+  // Pass only (kick-time classification, applied at arrival on success).
+  passer?: SimPlayer;
+  targetPlayer?: SimPlayer;
+  kickSuccess?: boolean; // kick roll: true = aimed at lead point
+  passProb?: number;
+  passDist?: number;
+  targetPressure?: number;
+  typeLabel?: string;
+  passTags?: Partial<MatchEvent>;
+  intendedX?: number; // lead point (failure flights land astray from it)
+  intendedY?: number;
+  effProg?: boolean;
+  effLineBreak?: boolean;
+  effFinalThird?: boolean;
+  effIntoBox?: boolean;
+  effCutback?: boolean;
+  effWide?: boolean;
+  effPressEscape?: boolean;
+  effCarry?: number;
+  effCarryCount?: number;
+  effType?: "through" | "one-touch" | "short" | "long" | "cross" | "normal";
+  // Shot only, v2 (2026-10-31 round): kick time decides ONLY
+  // accuracy (on target or not); the outcome is resolved at ARRIVAL
+  // against the GK (gkSaveProb) — never pre-rolled. The v1
+  // shotOutcome/shotMissDetail fields are deleted: a pre-rolled
+  // outcome and an arrival contest cannot both be true.
+  shooter?: SimPlayer;
+  shotXg?: number; // expectation recorded on the shot event (q x scale)
+  shotDetail?: string;
+  shotDistance?: number;
+  shotNearestDef?: number;
+  shotSide?: TeamSide;
+  shotGoalDetail?: string; // "long shot" for long-shot goals, else undefined
+  shotOnTarget?: boolean; // kick-time accuracy roll
+  shotPOnTarget?: number; // accuracy probability (diagnostic, in detail)
+  shotComingOut?: boolean; // 1v1 at kick time -> GK Coming Out
+  // Corner only (slice 2): the attacking side and the taker, so
+  // the arrival contest knows who attacks and who kicked it.
+  cornerSide?: TeamSide;
+  cornerTaker?: SimPlayer;
+  // Clearance only (slice 2): a clearance flight is not a pass —
+  // it carries no target player, counts in no pass counters, and
+  // going out is its purpose (not a failed pass), so the exit
+  // path skips the pass_failed event for it.
+  clearance?: boolean;
+  // Penalty only (slice 2, item 4): a shot flight with Law-14
+  // mode fields — placement side, GK dive side, kick-time rolls
+  // (on-target, save probability, GK early-leave), attempt and
+  // kick-time encroachment flags (false by construction today —
+  // the placement enforces Law 14, see takePenalty).
+  penalty?: boolean;
+  penaltyTaker?: SimPlayer;
+  penaltyGk?: SimPlayer;
+  penaltyPlacement?: PenaltySide;
+  penaltyDive?: PenaltySide;
+  penaltyTargetY?: number;
+  penaltyDiveY?: number;
+  penaltyOnTarget?: boolean;
+  penaltySaveProb?: number;
+  penaltyXg?: number;
+  penaltyGkEarly?: boolean;
+  penaltyAttempt?: number;
+  penaltyAttackerEnc?: boolean;
+  penaltyDefenderEnc?: boolean;
+  // Curled flights only (slice 2, item 5): the AIM point (where
+  // the kick is directed) vs the TARGET point (where it should
+  // land). Straight balls have aim == target (default); a curled
+  // FK aims offset by the bend estimate so the Magnus bend lands
+  // it on the target. The arrival check and GK contest use the
+  // target; the flight direction uses the aim.
+  aimX?: number;
+  aimY?: number;
+  spin?: number; // sidespin rad/s (ball-physics Magnus; 0 for straight balls)
+  // Free-kick wall only (slice 2, item 5): centre, half-span and
+  // the placed wall players (who hold during the flight).
+  fkWall?: { cx: number; cy: number; halfSpan: number; players: SimPlayer[] };
+  fkWallChecked?: boolean;
+}
+
+export class Sim {
+  private rng: SeededRng;
+  private players: SimPlayer[] = [];
+  private ballX = PITCH_LENGTH / 2;
+  private ballY = PITCH_WIDTH / 2;
+  private carrier: SimPlayer | null = null;
+  private possession: TeamSide = "home";
+  private scoreHome = 0;
+  private scoreAway = 0;
+  private events: MatchEvent[] = [];
+  private snapshots: Snapshot[] = [];
+  private home: TeamInput;
+  private away: TeamInput;
+  private config: MatchConfig;
+  private chainTick = -100000; // tick of last successful action in this possession
+  private chainActive = false;
+  private fouls = new Map<string, number>(); // Group 3: fouls per player, for foul numbering
+  // Ball flight (video-study parity): when a pass/shot is kicked, the
+  // ball no longer teleports — it flies under ball-physics (gravity +
+  // bounce; Magnus is wired through stepBall but open-play shots and
+  // passes use spin 0 in v1 — curving flight is a set-piece feature,
+  // not claimed here). While flight is active there is no carrier:
+  // decisions, dribbles and tackles pause until arrival resolves.
+  // Passes resolve at arrival (control / interception are real);
+  // shots pre-roll their outcome at kick (calibration-preserving:
+  // the same pGoal logic as before) and the flight DELIVERS it to a
+  // consistent endpoint. Arrival-contingent shot resolution (GK
+  // reach, mid-flight blocks) is a documented v2 step, not this one.
+  private flight: Flight | null = null;
+  // Loose-ball window (Take Ball, Stage B/E): after a parried save
+  // (or a kickoff contest, Stage G) the ball sits loose and nearby
+  // players sprint to it; first arrival within 1.5 m wins it, else
+  // the nearest player wins at the window end. While active there
+  // is no carrier, so decisions/dribbles/tackles pause on their own.
+  private looseBall: { untilTick: number; reason: string } | null = null;
+
+  constructor(home: TeamInput, away: TeamInput, config: MatchConfig) {
+    this.home = home;
+    this.away = away;
+    this.config = config;
+    if (home.players.length !== 11 || away.players.length !== 11) {
+      throw new Error("Each team must have exactly 11 players");
+    }
+    if (config.ticksPerSecond !== 30) {
+      throw new Error("AMEND-C: TICKS_PER_SECOND assumes 30 ticks/s; pass.ts helpers (jogSpeedMS/sprintSpeedMS) hard-code it — make the tick rate a parameter before changing it");
+    }
+    this.rng = new SeededRng(config.seed);
+    for (const p of home.players) {
+      // Safe key: chuẩn hoá position ngay khi nạp (bản copy, không
+      // sửa fixture gốc dùng chung) để mọi check list vị trí sau
+      // này (STC, GK, cross, tempo) đều khớp, kể cả khi fixture
+      // ghi "ST", "CDM", "goalkeeper".
+      const input: PlayerInput = { ...p, position: resolvePosition(p.position) };
+      const [x, y] = anchorForPlayer(input, "home");
+      this.players.push({ input, side: "home", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0 });
+    }
+    for (const p of away.players) {
+      const input: PlayerInput = { ...p, position: resolvePosition(p.position) };
+      const [x, y] = anchorForPlayer(input, "away");
+      this.players.push({ input, side: "away", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0 });
+    }
+  }
+
+  private goalX(side: TeamSide): number {
+    return side === "home" ? PITCH_LENGTH : 0;
+  }
+
+  private nearestOpponent(p: SimPlayer): NearestDefender | null {
+    let best: SimPlayer | null = null;
+    let bestD = Infinity;
+    for (const o of this.players) {
+      if (o.side === p.side) continue;
+      const d = dist(p.x, p.y, o.x, o.y);
+      if (d < bestD) {
+        bestD = d;
+        best = o;
+      }
+    }
+    return best ? { player: best, distance: bestD } : null;
+  }
+
+  // Nearest opponent to an arbitrary point (used for lead-point
+  // openness/pressure: the danger at a pass target is who is near
+  // where the ball WILL arrive, not where the receiver stands now).
+  private nearestOpponentAt(x: number, y: number, side: TeamSide): NearestDefender | null {
+    let best: SimPlayer | null = null;
+    let bestD = Infinity;
+    for (const o of this.players) {
+      if (o.side === side) continue;
+      const d = dist(x, y, o.x, o.y);
+      if (d < bestD) {
+        bestD = d;
+        best = o;
+      }
+    }
+    return best ? { player: best, distance: bestD } : null;
+  }
+
+  // Atomic core (2026-10-30): fatigue is defined ONCE in
+  // atomic.ts. The sim delegates to it; no second formula lives
+  // here, so sim and metrics can never drift apart on fatigue.
+  private energyFactor(p: SimPlayer): number {
+    return atomicFatigueFactor({ attributes: p.input.attributes, energy: p.energy, injured: p.injured, formGrade: null, condition: 100, matchSharpness: 100, positionSuitability: 100, tacticSuitability: 100 });
+  }
+
+  private chainFactor(tick: number): number {
+    // Previous success in the same possession boosts the next action,
+    // decaying to 1.0 after 90 ticks (3 s) without a new success.
+    if (!this.chainActive) return 1;
+    return tick - this.chainTick <= 90 ? 1.15 : 1;
+  }
+
+  // Club strength factor (file 22): long-term layer, applied to every
+  // event of that team, not to a single event type. Provisional.
+  private strengthFactor(side: TeamSide): number {
+    const team = side === "home" ? this.home : this.away;
+    if (team.strength === undefined) return 1;
+    return 0.85 + (team.strength / 100) * 0.3;
+  }
+
+  private relativeStrength(side: TeamSide): number {
+    const other: TeamSide = side === "home" ? "away" : "home";
+    return clamp(
+      this.strengthFactor(side) / this.strengthFactor(other),
+      0.85,
+      1.15,
+    );
+  }
+
+  private opponentGk(side: TeamSide): SimPlayer | null {
+    return (
+      this.players.find((p) => p.side !== side && p.input.position === "GK") ??
+      null
+    );
+  }
+
+  // Group 1 helper: extra attributes default to 10 when a fixture
+  // predates them, so old fixtures still load.
+  private attr(p: SimPlayer, key: keyof Attributes): number {
+    return p.input.attributes[key] ?? 10;
+  }
+
+  // NOTE (2026-10-31, shot v2): the old Group-1 gkFactor (average
+  // GK rating as a shot multiplier) is DELETED — GK quality now
+  // lives only in gk.ts (arrival contest), so no second GK model
+  // can drift apart from it.
+  private instructions(side: TeamSide): Required<TeamInstructions> {
+    const ins = (side === "home" ? this.home : this.away).instructions ?? {};
+    return {
+      lineHeight: ins.lineHeight ?? 0.5,
+      pressIntensity: ins.pressIntensity ?? 0.5,
+      tempo: ins.tempo ?? 0.5,
+      width: ins.width ?? 0.5,
+    };
+  }
+
+  // Group 2: formation anchor adjusted by team instructions.
+  private adjustedAnchor(p: SimPlayer): [number, number] {
+    const [x, y] = anchorForPlayer(p.input, p.side);
+    const ins = this.instructions(p.side);
+    const dir = p.side === "home" ? 1 : -1;
+    let nx = x;
+    let ny = y;
+    const defPos = ["GK", "DC", "DL", "DR", "WBL", "WBR", "DM"];
+    const midPos = ["MC", "ML", "MR"];
+    if (defPos.includes(p.input.position)) nx += dir * (ins.lineHeight - 0.5) * 20;
+    else if (midPos.includes(p.input.position)) nx += dir * (ins.lineHeight - 0.5) * 10;
+    const widePos = ["DL", "DR", "WBL", "WBR", "AML", "AMR", "ML", "MR"];
+    if (widePos.includes(p.input.position)) {
+      ny += Math.sign(y - PITCH_WIDTH / 2) * (ins.width - 0.5) * 12;
+    }
+    return [clamp(nx, 0, PITCH_LENGTH), clamp(ny, 0, PITCH_WIDTH)];
+  }
+
+  // Off-ball run state machine (design M1/M2; L4 amendment A §1.2
+  // for the M1 Attack line gate; single-owner: one run object per
+  // player; M2 overrides M1 direction for top-K players; M3 only
+  // shifts the BuildUp reference, never Attack/Progress).
+  // Returns the run direction, or null for anchor drift (unknown
+  // role, or no valid run). Precedence in the movement loop:
+  // restart > flight > M2 > M1 > anchor drift (later overrides in
+  // the loop still win over whatever this returns).
+  private currentRun(p: SimPlayer, ax: number, ay: number): { dirX: number; dirY: number } | null {
+    const carrier = this.carrier;
+    if (!carrier) return null;
+    // Invalidate on possession or carrier change.
+    if (p.runKind === null || p.runPossSide !== this.possession || p.runCarrier !== carrier) {
+      p.runKind = null;
+      p.runBranch = null;
+    }
+    // Continue a live run until its distance cap (NO re-gate
+    // mid-run — amendment A §1.2: the gate is enforced at ISSUE
+    // via runCapM, not by continuous checking).
+    if (p.runKind !== null && dist(p.x, p.y, p.runStartX, p.runStartY) < p.runCapM) {
+      return { dirX: p.runDirX, dirY: p.runDirY };
+    }
+    const opps = this.players.filter((o) => o.side !== p.side);
+    const oppPts = opps.map((o) => ({ x: o.x, y: o.y }));
+    const issue = (
+      dirX: number,
+      dirY: number,
+      capM: number,
+      kind: "m1" | "m2",
+      speed: Effort,
+    ): { dirX: number; dirY: number } | null => {
+      if (dirX === 0 && dirY === 0) return null;
+      const [rx, ry] = reflectAtEdge(p.x, p.y, dirX, dirY, PITCH_LENGTH, PITCH_WIDTH);
+      p.runDirX = rx;
+      p.runDirY = ry;
+      // AMEND-D §2.3(b): branch from the REFLECTED direction, so it
+      // matches real movement (including corner reflections).
+      p.runBranch = runBranchFromDir(rx, ry, attackDir(p.side));
+      p.runStartX = p.x;
+      p.runStartY = p.y;
+      p.runCapM = capM;
+      p.runKind = kind;
+      p.runSpeed = speed;
+      p.runCarrier = carrier;
+      p.runPossSide = this.possession;
+      // AMEND-D §3.5: count runs issued to the back line (DC/DL/DR),
+      // split by kind — the A/B watch for M2-for-back-line volume.
+      if (["DC", "DL", "DR"].includes(p.input.position)) {
+        this.backLineRunCount += 1;
+        if (kind === "m1") this.backLineRunM1Count += 1;
+        else this.backLineRunM2Count += 1;
+      }
+      return { dirX: rx, dirY: ry };
+    };
+    // M2 pre-pass run: top-K store from the last decide(), guarded
+    // by the offside line (endpoint attackX <= second-last) and by
+    // the pressed-with-no-lane exclusion. Edge reflection can only
+    // move the endpoint away from the line, never across it, so the
+    // guard below (on the unreflected direction) stays conservative.
+    const ant = this.anticipation;
+    if (ant && ant.side === p.side && ant.players.includes(p)) {
+      const near = this.nearestOpponent(p);
+      const [mdx, mdy] = m2Direction(
+        p.side,
+        p.x,
+        p.y,
+        near ? near.player.x : null,
+        near ? near.player.y : null,
+      );
+      const laneOk = laneClear(oppPts, p.x, p.y, mdx, mdy);
+      const pressedNoLane = !!near && near.distance < M2_PRESS_DIST_M && !laneOk;
+      const endX = p.x + mdx * RUN_CAP_M2_M;
+      const endAttack = p.side === "home" ? endX : PITCH_LENGTH - endX;
+      const lineOk = endAttack <= secondLastAttackX(opps, p.side, PITCH_LENGTH);
+      if (!pressedNoLane && lineOk) {
+        const throughLine = mdx * attackDir(p.side) > 0.5;
+        const speed: Effort = throughLine && laneOk ? "sprint" : "jog";
+        const run = issue(mdx, mdy, RUN_CAP_M2_M, "m2", speed);
+        if (run) return run;
+      }
+      // M2 refused (guard/exclusion) → fall through to M1.
+    }
+    // M1 run by assigned role.
+    const role = p.teamRole;
+    if (role === "Attack" || role === "Progress" || role === "BuildUp") {
+      let shifted: [number, number] = [ax, ay];
+      if (["MC", "DM", "ML", "MR", "DC", "DL", "DR"].includes(p.input.position)) {
+        // Vong-08 formula with the BuildUp input (run target = anchor
+        // for BuildUp, runM = 0) — verbatim, via offball.
+        // AMEND-D §3.3(c): DC/DL/DR added so the shift defines their
+        // support point; the direction itself comes from
+        // m1BuildUpDirectionBackLine, NOT from the shift alone.
+        shifted = shiftedReference(ax, ay, ax, ay, carrier.x, carrier.y);
+      }
+      if (role === "Attack") {
+        // L4 amendment A §1.2: line gate at ISSUE. The gate's
+        // direction + cap already encode the branch (goalward
+        // capped at the line / lateral at the line / retreat to
+        // the line); sprint only for goalward + clear lane +
+        // pace >= 14 (§1.4 — lateral/retreat runs are always jog).
+        // NOTE (corner, unchanged from L3): issue() applies
+        // reflectAtEdge after the gate; a reflected retreat near
+        // the own goal line could point goalward, and a reflected
+        // goalward run near the opponent goal line could point
+        // back. Both need the runner within 2 m of a goal line
+        // while beyond/behind the second-last line — rare, and
+        // the gate stays conservative for the goalward case.
+        const gate = attackRunGate(
+          p.side,
+          p.x,
+          p.y,
+          secondLastAttackX(opps, p.side, PITCH_LENGTH),
+          PITCH_LENGTH,
+          PITCH_WIDTH,
+        );
+        // AMEND-D §2.4: count margin laterals (gate returned lateral
+        // because of the M_GATE_M safety margin, not the line itself).
+        if (gate.marginLateral) this.marginLateralCount += 1;
+        const laneOk = laneClear(oppPts, p.x, p.y, gate.dirX, gate.dirY);
+        const pace = p.input.attributes.pace ?? 10;
+        const sprint =
+          gate.branch === "goalward" && laneOk && pace >= M1_SPRINT_PACE;
+        return issue(gate.dirX, gate.dirY, gate.capM, "m1", sprint ? "sprint" : "jog");
+      }
+      // AMEND-D §3.3(b): DC/DL/DR in BuildUp use the back-line
+      // direction (from the player's position toward the support
+      // point); Progress keeps m1Direction as before.
+      const flank = p.y < PITCH_WIDTH / 2 ? -1 : 1;
+      const [dx, dy] =
+        role === "BuildUp" && ["DC", "DL", "DR"].includes(p.input.position)
+          ? m1BuildUpDirectionBackLine([p.x, p.y], shifted, [carrier.x, carrier.y], flank)
+          : m1Direction(
+              role,
+              p.side,
+              p.x,
+              p.y,
+              carrier.x,
+              carrier.y,
+              shifted[0],
+              shifted[1],
+              PITCH_WIDTH,
+            );
+      if (dx !== 0 || dy !== 0) {
+        // Progress/BuildUp runs are always jog: M1 sprint is
+        // Attack-only (amendment A §1.4), and Attack returns via
+        // the gate above.
+        return issue(dx, dy, RUN_CAP_M1_M, "m1", "jog");
+      }
+    }
+    return null;
+  }
+
+  private movePlayer(p: SimPlayer, tx: number, ty: number): void {
+    // v0.8 (2026-11-01, cycle-real-speed D1): speed is pace x effort
+    // x fatigue, recalibrated to real locomotion bands (PROVISIONAL,
+    // validate vs SoccerTrack GSR speeds): jog ~4.5 m/s at pace 15
+    // (~5.25 at pace 20), sprint ~8.1 at pace 15 (~9.45 at pace 20),
+    // walk ~2.0 at pace 15. Sprint is 1.8x jog, walk 0.45x jog.
+    // Displacement is capped by VECTOR magnitude, not per-axis:
+    // the old per-axis clamp let diagonal speed hit sqrt(2)x axial
+    // (~6.1 m/s at the old sprint max) — unphysical, removed.
+    // energyFactor (fatigue 0.55-1.00, injured halved) unchanged.
+    const effortMult = p.effort === "sprint" ? 1.8 : p.effort === "walk" ? 0.45 : 1;
+    const speed =
+      (0.073 + (p.input.attributes.pace / 20) * 0.102) *
+      this.energyFactor(p) *
+      effortMult;
+    const rawDx = tx - p.x;
+    const rawDy = ty - p.y;
+    const rawLen = Math.hypot(rawDx, rawDy);
+    const scale = rawLen > speed && rawLen > 0 ? speed / rawLen : 1;
+    const dx = rawDx * scale;
+    const dy = rawDy * scale;
+    p.x = clamp(p.x + dx, 0, PITCH_LENGTH);
+    p.y = clamp(p.y + dy, 0, PITCH_WIDTH);
+    // Velocity for lead points / turn proxy: displacement per tick
+    // converted to m/s at the fixed timestep.
+    p.vx = dx * this.config.ticksPerSecond;
+    p.vy = dy * this.config.ticksPerSecond;
+    // Stage K: instantaneous peak speed = max per-tick displacement
+    // rate (NOT the 1-second window average the measure script
+    // reports). Diagonal movement can exceed the axis speed because
+    // dx and dy are clamped independently — that is the sim's own
+    // movement model, reported as-is, not corrected here.
+    const instSpeed = Math.hypot(dx, dy) * this.config.ticksPerSecond;
+    if (instSpeed > p.peakSpeedInstant) p.peakSpeedInstant = instSpeed;
+    const moved = Math.hypot(dx, dy);
+    p.distanceCovered += moved;
+    if (p.effort === "sprint") p.distSprint += moved;
+    else if (p.effort === "jog") p.distJog += moved;
+    else p.distWalk += moved;
+    if (this.tick < 81000) p.distH1 += moved; else p.distH2 += moved;
+    // Pressing distance: non-carrier side player moving while inside
+    // press radius of the carrier. Third by the CARRIER's attack coord.
+    if (this.carrier && p.side !== this.carrier.side && p.input.position !== "GK") {
+      const d = dist(p.x, p.y, this.carrier.x, this.carrier.y);
+      const pressRadius = 15 + this.instructions(p.side).pressIntensity * 20;
+      if (d < pressRadius) {
+        if (!p.pressing) {
+          p.pressing = true; p.pressEpisodes += 1; p.pressEpisodeDist = 0;
+          // Coordinated = at least one OTHER presser within 5 m of the
+          // carrier at episode start (not just inside the 15-35 m press
+          // radius, which makes almost every episode "coordinated").
+          const othersClose = this.players.filter((o) => o.side === p.side && o !== p && o.pressing && this.carrier && dist(o.x, o.y, this.carrier.x, this.carrier.y) < 5).length;
+          if (othersClose >= 1) p.pressCoordinatedEpisodes += 1; else p.pressSoloEpisodes += 1;
+        }
+        // File 66 press action: one event per episode, fired the
+        // first tick the presser gets within 10 m of the carrier
+        // (close pressing — the kind that forces escapes/turnovers).
+        // Third = carrier's attacking third (same convention as pass
+        // tags). No expectation/flag: a press is a situation marker,
+        // its outcome is the later escape/turnover, credited in
+        // metrics (pressEffective/pressBypassed), not on this event.
+        if (d < 10 && !p.pressCloseEmitted && this.carrier) {
+          p.pressCloseEmitted = true;
+          const carrierAttack = this.attackX(this.carrier.side, this.carrier.x);
+          this.emit(this.tick, "press", p.side, p.input.name, `on ${this.carrier.input.name}`, undefined, {
+            third: carrierAttack < PITCH_LENGTH / 3 ? "own" : carrierAttack < (PITCH_LENGTH * 2) / 3 ? "mid" : "final",
+          });
+        }
+        p.pressDist += moved;
+        p.pressEpisodeDist += moved;
+        // Third from the PRESSING player's perspective: high = ball in
+        // the opponent's final third, low = ball in own third.
+        const bx = this.ballX;
+        const isHigh = p.side === "home" ? bx > 73 : bx < 37;
+        const isLow = p.side === "home" ? bx < 37 : bx > 73;
+        if (isHigh) p.pressDistHigh += moved;
+        else if (isLow) p.pressDistLow += moved;
+        else p.pressDistMid += moved;
+      } else {
+        p.pressing = false;
+        p.pressCloseEmitted = false;
+      }
+    }
+    // v0.7 attrition (foundation): drain is per tick by effort, not
+    // per metre, so sprinting, pressing and carrying cost far more
+    // than jogging to position, and walking recovers. Stamina scales
+    // the drain (stamina 20 drains 0.6x, stamina 10 drains 1.1x).
+    // Expected end-of-match energy: high-effort players ~25-40,
+    // average players ~50-65, GKs ~90. Deliberately harsh.
+    // Stage I recalibration (2026-10-31): the old rates NET
+    // REGENERATED — measured tick shares are sprint 8.7%, jog
+    // 31.6%, walk 59.7% (players walk 60% of ticks: anchor
+    // sitting + ball-flight time), so 0.597×(+0.0006) overwhelmed
+    // 0.087×(−0.0015) + 0.316×(−0.0005) and energy sat at ~98.
+    // Solved from the measured shares for avg end ~55 (net
+    // −0.000352/tick incl. halftime +12): sprint −0.0022, jog
+    // −0.0008, walk +0.0001 (walking barely recovers in play —
+    // real recovery is halftime, not walking). StaminaScale,
+    // halftime +12, and GK 0.1x are UNCHANGED (no invented
+    // stamina data; staminaScale still comes from the REAL
+    // stamina attribute). GKs stay ~100 (0.1x + halftime covers
+    // their small drain) — acceptable: GK energy does not feed
+    // saves (gkSaveProb uses handling/reach, not energy).
+    // Measured 2026-10-31 (3 seeds x 90 min, post-change): avg
+    // energy at FT 61.7 (was 98.1; target range 50-65), top-effort
+    // players 34-42 (target 25-40, one at 42), GKs 100. The small
+    // overshoot vs the ~53 solve is the feedback loop: tired
+    // players work less, so drain plateaus near 60 — mechanism-
+    // true, not chased further.
+    const staminaScale = 1.6 - p.input.attributes.stamina / 20;
+    const gkRate = p.input.position === "GK" ? 0.1 : 1;
+    if (p.effort === "sprint") {
+      p.energy = Math.max(0, p.energy - 0.0022 * staminaScale * gkRate);
+    } else if (p.effort === "jog") {
+      p.energy = Math.max(0, p.energy - 0.0008 * staminaScale * gkRate);
+    } else {
+      p.energy = Math.min(100, p.energy + 0.0001);
+    }
+  }
+
+  // v0.7: effort assignment, run once per tick before movement.
+  // Carrier sprints in space, jogs under pressure; pressing defenders
+  // sprint when close to the carrier; everyone else jogs to position
+  // or walks when already there. Injured players never sprint.
+  private assignEffort(): void {
+    for (const p of this.players) {
+      if (p.injured) {
+        p.effort = "jog";
+        continue;
+      }
+      // GK tracking a shot at their goal sprints to the arrival
+      // point; loose-ball chasers sprint to the ball; a GK holding
+      // the ball walks (no dribble, distribution via decide()).
+      if (this.flight?.kind === "shot" && p.input.position === "GK") {
+        const myGoalX = p.side === "home" ? 0 : PITCH_LENGTH;
+        if (Math.abs(this.flight.targetX - myGoalX) < 20) {
+          p.effort = "sprint";
+          continue;
+        }
+      }
+      if (this.looseBall && dist(p.x, p.y, this.ballX, this.ballY) < 15) {
+        p.effort = "sprint";
+        continue;
+      }
+      // Slice 2: a restart taker walking to the dead ball sprints.
+      if (this.restartPending && p === this.restartPending.taker) {
+        p.effort = "sprint";
+        continue;
+      }
+      // Slice 2 (corner-setup fix): during a corner — walk and
+      // flight — outfield players within 30 m of the delivery
+      // zone SPRINT to it, so they arrive during the ~10 s walk
+      // instead of chasing a 2 s flight from 20-40 m out (measured
+      // 0 header shots from 12 corners before the setup fix).
+      // GKs keep their own section's effort (they shuffle to
+      // 6-yard zones at jog, which reaches — traced 6.0 m in
+      // 1.9 s — so no sprint is forced on them).
+      {
+        const zone = this.flight?.kind === "corner"
+          ? { x: this.flight.targetX, y: this.flight.targetY }
+          : this.restartPending?.kind === "corner"
+            ? this.restartPending.cornerZone
+            : undefined;
+        const cornerSide = this.flight?.cornerSide ?? this.restartPending?.side;
+        const reach = p.side === cornerSide ? CORNER_ATTACKER_RUN_M : CORNER_DEFENDER_RUN_M;
+        if (
+          zone &&
+          p.input.position !== "GK" &&
+          Math.hypot(p.x - zone.x, p.y - zone.y) < reach
+        ) {
+          p.effort = "sprint";
+          continue;
+        }
+      }
+      if (p === this.carrier) {
+        if (p.input.position === "GK") {
+          p.effort = "walk";
+          continue;
+        }
+        const near = this.nearestOpponent(p);
+        p.effort = near && near.distance > 8 ? "sprint" : "jog";
+        continue;
+      }
+      if (this.carrier && p.side !== this.carrier.side) {
+        const d = dist(p.x, p.y, this.carrier.x, this.carrier.y);
+        const pressRadius = 15 + this.instructions(p.side).pressIntensity * 20;
+        if (d < pressRadius) {
+          p.effort = d < 10 ? "sprint" : "jog";
+          continue;
+        }
+      }
+      // Vong 04 (cycle 8h-video-compare): the intended receiver of a pass
+      // in flight keeps at least jog effort instead of falling back to
+      // anchor-walk when within 5 m of its anchor. Vong 02 tried this
+      // and reverted only because the GK test oracle failed (vong 03
+      // GK guard removed that blocker). Real receivers move during
+      // flight (vong 01-04 cumulative recvDisp mean ~2.7 m, only 2/15
+      // near-static); the anchor-walk fallback is one mechanism that
+      // slows the engine receiver down.
+      if (this.flight?.kind === "pass" && this.flight.targetPlayer === p) {
+        // AMEND-B §1.1 (a): flight effort follows the run speed — a
+        // receiver on a live sprint run sprints in flight (its run is
+        // the run that will be executed); with no live run the
+        // Vong-04 jog floor is kept (never falls back to walk in
+        // flight). DEVIATION FROM THE DRAFT (see IMPLEMENT-L5.md):
+        // the draft writes `p.runCarrier === carrier`, but the
+        // carrier is ALWAYS null during a flight (launchFlight sets
+        // it null), so the draft's literal condition never fires and
+        // rule (a) would be dead code. The live-run test here uses
+        // the flight's passer instead — the carrier at kick time,
+        // which is what runCarrier was last issued against (the
+        // movement loop re-issues runs every tick while a carrier
+        // exists, and currentRun freezes the state at kick because
+        // it returns null when there is no carrier). Same intent,
+        // corrected mechanism.
+        if (
+          p.runKind !== null &&
+          p.runPossSide === this.possession &&
+          p.runCarrier === this.flight.passer
+        ) {
+          p.effort = p.runSpeed;
+        } else {
+          p.effort = "jog";
+        }
+        continue;
+      }
+      // M4 (design): a player with a live run never falls back to
+      // walk — the run keeps velocity > 0. Walk is the exception
+      // (no run + no flight/press/loose-ball + within 5 m of anchor);
+      // flight/press/loose-ball branches above already `continue`.
+      // (Stand comes from displacement = 0 at a static target, not
+      // from the walk label — M1's continuous re-issue is the fix;
+      // this gating only stops walk from masking a live run.)
+      // assignEffort runs before movement each tick, so this reads
+      // the previous tick's run state (1-tick lag, negligible).
+      const [ax, ay] = this.adjustedAnchor(p);
+      if (
+        p.runKind !== null &&
+        p.runPossSide === this.possession &&
+        p.runCarrier === this.carrier
+      ) {
+        p.effort = p.runSpeed;
+      } else {
+        p.effort = dist(p.x, p.y, ax, ay) > 5 ? "jog" : "walk";
+      }
+    }
+    // Stage I: effort-tick counters (one increment per player per
+    // tick — the drain calibration needs TICK shares, not just
+    // distance shares, because drain is per tick). Also a real
+    // Layer-1 stat (distance by effort already exists; tick
+    // shares refine it for the stats pipeline).
+    for (const p of this.players) {
+      if (p.effort === "sprint") p.sprintTicks += 1;
+      else if (p.effort === "jog") p.jogTicks += 1;
+      else p.walkTicks += 1;
+    }
+  }
+
+  // Pillar 2 (file 55/66): the play's phase at an event. Derived
+  // from possession + regain recency + the ball's attacking third —
+  // a PROVISIONAL derivation rule (the sim has no phase detector),
+  // documented here, not tracking data. Transition window = 150
+  // ticks (5 s), the same window the foul-intent rule already uses
+  // for "counter-stop".
+  private phaseAt(tick: number, team: TeamSide | null): PhaseLabel {
+    const possSide = this.possession;
+    const teamSide = team ?? possSide;
+    const ballAttack = this.attackX(possSide, this.ballX);
+    const recentRegain = tick - this.lastPossessionTick <= 150;
+    if (teamSide === possSide) {
+      if (recentRegain) return "attacking_transition";
+      if (ballAttack < PITCH_LENGTH / 3) return "build_up";
+      if (ballAttack < (PITCH_LENGTH * 2) / 3) return "progression";
+      return "organised_attack";
+    }
+    if (recentRegain) return "defensive_transition";
+    return "organised_defence";
+  }
+
+  private emit(
+    tick: number,
+    type: MatchEvent["type"],
+    team: TeamSide | null,
+    player: string | null,
+    detail?: string,
+    xg?: number,
+    extra?: Partial<MatchEvent>,
+  ): MatchEvent {
+    const ev: MatchEvent = {
+      tick,
+      type,
+      team,
+      player,
+      x: this.ballX,
+      y: this.ballY,
+      detail,
+      ...(xg !== undefined ? { xg } : {}),
+      // File 66 contract, auto-filled for EVERY event: time, phase,
+      // source. Callers add expectation/outcomeFlag ONLY where a
+      // numeric expectation exists (file 54: no bare flags).
+      tSec: tick / this.config.ticksPerSecond,
+      phase: this.phaseAt(tick, team),
+      source: "engine",
+      ...extra,
+    };
+    this.events.push(ev);
+    return ev;
+  }
+
+  private snapshot(tick: number): void {
+    this.snapshots.push({
+      tick,
+      ballX: this.ballX,
+      ballY: this.ballY,
+      // Flight height (m) for future 3D use; grounded = ball radius.
+      ballH: this.flight ? this.flight.ball.y : 0.11,
+      carrier: this.carrier ? this.carrier.input.name : null,
+      possession: this.possession,
+      scoreHome: this.scoreHome,
+      scoreAway: this.scoreAway,
+      // Pillar 3: frame phase for the timeline exporter (possession
+      // side's phase) + GK/defender state for the UI labels.
+      phase: this.phaseAt(tick, null),
+      players: this.players.map((p) => ({
+        name: p.input.name,
+        position: p.input.position,
+        side: p.side,
+        x: p.x,
+        y: p.y,
+        energy: Math.round(p.energy),
+        injured: p.injured,
+        state: p.input.position === "GK" ? p.gkState : p.defState ?? undefined,
+        role: p.teamRole ?? undefined,
+      })),
+    });
+  }
+
+  // Stage G: kickoff as a CONTEST, not a teleport reset. The old
+  // version reset every player to its formation anchor AND gave
+  // the ball to the STC's feet — so the STC stood at x=85 (deep
+  // in the opponent's half) holding the ball at kickoff, and goal
+  // clusters followed. The contest version: players return to a
+  // KICKOFF formation (formation anchors clamped to their own
+  // half — attackers line up at midfield, as at a real kickoff),
+  // the ball sits at centre, carrier null, and the Take Ball
+  // window decides who wins it (secondBall = false: a kickoff
+  // is a restart, not a second ball). The nominal (kicking) side
+  // starts 1 m closer (their STC 2 m from centre, the opponent's
+  // 3 m), so they win the race in practice — matching real
+  // kickoff retention (the kickoff pass is uncontested in
+  // reality); the contest exists to remove the teleport, to make
+  // the race visible on the viewer, and to allow upsets when the
+  // nominal STC is injured/slow. A true 50/50 contest would need
+  // symmetric starts + an RNG tie-break — flagged as a decision,
+  // not assumed. Sequence handling now uses the helpers (the old
+  // manual block skipped closeSequence and chainPassCount):
+  // the goal closes the old sequence, the nominal side opens the
+  // new one, and if the other side wins the window, winLooseBall
+  // closes the 0-pass nominal sequence (closeSequence records
+  // nothing for 0-pass sequences) and opens theirs.
+  private kickoff(tick: number, side: TeamSide): void {
+    // Slice 2: a kickoff ends any restart (defensive clear).
+    this.clearRestartStates();
+    this.chainActive = false;
+    const cx = PITCH_LENGTH / 2;
+    const cy = PITCH_WIDTH / 2;
+    for (const p of this.players) {
+      const [ax, ay] = this.adjustedAnchor(p);
+      // Kickoff formation: own half only (attackers at midfield).
+      let nx = p.side === "home" ? Math.min(ax, cx) : Math.max(ax, cx);
+      let ny = ay;
+      if (p.input.position === "STC") {
+        // STC race positions: nominal side 2 m from centre,
+        // opponent 3 m (nominal advantage, see header).
+        const d = p.side === side ? 2 : 3;
+        nx = p.side === "home" ? cx - d : cx + d;
+        ny = cy;
+      }
+      p.x = nx;
+      p.y = ny;
+      p.vx = 0;
+      p.vy = 0;
+      p.markTarget = null;
+      if (p.input.position === "GK") p.gkState = "Standing";
+    }
+    this.closeSequence(tick);
+    this.carrier = null;
+    this.possession = side;
+    this.ballX = cx;
+    this.ballY = cy;
+    this.openSequence(tick, side);
+    // Phase derivation: kickoff is a possession gain, so the regain
+    // clock restarts here (openSequence sets it; kept explicit
+    // for the foul counter-stop window after a goal restart).
+    this.lastPossessionTick = tick;
+    this.startLooseBall(tick, "kickoff");
+    this.emit(tick, "kickoff", side, null, `kickoff contest (nominal: ${side})`);
+  }
+
+  private tick = 0;
+  // Stage F: last assigned phase per side (role reassignment
+  // trigger — roles change only when the side's phase changes).
+  private lastPhase: Record<TeamSide, string | null> = { home: null, away: null };
+  // Anticipation store (design M2): top-K scored pass targets from
+  // the last decide() that scored targets, kept until the next
+  // decide(). The movement loop assigns pre-pass runs from this
+  // store, so receivers move BEFORE the next pass is kicked (the
+  // lag is one decide cycle by construction — velocity at decide()
+  // comes from the previous tick's displacement). Invalidated on
+  // possession change (checked in the movement loop).
+  private anticipation: { players: SimPlayer[]; side: TeamSide } | null = null;
+
+  // AMEND-B §5.3 diagnostics (public, read by the A/B measure script
+  // after run() — never part of the match result itself):
+  // - reachDiscountCount: scored pass candidates discounted by rule
+  //   (c) (lead unreachable even at a sprint).
+  // - wallTargetClampCount: run targets moved by the wall target
+  //   clamp (§2.1(i)).
+  // - wallBackstopCount: runners snapped back onto the line by the
+  //   wall position backstop (§2.1(ii)).
+  // AMEND-D §2.4/§3.5 diagnostics (same read pattern):
+  // - marginLateralCount: Attack gate returns lateral due to the
+  //   M_GATE_M safety margin (§2.2).
+  // - retreatFlightClampCount: retreating flight receivers whose
+  //   flight target was clamped at the line (§2.3(b)).
+  // - retreatBackstopCount: retreating runners snapped back onto
+  //   the line by the backstop opened for retreat (§2.3(b)).
+  // AMEND-D §3.5 diagnostics (same read pattern):
+  // - backLineRunCount / backLineRunM1Count / backLineRunM2Count:
+  //   runs issued to DC/DL/DR by currentRun, total + split by kind.
+  // - gkSweepTicks: ticks the GK spent sweeping (fallthrough drift).
+  reachDiscountCount = 0;
+  wallTargetClampCount = 0;
+  wallBackstopCount = 0;
+  marginLateralCount = 0;
+  retreatFlightClampCount = 0;
+  retreatBackstopCount = 0;
+  backLineRunCount = 0;
+  backLineRunM1Count = 0;
+  backLineRunM2Count = 0;
+  gkSweepTicks = 0;
+
+  private step(tick: number): void {
+    this.tick = tick;
+    this.assignEffort();
+    // Stage E pre-pass (for Covering): is any back-line defender
+    // of each side engaged with the carrier this tick? A covering
+    // defender drops deeper only when a fellow back-line defender
+    // presses — computed here because loop order would otherwise
+    // make covering lag one tick behind pressing.
+    const backLineEngaged: Record<TeamSide, boolean> = { home: false, away: false };
+    if (this.carrier) {
+      for (const q of this.players) {
+        if (q.side === this.carrier.side) continue;
+        if (!["DC", "DL", "DR"].includes(q.input.position)) continue;
+        const pr = 15 + this.instructions(q.side).pressIntensity * 20;
+        if (dist(q.x, q.y, this.carrier.x, this.carrier.y) < Math.min(pr, 12)) {
+          backLineEngaged[q.side] = true;
+        }
+      }
+    }
+    // Stage F: team role assignment, per phase (see
+    // refreshTeamRoles — roles change only when the side's phase
+    // changes, which is what makes this a team layer rather than
+    // a per-player derivation).
+    this.refreshTeamRoles(tick);
+    // AMEND-B §2.1: the wall line per side, computed ONCE per tick
+    // (same sort as decide()'s second-last — opponents only, in the
+    // runner's frame; < 2 opponents = no wall, so the run gate and
+    // the wall agree on the guard). Read by the run branch (target
+    // clamp) and the backstop after movePlayer.
+    const oppsOfHome = this.players.filter((o) => o.side === "away");
+    const oppsOfAway = this.players.filter((o) => o.side === "home");
+    const wallSecondLast: Record<TeamSide, number | null> = {
+      home:
+        oppsOfHome.length >= 2
+          ? secondLastAttackX(oppsOfHome, "home", PITCH_LENGTH)
+          : null,
+      away:
+        oppsOfAway.length >= 2
+          ? secondLastAttackX(oppsOfAway, "away", PITCH_LENGTH)
+          : null,
+    };
+    // 1. Move non-carriers. v0.7 adds two off-ball behaviours on top
+    // of anchor drift: attackers on the carrier's team make forward
+    // runs (off_the_ball shifts their target toward goal), and
+    // defenders not pressing mark their nearest opponent attacker
+    // (marking decides how tight, 2-5 m toward their own goal).
+    for (const p of this.players) {
+      if (p === this.carrier) {
+        p.runKind = null; // carriers hold no off-ball run
+        p.runBranch = null;
+        continue;
+      }
+      const [ax, ay] = this.adjustedAnchor(p);
+      let tx = ax;
+      let ty = ay;
+      // AMEND-B §2.1: per-player wall state. runDecided = the run
+      // branch itself decided this player's movement this tick;
+      // runAttackComp = attack component of the run direction
+      // (> 0 goalward, 0 lateral, < 0 retreat); flightFired = the
+      // flight branch overwrote the target (exempts the backstop).
+      // AMEND-D §2.3(b): retreatHeld = this tick a retreating
+      // flight receiver's target was clamped at the line — the
+      // backstop opens for exactly that case. Per-tick local,
+      // reset with the group above.
+      let runDecided = false;
+      let runAttackComp = 0;
+      let flightFired = false;
+      let retreatHeld = false;
+      const dir = p.side === "home" ? 1 : -1;
+      // No defensive state without a ball holder (flight, loose
+      // ball) or while their own team attacks: defState is set
+      // fresh every tick by the opposite-side branch below. A
+      // kept mark is likewise dropped (marking stickiness only
+      // lives while defending).
+      if (!this.carrier) { p.defState = null; p.markTarget = null; }
+      if (this.carrier && p.side === this.carrier.side) {
+        p.defState = null;
+        p.markTarget = null;
+        // Off-ball runs (cycle-offball-implement, design M1–M3;
+        // L4 amendment A gates M1 Attack at the line; AMEND-D §3
+        // extends M1 to DC/DL/DR): midfielders + forwards + centre
+        // backs run on VECTORS (see currentRun), re-issued ahead
+        // of the player every tick, so they never arrive-and-stop
+        // at a static point. GK + WBL/WBR keep the old point-based
+        // path (anchor drift + role run offset) — GK has its own
+        // sweep drift (§3.4); WBL/WBR are DEFERRED by design
+        // (their role becomes Attack in organised_attack — a
+        // goalward wingback sprint is a balance change needing its
+        // own design + gates).
+        // The vong-08 shift (25%/cap 6 m) is NOT deleted: it lives
+        // on inside currentRun as the BuildUp direction input
+        // (offball.shiftedReference) and is never applied to
+        // Attack/Progress directions (M3 mapping, QC-verified).
+        // The old Stage-F run offsets (Attack 8 m / Progress 4 m,
+        // scaled by off_the_ball) are superseded for M1 players:
+        // a static offset point is exactly the standing trap.
+        if (
+          p.input.position === "GK" ||
+          ["WBL", "WBR"].includes(p.input.position)
+        ) {
+          const runM = p.teamRole === "Attack" ? 8 : p.teamRole === "Progress" ? 4 : 0;
+          if (runM > 0) {
+            tx = ax + dir * ((p.input.attributes.off_the_ball ?? 10) / 20) * runM;
+          }
+        } else if (!this.restartPending && !this.restartRestriction && !p.injured) {
+          const run = this.currentRun(p, ax, ay);
+          if (run) {
+            [tx, ty] = runTarget(p.x, p.y, run.dirX, run.dirY, PITCH_LENGTH, PITCH_WIDTH);
+            // AMEND-B §2.1(i): wall target clamp — the run target's
+            // attack coordinate must not cross the line. Applies by
+            // DIRECTION (attack component > 0) and to Progress as
+            // well as Attack. The counter feeds the A/B report.
+            runAttackComp = run.dirX * dir;
+            const sl = wallSecondLast[p.side];
+            if (sl !== null && runAttackComp > 0) {
+              const clamped = wallClampTargetX(p.side, tx, sl, PITCH_LENGTH);
+              if (clamped !== tx) this.wallTargetClampCount += 1;
+              tx = clamped;
+            }
+            runDecided = true;
+          }
+        }
+      }
+      // GK NEVER presses: the GK guards the goal (shot v2 made GK
+      // position decide saves, and a pressing GK gets dragged out
+      // of the goal — measured 2026-10-31: 10 goals/match with GK
+      // chase on, because the GK arrived at shots metres out of
+      // position. The press-distance tracker in movePlayer already
+      // excludes GKs; this branch is the matching exclusion.)
+      // Stage E: full defending state machine (open-football
+      // checklist states, reimplemented — each state moves
+      // differently, so the state IS behaviour, not a label).
+      // Priority for a defender out of possession: Jockeying >
+      // Pressing > Marking > Covering > Guarding > Holding Line.
+      // Slice 2: during a restart restriction the dead ball cannot
+      // be pressed — opponents hold shape (and retreat out of the
+      // zone via the override below), they do not chase the taker.
+      if (this.carrier && p.side !== this.carrier.side && p.input.position !== "GK" &&
+        !(this.restartRestriction && this.carrier === this.restartRestriction.taker)) {
+        const d = dist(p.x, p.y, this.carrier.x, this.carrier.y);
+        // Group 2: press radius grows with pressIntensity: 15-35 m.
+        const pressRadius = 15 + this.instructions(p.side).pressIntensity * 20;
+        // Holding Line (Stage D): the back line does NOT chase.
+        // CBs press only within 12 m, otherwise they hold the
+        // line; midfield keeps the team press radius. Without
+        // this, pressing CBs dragged the offside line apart and
+        // the second-last line was meaningless.
+        const isBackLine = ["DC", "DL", "DR"].includes(p.input.position);
+        const effRadius = isBackLine ? Math.min(pressRadius, 12) : pressRadius;
+        const isDefender = ["DC", "DL", "DR", "DM"].includes(p.input.position);
+        // Pressure stickiness (League-Soccer concept,
+        // reimplemented): a defender who pressed last tick keeps
+        // pressing until the carrier is 5 m beyond the radius —
+        // no flicker at the boundary. Last tick's defState is the
+        // memory; no new field needed.
+        const holdRadius = p.defState === "Pressing" ? effRadius + 5 : effRadius;
+        // Jockeying: close AND goal-side (defender between carrier
+        // and the goal the carrier attacks, in the carrier's frame)
+        // — hold 2 m goal-side and mirror, delaying instead of
+        // diving in. The tackle check (< 2.5 m, every 900 ticks)
+        // still fires if the carrier dribbles into the jockey.
+        const carrierFrame = (q: SimPlayer) =>
+          this.carrier!.side === "home" ? q.x : PITCH_LENGTH - q.x;
+        const goalSide = carrierFrame(p) > carrierFrame(this.carrier);
+        if (isDefender && d < 6 && goalSide) {
+          tx = this.carrier.x - dir * 2;
+          ty = this.carrier.y;
+          p.defState = "Jockeying";
+          p.markTarget = null;
+        } else if (d < holdRadius) {
+          tx = this.carrier.x;
+          ty = this.carrier.y;
+          p.defState = isDefender ? "Pressing" : null;
+          p.markTarget = null;
+        } else if (isDefender) {
+          // Marking: nearest opponent attacker, offset toward own goal.
+          const attackers = this.players.filter(
+            (o) => o.side !== p.side && ["AMC", "AML", "AMR", "STC"].includes(o.input.position),
+          );
+          attackers.sort((a, b) => dist(p.x, p.y, a.x, a.y) - dist(p.x, p.y, b.x, b.y));
+          const nearest = attackers[0];
+          // Marking stickiness: keep the current man unless a new
+          // one is > 2 m closer — no flicker between two runners.
+          let mark: SimPlayer | undefined = nearest;
+          const prev = p.markTarget;
+          if (prev && prev.side !== p.side &&
+            ["AMC", "AML", "AMR", "STC"].includes(prev.input.position)) {
+            const prevD = dist(p.x, p.y, prev.x, prev.y);
+            const nearD = nearest ? dist(p.x, p.y, nearest.x, nearest.y) : Infinity;
+            if (!(nearD + 2 < prevD)) mark = prev;
+          }
+          if (mark) {
+            // Mark guard (Stage D back line, Stage E extended to
+            // DM): do not follow a mark more than 12 m from the
+            // anchor — the defender holds shape instead.
+            if (dist(ax, ay, mark.x, mark.y) > 12) {
+              if (isBackLine && backLineEngaged[p.side]) {
+                // Covering: a fellow back-line defender presses,
+                // so drop 2 m toward own goal to cover the space
+                // behind the press.
+                tx = ax - dir * 2;
+                ty = ay;
+                p.defState = "Covering";
+              } else if (isBackLine) {
+                tx = ax;
+                ty = ay;
+                p.defState = "Holding Line";
+              } else {
+                // DM guarding its zone (Stage E Guarding).
+                tx = ax;
+                ty = ay;
+                p.defState = "Guarding";
+              }
+              p.markTarget = null;
+            } else {
+              const offset = 5 - ((p.input.attributes.marking ?? 10) / 20) * 3;
+              tx = mark.x - dir * offset;
+              ty = mark.y;
+              p.defState = "Marking";
+              p.markTarget = mark;
+            }
+          } else {
+            // Defensive fallback (unreachable in 11v11 — the
+            // opponent always fields attackers — but never crash).
+            tx = ax;
+            ty = ay;
+            p.defState = isBackLine ? "Holding Line" : "Guarding";
+            p.markTarget = null;
+          }
+        } else {
+          p.defState = null;
+          p.markTarget = null;
+        }
+      }
+      // Flight: the intended receiver runs onto the lead point
+      // instead of drifting to anchor, so arrival control is a real
+      // contest rather than a coin flip about drift.
+      if (this.flight?.kind === "pass" && this.flight.targetPlayer === p) {
+        tx = this.flight.targetX;
+        ty = this.flight.targetY;
+        // AMEND-D §2.3(b): a RETREATING receiver's flight target is
+        // clamped at the line — the flight branch no longer exempts
+        // retreat from the wall. The run state is frozen at kick
+        // (currentRun does not run during flight, carrier null), so
+        // the branch read here is the branch at kick; the runPossSide
+        // / runCarrier conditions mirror rule (a) (sim.ts ~882).
+        // Non-retreating receivers are unchanged (through-ball
+        // survival, AMEND-B B2). Written default-then-override so
+        // the DIAG-L5 instrument anchor E (tx/ty assignment) keeps
+        // its shape.
+        const retreatLive =
+          p.runBranch === "retreat" &&
+          p.runPossSide === this.possession &&
+          p.runCarrier === this.flight.passer;
+        if (retreatLive) {
+          const sl = wallSecondLast[p.side];
+          if (sl !== null) {
+            const clamped = wallClampTargetX(p.side, tx, sl, PITCH_LENGTH);
+            if (clamped !== tx) this.retreatFlightClampCount += 1;
+            tx = clamped;
+            retreatHeld = true;
+          }
+        }
+        // AMEND-B §2.1(ii): the flight target is NEVER wall-clamped —
+        // the backstop must not fire for a flight receiver (B2 fix:
+        // through-ball survival). The run is superseded, not
+        // cancelled: runDecided clears so the backstop skips.
+        // (AMEND-D exception: a retreating receiver IS backstopped —
+        // see the backstop condition below, via retreatHeld.)
+        flightFired = true;
+        runDecided = false;
+      }
+      // GK subsystem: line positioning + shot tracking.
+      // Line positioning: when the opponent brings the ball into
+      // this GK's defensive third, the GK takes up a line position
+      // (1.5 m off the line, shading toward the ball) instead of
+      // sitting at the formation anchor 5-7 m out. Measured
+      // 2026-10-31: a GK 6 m off the line cannot cover the mouth
+      // (reach ~3.3 m), so v2 leaked goals at 0.35-0.40/shot until
+      // this was added. In build-up (ball far away) the GK stays
+      // at the formation anchor, as a modern GK should.
+      // Holding Ball / Distributing are owned by the save and
+      // distribution code and are never overwritten here.
+      if (p.input.position === "GK") {
+        const dangerSide: TeamSide = p.side === "home" ? "away" : "home";
+        const dangerAttack = this.attackX(dangerSide, this.ballX);
+        if (dangerAttack > 73) {
+          tx = p.side === "home" ? 1.5 : PITCH_LENGTH - 1.5;
+          ty = clamp(this.ballY, 30, 38);
+        }
+        const f = this.flight;
+        const myGoalX = p.side === "home" ? 0 : PITCH_LENGTH;
+        const shotAtMe = f?.kind === "shot" && Math.abs(f.targetX - myGoalX) < 20;
+        // AMEND-D §3.4 (QC-1 N6): shot-tracking beats sweep, by an
+        // EXPLICIT flag — not by branch order. gkShotHandled is set
+        // when ANY shot-tracking branch fires (penalty dive /
+        // shotAtMe / reset gkState); the sweep below only runs when
+        // no shot branch fired. The danger check is likewise explicit
+        // (dangerAttack > 73 is an INDEPENDENT if, not an else-if).
+        let gkShotHandled = false;
+        // Slice 2, item 4: during a penalty flight, the GK dives
+        // to his ROLLED dive point (not the placement target) —
+        // checked BEFORE the normal shot-tracking branch, which
+        // would otherwise perfectly track the placement and make
+        // every penalty savable by position. The dive movement is
+        // presentational (0.44 s is too short to reach the point);
+        // the outcome uses the rolled dive side, not the reached
+        // position.
+        if (f?.kind === "shot" && f.penalty && p === f.penaltyGk) {
+          tx = myGoalX;
+          ty = f.penaltyDiveY!;
+          p.gkState = "Diving";
+          gkShotHandled = true;
+        } else if (shotAtMe && f) {
+          if (f.shotComingOut && f.shooter) {
+            tx = f.shooter.x;
+            ty = f.shooter.y;
+            p.gkState = "Coming Out";
+          } else {
+            tx = f.targetX;
+            ty = f.targetY;
+            p.gkState = Math.abs(p.y - f.targetY) > 2 ? "Diving" : "Preparing for Save";
+          }
+          gkShotHandled = true;
+        } else if (p.gkState === "Preparing for Save" || p.gkState === "Diving" || p.gkState === "Coming Out") {
+          p.gkState = "Standing";
+          gkShotHandled = true;
+        }
+        // AMEND-D §3.4 sweep drift (fallthrough): no danger, no
+        // shot — the GK shuffles sideways with the ball instead of
+        // standing dead-centre at the anchor. tx stays at the
+        // adjusted anchor x (never pulled off the line); ty moves
+        // only inside [30, 38] (±4 m around the goal centre).
+        // Placed inside the GK block, before the loose-ball /
+        // restart / corner overrides below, so those still win.
+        if (dangerAttack <= 73 && !gkShotHandled) {
+          tx = ax;
+          ty = clamp(this.ballY, 30, 38);
+          this.gkSweepTicks += 1;
+        }
+      }
+      // Loose-ball window: nearby players sprint to the ball instead
+      // of drifting to anchor (Take Ball contest, Stage B/E).
+      if (this.looseBall && dist(p.x, p.y, this.ballX, this.ballY) < 15) {
+        tx = this.ballX;
+        ty = this.ballY;
+        runDecided = false; // AMEND-B §2.1(ii) N12: loose-ball override exempts the backstop.
+      }
+      // Slice 2 restart (placed last, so it overrides anchor/mark/
+      // line movement): the pending taker walks to the dead ball;
+      // opponents inside the restricted zone retreat out of it
+      // (goal kick: out of the box; throw-in: 2 m; indirect: 9.15 m;
+      // dropped ball: 4 m). During a restriction the taker is the
+      // carrier and skips this loop, so only the retreat applies.
+      const restr = this.restartPending ?? this.restartRestriction;
+      if (restr) {
+        if (p === restr.taker) {
+          tx = restr.x;
+          ty = restr.y;
+          runDecided = false; // AMEND-B §2.1(ii) N12: restart override exempts the backstop.
+        } else if (p.side !== restr.side && this.inRestartZone(p, restr.kind, restr.side, restr.x, restr.y)) {
+          [tx, ty] = this.retreatTarget(p, restr.kind, restr.side, restr.x, restr.y);
+          runDecided = false; // AMEND-B §2.1(ii) N12: restart override exempts the backstop.
+        }
+      }
+      // Slice 2, item 3 (setup fix): during a corner — the
+      // taker's WALK (pending, zone known from award time) as
+      // well as the flight — players near the delivery zone run
+      // to it (attackers to contest, defenders to mark/cover);
+      // the GK only leaves the line if the zone is close (< 8 m),
+      // otherwise he stays (a far zone is not his to claim).
+      // Radius 30 m during setup (the ~10 s walk covers it), so
+      // box players are already at the zone when the ball is
+      // kicked; during the flight the same override keeps them
+      // converging. Placed last, so it wins over anchor/line play.
+      // 2D contest approximation: the ball's height is tracked but
+      // does not gate the contest (same as open-play headers).
+      {
+        const zone = this.flight?.kind === "corner"
+          ? { x: this.flight.targetX, y: this.flight.targetY }
+          : this.restartPending?.kind === "corner"
+            ? this.restartPending.cornerZone
+            : undefined;
+        // The pending taker is EXCLUDED: they walk to the arc,
+        // not the zone — otherwise they run to the zone and never
+        // reach the arc, stalling the corner forever (caught by
+        // a trace: corner awarded but never launched).
+        // Radius by side: attackers commit from deeper (45 m —
+        // their anchors sit deep, e.g. AMC at 65), defenders are
+        // already near the box (30 m). Without the attacker
+        // radius, only 1 attacker vs 7 defenders contested.
+        // Spread: each player targets a fixed 3x3 grid slot
+        // around the zone (max 2.12 m out, inside the 3.5 m
+        // contest radius), so the box clusters instead of
+        // stacking all 8 players on one exact point.
+        if (zone && p !== this.restartPending?.taker) {
+          const cornerSide = this.flight?.cornerSide ?? this.restartPending?.side;
+          const dT = dist(p.x, p.y, zone.x, zone.y);
+          const reach = p.input.position === "GK" ? CORNER_GK_RUN_M : p.side === cornerSide ? CORNER_ATTACKER_RUN_M : CORNER_DEFENDER_RUN_M;
+          if (dT < reach) {
+            const i = this.players.indexOf(p);
+            const off = cornerGridOffset(i);
+            tx = zone.x + off.dx;
+            ty = zone.y + off.dy;
+            runDecided = false; // AMEND-B §2.1(ii) N12: corner override exempts the backstop.
+          }
+        }
+      }
+      // Slice 2, item 5: wall players hold their wall spots
+      // during a free-kick flight (they do not drift to anchors
+      // or press). The 1.8 m height threshold in the wall check
+      // IS the jump (a ball above it goes over the jumping wall).
+      if (this.flight?.fkWall?.players.includes(p)) {
+        tx = p.x;
+        ty = p.y;
+        runDecided = false; // AMEND-B §2.1(ii) N12: wall override exempts the backstop.
+      }
+      const preX = p.x;
+      const preY = p.y;
+      this.movePlayer(p, tx, ty);
+      // AMEND-B §2.1(ii): wall position backstop — only when the run
+      // branch itself decided movement, the flight did not fire, and
+      // the run points goalward (retreat/lateral are exempt: the
+      // backstop never snaps a retreating runner back toward the
+      // line). Higher overrides clear runDecided above (N12), so a
+      // restart/corner/wall/loose-ball target is never snapped.
+      // AMEND-D §2.3(b): the backstop ALSO opens when retreatHeld —
+      // a retreating flight receiver beyond the line is snapped back
+      // onto it; wallBackstopX returns the position unchanged when
+      // already onside, so opening it is harmless. A retreat snap
+      // counts in retreatBackstopCount (not wallBackstopCount) so
+      // the A/B attributes it to the right mechanism.
+      // vx,vy are recomputed from the CLAMPED displacement, so the
+      // next tick's lead projection sees the position the player
+      // actually reached.
+      if ((runDecided && !flightFired && runAttackComp > 0) || retreatHeld) {
+        const sl = wallSecondLast[p.side];
+        if (sl !== null) {
+          const clampedX = wallBackstopX(p.side, p.x, sl, PITCH_LENGTH);
+          if (clampedX !== p.x) {
+            p.x = clampedX;
+            p.vx = (p.x - preX) * this.config.ticksPerSecond;
+            p.vy = (p.y - preY) * this.config.ticksPerSecond;
+            if (retreatHeld) this.retreatBackstopCount += 1;
+            else this.wallBackstopCount += 1;
+          }
+        }
+      }
+      // Individual error (positioning): non-carrier, not pressing,
+      // far from anchor = out of shape. Overlap/press triggers are
+      // excluded because movePlayer target already accounts for them
+      // (press target = carrier, run target = forward anchor).
+      if (!p.pressing) {
+        const [ax2, ay2] = this.adjustedAnchor(p);
+        if (dist(p.x, p.y, ax2, ay2) > 20) p.outOfShapeTicks += 1;
+      }
+    }
+    // Loose-ball win check (after movement, before flight/decision
+    // sections — carrier is null during the window so those skip):
+    // first arrival within 1.5 m wins; at the window end the
+    // nearest player wins (no stuck state, no teleport of players).
+    if (this.looseBall) {
+      const lb = this.looseBall;
+      let winner: SimPlayer | null = null;
+      let winnerD = Infinity;
+      for (const p of this.players) {
+        const d = dist(p.x, p.y, this.ballX, this.ballY);
+        if (d < winnerD) {
+          winnerD = d;
+          winner = p;
+        }
+      }
+      if (winner && (winnerD < 1.5 || tick >= lb.untilTick)) {
+        // Second balls: parried saves AND blocked shots rebounding
+        // in play (Stage E). Parries/corner-clears behind are not
+        // second balls (see the test identity in sim.test.ts).
+        const secondBall = lb.reason === "parried save" || lb.reason === "blocked shot";
+        this.winLooseBall(tick, winner, lb.reason, secondBall);
+      }
+    }
+    // Slice 2 restart pickup: the taker reaches the dead ball.
+    if (this.restartPending) {
+      const rp = this.restartPending;
+      if (dist(rp.taker.x, rp.taker.y, rp.x, rp.y) < 1.5) {
+        this.pickupRestart(tick, rp.kind, rp.side, rp.taker, rp.cornerZone);
+      }
+    }
+    // v0.7 injury check, once per minute: only players below 25 energy
+    // are at risk, risk rises as energy falls and with injury_proneness.
+    if (tick % 1800 === 0) {
+      for (const p of this.players) {
+        if (p.injured || p.energy >= 25 || p.input.position === "GK") continue;
+        const risk =
+          ((25 - p.energy) / 25) * 0.02 * (0.5 + ((p.input.attributes.injury_proneness ?? 10) / 20));
+        if (this.rng.chance(risk)) {
+          p.injured = true;
+          this.emit(tick, "injury", p.side, p.input.name, `energy=${p.energy.toFixed(0)}, risk=${risk.toFixed(3)}`);
+          // Slice 2, item 6b (Law 8): stop play for a dropped
+          // ball at the BALL's position — unless a restart is
+          // already in progress (pending walk or dead-ball hold:
+          // play is already stopped for it, so no second
+          // stoppage). A live flight is cancelled (the referee
+          // stops play immediately for a serious injury; the
+          // ball is then placed at the drop spot by startRestart).
+          if (!this.restartPending && !this.restartRestriction) {
+            this.flight = null;
+            this.takeDroppedBall(tick, this.ballX, this.ballY, `after injury to ${p.input.name}`);
+          }
+        }
+      }
+    }
+    // 1b. Ball flight: advance the flying ball; arrival resolves the
+    // pass/shot. While flight is active there is no carrier, so the
+    // dribble/tackle/decision sections below skip on their own.
+    this.advanceFlight(tick);
+    // Basic rules slice 1 (Law 12/17, 2025/26): a GK holding the
+    // ball with the hands for more than 8 seconds concedes a
+    // corner to the opponents, from the nearest corner. In normal
+    // play this is dormant: the GK distributes via decide() every
+    // 90 ticks (3 s), so the 240-tick limit is only reached if
+    // distribution is delayed — exactly as in real football, where
+    // the offence is rare. The check is kept because the law
+    // must exist in code, not just in a document, and it is
+    // testable by forcing a long hold.
+    // Slice 2 correction (Law 12): the 8 s count runs only for
+    // IN-PLAY holds (after a catch/save). A goal-kick hold is a
+    // dead-ball restart, not a hold in play — the GK placing and
+    // taking a goal kick must not be flagged for 8 s (delaying a
+    // restart is a different offence, not modelled). Without this
+    // exclusion, goal-kick holds inflated 8s corners (1.0 -> 1.8
+    // per match after item 1, measured). Goal-kick holds cannot
+    // stall: the GK distributes via decide() (65% pass per
+    // decision), so the hold ends within a few decisions.
+    if (this.carrier && this.carrier.input.position === "GK" &&
+      this.carrier.gkState === "Holding Ball" &&
+      !(this.restartRestriction?.kind === "goal_kick" && this.restartRestriction.taker === this.carrier) &&
+      tick - this.carrier.receiptTick > 8 * this.config.ticksPerSecond) {
+      const gk = this.carrier;
+      const oppSide: TeamSide = gk.side === "home" ? "away" : "home";
+      gk.gkState = "Standing";
+      // Slice 2: the 8 s corner ends the GK's hold (and any
+      // goal-kick restriction that was protecting it).
+      this.clearRestartStates();
+      this.emit(tick, "gk_8s_corner", oppSide, null, `GK ${gk.input.name} held ball >8s`);
+      this.takeCorner(tick, oppSide);
+      if (tick % this.config.ticksPerSecond === 0) this.snapshot(tick);
+      return;
+    }
+    // 2. Carrier dribbles toward the opponent goal — except the GK,
+    // who HOLDS the ball (a GK dribbling upfield is not football).
+    // The GK distributes via the normal decide() pass machinery
+    // within one decision interval (<= 90 ticks).
+    if (this.carrier) {
+      const c = this.carrier;
+      // Slice 2: a restart taker holding the dead ball holds still
+      // like a GK — no dribbling before delivery.
+      if (c.input.position === "GK" ||
+        (this.restartRestriction && this.restartRestriction.taker === c)) {
+        c.vx = 0;
+        c.vy = 0;
+        this.ballX = c.x;
+        this.ballY = c.y;
+      } else {
+        const gx = this.goalX(c.side);
+        const oldX = c.x;
+        const oldY = c.y;
+        this.movePlayer(c, gx, PITCH_WIDTH / 2);
+        // Keep the dribble mostly forward, not fully central: restore part
+        // of the lateral drift that movePlayer toward centre would add.
+        void oldX;
+        void oldY;
+        this.ballX = c.x;
+        this.ballY = c.y;
+      }
+    }
+    // 2b. Tackle check every 900 ticks (30 s): a defender within 2.5 m
+    //     can win the ball. The v0.3 check every 30 ticks produced
+    //     ~24 tackles in 180 s, i.e. ~700 per 90 min vs a target of ~10;
+    //     even the 300-tick check gave ~36 per team per 90 min.
+    // Slice 2: a restart taker holding the dead ball cannot be
+    // tackled — the ball is not in play until delivered.
+    if (this.carrier && tick % 900 === 0 &&
+      !(this.restartRestriction && this.carrier === this.restartRestriction.taker)) {
+      const near = this.nearestOpponent(this.carrier);
+      if (near && near.distance < 2.5 && near.player.input.position !== "GK") {
+        const def = near.player.input.attributes;
+        const car = this.carrier.input.attributes;
+        // Group 1: dribbling now resists the tackle alongside decisions.
+        const pWin = clamp(
+          (def.tackling / 20) *
+            (def.work_rate / 20) *
+            (1.2 - (car.decisions + (car.dribbling ?? 10)) / 40) *
+            this.energyFactor(near.player) *
+            this.relativeStrength(near.player.side),
+          0.02,
+          0.18,
+        );
+        near.player.tacklesAttempted += 1;
+        if (Math.abs(near.player.y - PITCH_WIDTH / 2) > 20) near.player.wideTackle += 1;
+        if (this.rng.chance(pWin)) {
+          near.player.tacklesWon += 1;
+          // Sprint-to-steal: if the tackler was sprinting, the sprint
+          // distance covered in this pressing episode counts.
+          if (near.player.effort === "sprint") {
+            near.player.sprintToStealDist += near.player.pressEpisodeDist;
+            near.player.sprintToStealCount += 1;
+          }
+          this.emit(tick, "tackle", near.player.side, near.player.input.name, `p=${pWin.toFixed(2)} vs ${this.carrier.input.name}`, undefined, { expectation: pWin, outcomeFlag: "success" });
+          this.changePossession(tick, "tackle won", undefined, true);
+          if (tick % this.config.ticksPerSecond === 0) this.snapshot(tick);
+          return;
+        }
+        // Group 3: failed tackle is a foul 15% of the time (comment
+        // corrected 2026-11-01 — the old text said 20%, the code
+        // was always 0.15). A foul inside the defender's own box
+        // (within 18 m of their goal) is a penalty; otherwise a
+        // free kick, ball stays with the fouled team. Cards:
+        // PER-FOUL roll (video-study parity) — the old 5th-foul
+        // rule never fired (14 fouls spread over ~20 players ≈
+        // 0.7/player/match), so matches had 0 yellows against a
+        // 3–4 target.
+        // C1 (2026-11-01, calibration, vong-07 diagnosis): box
+        // caution — defenders challenge more carefully in their own
+        // box, so a failed tackle there becomes a foul far less
+        // often. PROVISIONAL factor 0.25 targets box fouls
+        // ~1.3/match (measured 5.3 pre-C1). The 25% box->pen roll
+        // and the 30 m FK range are NOT touched. distToOwnGoal
+        // uses the tackler's position, the same definition the
+        // penalty branch below uses.
+        const cautionGx = near.player.side === "home" ? 0 : PITCH_LENGTH;
+        const cautionDist = dist(near.player.x, near.player.y, cautionGx, PITCH_WIDTH / 2);
+        const foulProb = cautionDist < 18 ? 0.15 * 0.25 : 0.15;
+        if (this.rng.chance(foulProb)) {
+          const fouler = near.player;
+          const foulKey = normalizeKey(fouler.input.name);
+          const count = (this.fouls.get(foulKey) ?? 0) + 1;
+          this.fouls.set(foulKey, count);
+          // v0.7 foul intent (M60-M62; comment corrected 2026-11-01 —
+          // the old text misstated the chain conditions, the CODE
+          // below is unchanged): counter-stop = foul within 5 s
+          // of a possession change (tick - lastPossessionTick <= 150);
+          // dangerous-stop = fouler's defensive third low AND
+          // distToFoulerGoal < 25 (NO chain condition);
+          // buildup-stop = fouler's defensive third mid AND
+          // chainPassCount >= 3. Otherwise other.
+          // Third by the FOULER's defensive third, boundaries 37/73
+          // (note: pass events use 110/3 ≈ 36.67/73.33 — a 0.33 m
+          // boundary discrepancy, pre-existing, intentionally NOT
+          // aligned in this edit).
+          const foulerThird: "low" | "mid" | "high" = fouler.side === "home" ? (this.carrier.x < 37 ? "low" : this.carrier.x < 73 ? "mid" : "high") : (this.carrier.x > 73 ? "low" : this.carrier.x > 37 ? "mid" : "high");
+          const ownGx = fouler.side === "home" ? 0 : PITCH_LENGTH;
+          const distToFoulerGoal = dist(this.carrier.x, this.carrier.y, ownGx, PITCH_WIDTH / 2);
+          if (foulerThird === "low") fouler.foulThirdLow += 1;
+          else if (foulerThird === "mid") fouler.foulThirdMid += 1;
+          else fouler.foulThirdHigh += 1;
+          let intent = "other";
+          if (tick - this.lastPossessionTick <= 150) { fouler.foulCounter += 1; intent = "counter-stop"; }
+          else if (foulerThird === "low" && distToFoulerGoal < 25) { fouler.foulDangerous += 1; intent = "dangerous-stop"; }
+          else if (foulerThird === "mid" && this.chainPassCount >= 3) { fouler.foulBuildup += 1; intent = "buildup-stop"; }
+          else fouler.foulOther += 1;
+          this.emit(tick, "foul", fouler.side, fouler.input.name, `foul #${count} on ${this.carrier.input.name} intent=${intent}`, undefined, { foulThird: foulerThird, intent, ticksSincePossession: tick - this.lastPossessionTick, chainPassCount: this.chainPassCount, distToFoulerGoal: Math.round(distToFoulerGoal * 10) / 10 });
+          // Per-foul card roll: pCard = 0.28 × (0.5 + aggression/20)
+          // on the FM 1–20 scale. NOTE (2026-10-31): this fixture
+          // carries NO aggression attribute, so the term is dormant
+          // and pCard is flat 0.28 for now — the scaling activates
+          // only when aggression data arrives. Base tuned 0.22 →
+          // 0.28 after measurement: 15 seeds gave ~13 fouls/match
+          // and a ~0.19 card rate, i.e. ~2.5 yellows/match against
+          // the 3–4 target; 0.28 projects ~3.6.
+          // 2nd yellow → second_yellow + red_card events, sentOff
+          // RECORDED ONLY (10v11 dismissal is not implemented: no
+          // bench/shape logic — labelled limitation, play continues
+          // 11v11).
+          const aggression = fouler.input.attributes.aggression ?? 10;
+          const pCard = 0.28 * (0.5 + aggression / 20);
+          if (this.rng.chance(pCard)) {
+            fouler.yellows += 1;
+            if (fouler.yellows >= 2) {
+              fouler.sentOff = true;
+              this.emit(tick, "second_yellow", fouler.side, fouler.input.name, `2nd yellow (foul #${count})`);
+              this.emit(tick, "red_card", fouler.side, fouler.input.name, `sent off after 2nd yellow`);
+            } else {
+              // File 54: the card roll travels with the card event.
+              // No outcomeFlag: a card is not a success/failure.
+              this.emit(tick, "yellow_card", fouler.side, fouler.input.name, `foul #${count} p=${pCard.toFixed(2)}`, undefined, { expectation: pCard });
+            }
+          }
+          const ownGoalX = fouler.side === "home" ? 0 : PITCH_LENGTH;
+          const distToOwnGoal = dist(fouler.x, fouler.y, ownGoalX, PITCH_WIDTH / 2);
+          if (distToOwnGoal < 18 && this.rng.chance(0.25)) {
+            this.takePenalty(tick, this.carrier.side);
+          } else {
+            // Basic rules slice 1 (Law 13): a tackle foul is a
+            // contact foul, so this is a DIRECT free kick. Indirect
+            // cases (dangerous play, GK offences) are not modelled
+            // yet and must not be labelled direct.
+            // Stage G: a direct FK within 30 m of the attacked
+            // goal actually SHOOTS (takeFreeKick); beyond 30 m
+            // the FK is a pass restart — the carrier keeps the
+            // ball and normal decide() executes it, so no routine
+            // is needed (the free_kick event alone records it).
+            // FK range is measured from the FOUL SPOT (carrier
+            // position), not the fouler's position.
+            const fkDist = dist(this.carrier.x, this.carrier.y, ownGoalX, PITCH_WIDTH / 2);
+            if (fkDist <= 30) {
+              this.emit(tick, "free_kick", this.carrier.side, this.carrier.input.name, `direct after foul by ${fouler.input.name} (shooting range ${fkDist.toFixed(0)}m)`);
+              this.takeFreeKick(tick, this.carrier.side, this.carrier.x, this.carrier.y);
+            } else {
+              this.emit(tick, "free_kick", this.carrier.side, this.carrier.input.name, `direct after foul by ${fouler.input.name}`);
+            }
+          }
+          if (tick % this.config.ticksPerSecond === 0) this.snapshot(tick);
+          return;
+        }
+        // Slice 2, item 2: a failed tackle near the touchline can
+        // deflect the ball out (the tackler's challenge knocks it
+        // over the line) — the throw-in goes to the opponents of
+        // the last touch, i.e. the carrier's side (the tackler
+        // touched it last). This is the throw-in trigger that does
+        // NOT wait for errant passes (file 72: pass exits alone
+        // measured 0 even unclamped, because receivers never run
+        // out — clamped movement — and their leads stay in-bounds).
+        // Rate 20% is STRUCTURAL (uncalibrated, same status as
+        // the 40% block-corner and 25% parry-corner branches) —
+        // the throw-in rate is measured after, not tuned here.
+        // One outcome, one event (like fouls): no separate lost-
+        // tackle event, so the duel is not double-recorded; the
+        // attempt counter above and the throw-in detail (naming
+        // the tackler) keep it auditable.
+        const carrier = this.carrier!;
+        if ((carrier.y < 5 || carrier.y > PITCH_WIDTH - 5) && this.rng.chance(0.20)) {
+          this.takeThrowIn(tick, carrier.side, carrier.x, touchlineSpotY(carrier.y), `deflected out by tackle from ${near.player.input.name}`);
+          if (tick % this.config.ticksPerSecond === 0) this.snapshot(tick);
+          return;
+        }
+        // File 66 duel action: a lost tackle that is NOT a foul is
+        // still a duel attempt — it was invisible before (only wins
+        // emitted), so duel attempts were undercounted in events.
+        // No RNG here, so seed reproducibility is untouched.
+        this.emit(tick, "tackle", near.player.side, near.player.input.name, `lost vs ${this.carrier.input.name} p=${pWin.toFixed(2)}`, undefined, { expectation: pWin, outcomeFlag: "failed" });
+      }
+    }
+    // 3. Decision every 90 ticks (3 s): shoot, pass, or keep dribbling.
+    if (this.carrier && tick % 90 === 0) {
+      this.decide(tick);
+    }
+    if (tick % this.config.ticksPerSecond === 0) {
+      this.snapshot(tick);
+    }
+  }
+
+  private decide(tick: number): void {
+    const c = this.carrier;
+    if (!c) return;
+    // T-metrics: first entry of this possession sequence into the final
+    // third = build-up time (seconds from sequence start to entry).
+    if (!this.seqEnteredFinal && this.attackX(c.side, c.x) > (PITCH_LENGTH * 2) / 3) {
+      this.seqEnteredFinal = true;
+      this.seqBuildUp[c.side].push((tick - this.seqStartTick) / this.config.ticksPerSecond);
+      this.finalEntries[c.side] += 1;
+    }
+    // Group 2: low tempo teams sometimes skip a decision and just
+    // dribble (tempo 0 => 30% skip, tempo 0.5+ => no skip).
+    const tempo = this.instructions(c.side).tempo;
+    if (this.rng.chance(Math.max(0, 0.5 - tempo) * 0.6)) return;
+    const gx = this.goalX(c.side);
+    const distance = dist(c.x, c.y, gx, PITCH_WIDTH / 2);
+    const near = this.nearestOpponent(c);
+    const nearDist = near ? near.distance : 20;
+    const nearTackling = near ? near.player.input.attributes.tackling : 10;
+    // Pressure now combines distance AND the nearest defender's tackling.
+    const pressure = clamp(
+      (1 - nearDist / 20) * (0.7 + (nearTackling / 20) * 0.6),
+      0,
+      1,
+    );
+    const angle = clamp(90 - Math.abs(c.y - PITCH_WIDTH / 2) * 1.2, 5, 90);
+    const attrs: Attributes = c.input.attributes;
+    const energy = this.energyFactor(c);
+    const chain = this.chainFactor(tick);
+    // Shot: only attackers shoot from range, and only on a 15% roll
+    // when in range. v0.3 shot automatically whenever in range, and
+    // the 40% roll in v0.4 round 1 still gave ~35 shots per team per
+    // 90 min vs a target of ~13.
+    // C2 (2026-11-01, joint calibration, vong-09): roll 7% -> 4%.
+    // Measured post-C1: boxDec ~408/match, box shots 28.3/match
+    // (14.2/team, over the 11-14 total-shot target by itself) —
+    // joint with the GK base cut below, targets box shots
+    // ~16/match, total ~26/match. PROVISIONAL: verify by
+    // measurement, adjust once if outside the 22-28 window.
+    const canShoot =
+      distance < 16 &&
+      (["STC", "AMC", "AML", "AMR"].includes(c.input.position) ||
+        distance < 12);
+    // Slice 2: a throw-in/indirect taker cannot shoot directly
+    // (Laws 15/13) — the delivery must be a pass first.
+    const noDirectShot = this.restartDelivery?.taker === c && this.restartDelivery.noShot;
+    if (canShoot && c.input.position !== "GK" && !noDirectShot && this.rng.chance(0.04)) {
+      const q = shotQualityEst(distance, angle, pressure);
+      const fin = 0.5 + (attrs.finishing / 20) * 0.5;
+      // Shot v2 (2026-10-31, GK subsystem): kick time decides ONLY
+      // accuracy — on target or not. The GK contest happens at
+      // ARRIVAL (resolveShotFlight + gkSaveProb), so the old
+      // gkFactor is NOT in this roll anymore: counting GK quality
+      // both here and at arrival would double-count it. xG recorded
+      // is q scaled to a real xG scale (q ~0.6 for a good chance,
+      // real xG ~0.13); summing raw q gave xG ~23 per team per 90.
+      // Calibration: typical box shot q~0.77 -> pOnTarget ~0.42, and
+      // the arrival save rate ~0.79, so goals/shot stays near the
+      // old ~0.09 (verified by measurement after wiring, not by
+      // construction — if goals drift, these constants move).
+      const turnPenShot = turnPenalty(
+        Math.hypot(c.vx, c.vy), c.vx, c.vy, gx - c.x, PITCH_WIDTH / 2 - c.y,
+      );
+      const pOnTarget = clamp(
+        q * 0.75 * fin * energy * chain *
+          this.relativeStrength(c.side) * (1 - turnPenShot),
+        0.20,
+        0.85,
+      );
+      const onTarget = this.rng.chance(pOnTarget);
+      const gk = this.opponentGk(c.side);
+      // 1v1 at kick time -> the GK Comes Out (one_on_ones replaces
+      // reflexes in reach; rushing_out is BLANK, see gk.ts).
+      const comingOut = gk ? isOneOnOne(nearDist, distance) : false;
+      let shotTx: number;
+      let shotTy: number;
+      if (onTarget) {
+        shotTx = gx;
+        shotTy = PITCH_WIDTH / 2 + this.rng.range(-3, 3);
+      } else {
+        // Off target = wide of the post. The 2D sim has no "over
+        // the bar" (height is ballH, not a target coordinate), so
+        // high misses are folded into wide misses — stated limit.
+        shotTx = gx;
+        shotTy = PITCH_WIDTH / 2 + (this.rng.chance(0.5) ? -1 : 1) * this.rng.range(4.5, 9);
+      }
+      this.launchFlight("shot", c.x, c.y, shotTx, shotTy, SHOT_SPEED_M_S, 12, tick, {
+        shooter: c,
+        // Stage H (2026-10-31): box xG scale 0.22 -> 0.045.
+        // The 0.22 scale was calibrated for the OLD pre-roll pGoal
+        // (higher conversion); under shot v2's two-tier (accuracy
+        // x GK contest x blocks), box shots convert at only 3.0%
+        // (10 seeds, n=231: mean xG 0.159 vs rate 0.030, ratio
+        // 5.26) — so 0.22 overstated box xG fivefold and made
+        // G-xG systematically negative. 0.045 is the EMPIRICAL
+        // scale for the current regime (mean q 0.72 x 0.045 =
+        // 0.032, matching the 0.030 rate); it must be re-done if
+        // blocks, save rates, or on-target rates change. xG is a
+        // recording only — this changes no behaviour. Headers
+        // keep 0.22 and long shots/FKs keep 0.10 (small-n noise /
+        // mechanism gaps there, not rescaled — see SHOT-TWO-TIER.md).
+        shotXg: q * 0.045,
+        shotDetail: `q=${q.toFixed(2)} fin=${fin.toFixed(2)} energy=${energy.toFixed(2)} chain=${chain.toFixed(2)} pOnTarget=${pOnTarget.toFixed(2)} onTarget=${onTarget} comingOut=${comingOut}`,
+        shotDistance: Math.round(distance * 10) / 10,
+        shotNearestDef: Math.round(nearDist * 10) / 10,
+        shotSide: c.side,
+        shotOnTarget: onTarget,
+        shotPOnTarget: pOnTarget,
+        shotComingOut: comingOut,
+      });
+      return;
+    }
+    // Group 1: long shots from midfield/defence, 5% roll, decided by
+    // long_shots instead of finishing, capped lower than box shots.
+    const canLongShoot =
+      distance >= 16 && distance < 30 &&
+      ["MC", "DM", "DC", "DL", "DR", "WBL", "WBR", "AMC", "AML", "AMR"].includes(c.input.position);
+    if (canLongShoot && !noDirectShot && this.rng.chance(0.02)) {
+      const q = shotQualityEst(distance, angle, pressure);
+      const longFin = 0.5 + ((attrs.long_shots ?? 10) / 20) * 0.5;
+      // Long shots: same v2 pattern as box shots (accuracy at kick,
+      // GK contest at arrival). Long shots go on target less often.
+      const turnPenLong = turnPenalty(
+        Math.hypot(c.vx, c.vy), c.vx, c.vy, gx - c.x, PITCH_WIDTH / 2 - c.y,
+      );
+      const pOnTargetLong = clamp(
+        q * 0.75 * longFin * energy * chain *
+          this.relativeStrength(c.side) * (1 - turnPenLong),
+        0.15,
+        0.70,
+      );
+      const onTargetLong = this.rng.chance(pOnTargetLong);
+      const longGk = this.opponentGk(c.side);
+      const comingOutLong = longGk ? isOneOnOne(nearDist, distance) : false;
+      let longTx: number;
+      let longTy: number;
+      if (onTargetLong) {
+        longTx = gx;
+        longTy = PITCH_WIDTH / 2 + this.rng.range(-3, 3);
+      } else {
+        longTx = gx;
+        longTy = PITCH_WIDTH / 2 + (this.rng.chance(0.5) ? -1 : 1) * this.rng.range(4.5, 9);
+      }
+      this.launchFlight("shot", c.x, c.y, longTx, longTy, SHOT_SPEED_M_S, 12, tick, {
+        shooter: c,
+        shotXg: q * 0.1,
+        shotDetail: `long shot q=${q.toFixed(2)} pOnTarget=${pOnTargetLong.toFixed(2)} onTarget=${onTargetLong} comingOut=${comingOutLong}`,
+        shotDistance: Math.round(distance * 10) / 10,
+        shotNearestDef: Math.round(nearDist * 10) / 10,
+        shotSide: c.side,
+        shotGoalDetail: "long shot",
+        shotOnTarget: onTargetLong,
+        shotPOnTarget: pOnTargetLong,
+        shotComingOut: comingOutLong,
+      });
+      return;
+    }
+    // Dribble-only decision (35%): the carrier keeps the ball and
+    // advances, instead of passing every single decision. Without this,
+    // v0.4 produced ~900 passes per team per 90 min and 0 shots.
+    // File 66 carry action: emitted so the event stream (and the
+    // timeline exporter) can see dribble segments, not just passes.
+    // No expectation/flag: carrying is movement, not an attempt.
+    // Slice 2: a throw-in/indirect taker cannot dribble the dead
+    // ball — the delivery must be a pass (goal-kick GKs may still
+    // carry-hold; the 8 s rule bounds that).
+    // Vong 03 (cycle 8h-video-compare): a GK carrier never takes the
+    // dribble-only roll — a GK holding the ball must distribute on
+    // its first decide(), not burn 35% rolls that can push the hold
+    // past the 8 s corner (vong 02 diagnosis: 2 dribble rolls ->
+    // gk_8s_corner, which the GK test oracle did not accept).
+    if (this.rng.chance(0.35) && c.input.position !== "GK" &&
+      !(this.restartRestriction && this.restartRestriction.taker === c &&
+        this.restartRestriction.kind !== "goal_kick")) {
+      this.emit(tick, "carry", c.side, c.input.name, `dribble-only decision, attack=${this.attackX(c.side, c.x).toFixed(0)}m`);
+      return;
+    }
+    // Group 1: role-aware pass target scoring (progress + openness +
+    // role fit), replacing the top-3 weighted pick. Defenders build
+    // through midfield/wing-backs, wing-backs cross to STC/AMC, and
+    // attackers lay off to each other — so wing-backs and midfielders
+    // actually touch the ball instead of the STC doing everything.
+    const mates = this.players.filter(
+      (p) => p.side === c.side && p !== c,
+    );
+    // Attacker-frame coordinate: EVERYTHING offside is judged in
+    // the attacking side's frame (home attacks +x, away attacks
+    // -x). The old helper used each player's OWN side frame, so a
+    // home target at x=95 was compared against away defenders at
+    // 110-x=20 — the "beyond secondLast+8" test was trivially
+    // true and the margin did nothing. Fixed 2026-10-31, Stage D.
+    const attackFrame = (p: SimPlayer) =>
+      c.side === "home" ? p.x : PITCH_LENGTH - p.x;
+    const roleBonus = (from: string, to: string): number => {
+      if (["DC", "DL", "DR"].includes(from) && ["MC", "DM", "WBL", "WBR"].includes(to)) return 0.25;
+      if (["DC", "DL", "DR"].includes(from) && to === "STC") return -0.1;
+      if (["DM", "MC"].includes(from) && ["WBL", "WBR", "AMC", "AML", "AMR"].includes(to)) return 0.1;
+      if (["WBL", "WBR"].includes(from) && ["STC", "AMC"].includes(to)) return 0.25;
+      if (["WBL", "WBR"].includes(from) && ["MC", "DM"].includes(to)) return 0.1;
+      if (["AMC", "AML", "AMR"].includes(from) && to === "STC") return 0.15;
+      if (from === "STC" && ["AMC", "AML", "AMR"].includes(to)) return 0.15;
+      return 0;
+    };
+    // Receiver-lead target scoring (video-study parity): the pass is
+    // aimed where the receiver WILL be, not where they stand. Score
+    // = relative progress (how much THIS pass advances play) 0.55 +
+    // openness at the lead point 0.35 + role bonus, minus a lateral
+    // cost — the old absolute-progress score rewarded sideways balls
+    // to advanced players, which is the measured zigzag (76.8% lateral).
+    let target: SimPlayer | null = null;
+    let lead = { x: 0, y: 0 };
+    let bestScore = -Infinity;
+    // Anticipation candidates (design M2): every scored mate, kept
+    // for the top-K store below (GK-filtered there).
+    const scored: { m: SimPlayer; score: number }[] = [];
+    for (const m of mates) {
+      // AMEND-B §1.2 (b1): project the lead with the velocity the
+      // receiver WILL execute in flight — sprint on a live sprint
+      // run, else jog (the jog floor is what the flight branch will
+      // actually execute). The run direction is passed only for a
+      // live run: it is used only when the current velocity is ~0
+      // (the standing receiver case).
+      const mLiveRun =
+        m.runKind !== null &&
+        m.runPossSide === this.possession &&
+        m.runCarrier === c;
+      const mPace = m.input.attributes.pace ?? 10;
+      const mExecSpeedMS =
+        mLiveRun && m.runSpeed === "sprint"
+          ? sprintSpeedMS(mPace, m.energy, m.injured)
+          : jogSpeedMS(mPace, m.energy, m.injured);
+      const mLead = computeLeadPoint(c.x, c.y, m.x, m.y, m.vx, m.vy, {
+        execSpeedMS: mExecSpeedMS,
+        // AMEND-D §1.2 (DEVIATION D1 from the draft's "decide() KHÔNG
+        // ĐỔI chữ nào": the two-phase formula needs jog =
+        // jogSpeedMS(pace, energy, injured), and computeLeadPoint
+        // cannot know it from exec alone — a sprint exec is 1.8x jog
+        // but a jog exec IS jog, so no derivation inside the pure
+        // function is possible. One pass-through line + one opt
+        // field; scoring/discount logic untouched.
+        jogSpeedMS: jogSpeedMS(mPace, m.energy, m.injured),
+        runDirX: mLiveRun ? m.runDirX : undefined,
+        runDirY: mLiveRun ? m.runDirY : undefined,
+      });
+      const mNear = this.nearestOpponentAt(mLead.x, mLead.y, c.side);
+      const open = mNear ? clamp(mNear.distance / 20, 0, 1) : 1;
+      const leadAttack = c.side === "home" ? mLead.x : PITCH_LENGTH - mLead.x;
+      const carrierAttack = c.side === "home" ? c.x : PITCH_LENGTH - c.x;
+      // D3 (2026-11-01): no GK recycle from the final third — a selection
+      // rule, not a score term. A carrier in the final third is >= ~58 m
+      // from their own GK by geometry, and measured final-third toGK
+      // attempts are 0/449 successful (d3-step0). Excluding GK here
+      // cannot strand the carrier: 9 outfield mates always remain.
+      if (m.input.position === "GK" && carrierAttack >= (PITCH_LENGTH * 2) / 3) {
+        continue;
+      }
+      // Raw relative progress (-1..1 after the function's own clamp):
+      // a backward pass scores below a forward one, unlike the old
+      // absolute-progress score.
+      const relProg = (leadAttack - carrierAttack) / 40;
+      const distToLead = dist(c.x, c.y, mLead.x, mLead.y);
+      const lateralShare = Math.abs(mLead.y - c.y) / Math.max(distToLead, 1);
+      // Slice 2: a lead outside the pitch is a risky ball (it goes
+      // out if the runner cannot check) — discounted, not banned:
+      // the passer prefers in-bounds targets but will still play
+      // a winger to the line when clearly better. Calibrated by
+      // measurement: -0.5 effectively banned out-leads (0 throw-ins
+      // in 4x30 min) because target scores span only ~0.5; -0.15
+      // is a mild nudge that lets genuinely attractive line balls
+      // through (throw-in rate measured after, see report).
+      const outLead = mLead.x < 0 || mLead.x > PITCH_LENGTH || mLead.y < 0 || mLead.y > PITCH_WIDTH;
+      // AMEND-B §1.4 (c): a lead the receiver cannot reach even at a
+      // sprint is discounted 0.50 — still playable when it is the
+      // best of a bad lot, but a reachable target wins over it. The
+      // counter feeds the A/B NOT_REACHED-by-runSpeed breakdown (§5.3):
+      // it counts discounted CANDIDATES, not kicked passes.
+      const reachDiscount = unreachableLeadDiscount(
+        m.x,
+        m.y,
+        mLead.x,
+        mLead.y,
+        c.x,
+        c.y,
+        sprintSpeedMS(mPace, m.energy, m.injured),
+      );
+      if (reachDiscount > 0) this.reachDiscountCount += 1;
+      const score = scorePassTarget({
+        relProg,
+        open,
+        roleBonus: roleBonus(c.input.position, m.input.position),
+        lateralShare,
+        // D3 (2026-11-01): distance-scaled GK penalty, GK targets only.
+        // distToLead is the same carrier-to-lead distance the step-0
+        // measurement bucketed (GK receivers barely move, so it tracks
+        // carrier-to-GK distance). Short recycle (<= 30 m) unaffected.
+        gkPenalty: m.input.position === "GK" ? gkTargetPenalty(distToLead) : 0,
+      }) - (outLead ? 0.15 : 0) - reachDiscount;
+      scored.push({ m, score });
+      if (score > bestScore) {
+        bestScore = score;
+        target = m;
+        lead = mLead;
+      }
+    }
+    // Anticipation store (design M2): top-K scored targets, kept for
+    // the movement loop until the next decide(). GK receivers are
+    // excluded (M2 never targets the GK); a null target clears the
+    // store (no valid receivers this cycle). Stored even when the
+    // offside check below fires — possession change invalidates it
+    // in the movement loop.
+    this.anticipation = target
+      ? {
+          side: c.side,
+          players: scored
+            .filter((s) => s.m.input.position !== "GK")
+            .sort((a, b) => b.score - a.score)
+            .slice(0, M2_TOP_K)
+            .map((s) => s.m),
+        }
+      : null;
+    if (target) {
+      // Group 3: offside — in the attacking half (attacker frame
+      // > 55), beyond the second-last opponent, caught 25% of the
+      // time. History: the first version (any zone, 2 m, 50%)
+      // gave 288 offsides per match because pressing defenders
+      // drift out of line; the tuned version (8 m, 10%) still
+      // gave 6.6-7.6 because of the frame bug above (the margin
+      // compared different frames, so it never filtered). Stage
+      // D fixed the frame AND added the Holding Line — then
+      // overshot three times at 0.00 (8 m/10%, 2 m/15%, and 2 m/
+      // 15% with the distance filter removed and the zone widened
+      // to the attacking half), because the passer avoids covered
+      // runners and marking CBs track runners. Round 4 removed
+      // the margin entirely (the real law has none) with 90%
+      // catch — and overshot the OTHER way: 8.40/match, so
+      // situations are ~9.3/match, not ~1 as estimated (estimates
+      // kept missing; only measurement counts). Round 5 calibrates
+      // the catch to the MEASURED situation rate: 2.5/9.3 ≈ 27%,
+      // rounded to 25%. The catch is the attacker-mistiming rate,
+      // NOT detection (VAR-era detection is ~100%): our runners
+      // do not time runs against the line, so the flag fires on
+      // the mistimed fraction only. Simplification, stated: the
+      // sim abstracts "runner holds the run" as "flag does not
+      // fire" rather than re-picking the pass target — a future
+      // run-timing mechanism would replace this proxy.
+      const opps = this.players
+        .filter((p) => p.side !== c.side)
+        .map((p) => attackFrame(p))
+        .sort((a, b) => b - a);
+      const secondLast = opps[1] ?? 0;
+      // Slice 2, Law 11 exception: receiving directly from a goal
+      // kick or a throw-in cannot be offside — the delivery pass
+      // skips this check (indirect FKs are NOT exempt).
+      const offsideExemptDelivery = this.restartDelivery?.taker === c && this.restartDelivery.offsideExempt;
+      if (attackFrame(target) > 55 && attackFrame(target) > secondLast && !offsideExemptDelivery && this.rng.chance(0.25)) {
+        this.emit(tick, "offside", c.side, target.input.name, `beyond line ${secondLast.toFixed(0)}m`);
+        // Slice 2, item 6a (Law 11/13): an offside is an INDIRECT
+        // free kick to the defending side, taken from the
+        // offside player's spot — not a possession flip. Fouls
+        // stay direct (slice 1); dangerous play / GK offences
+        // are not modelled, so offside is the only indirect
+        // source in this round.
+        const defSide: TeamSide = c.side === "home" ? "away" : "home";
+        this.takeIndirectFreeKick(tick, defSide, target.x, target.y, `indirect after offside by ${target.input.name}`);
+        return;
+      }
+      // Geometry is read at the LEAD point: the ball travels there,
+      // so pressure at the arrival point is what matters, not
+      // pressure at the receiver's kick-time position.
+      const passDist = dist(c.x, c.y, lead.x, lead.y);
+      const targetNear = this.nearestOpponentAt(lead.x, lead.y, c.side);
+      const targetPressure = targetNear
+        ? clamp(
+            (1 - targetNear.distance / 20) *
+              (0.7 + (targetNear.player.input.attributes.tackling / 20) * 0.6),
+            0,
+            1,
+          )
+        : 0;
+      // Group 1: wing-back to STC/AMC is a cross, decided by crossing
+      // + target heading/jumping, not by ordinary passing.
+      const isCross =
+        ["WBL", "WBR"].includes(c.input.position) &&
+        ["STC", "AMC"].includes(target.input.position);
+      const passSkill = isCross ? (attrs.crossing ?? 10) : attrs.passing;
+      const headBonus = isCross
+        ? (((target.input.attributes.heading ?? 10) + (target.input.attributes.jumping_reach ?? 10)) / 40) * 0.05
+        : 0;
+      // v0.7 ban bật (passing foundation): pass type changes the odds.
+      // Through ball: long pass to a runner with high off_the_ball.
+      // One-touch: carrier passes immediately after receiving (within
+      // 90 ticks), accuracy depends on first_touch. Short passes are
+      // safer, long passes riskier. Fatigue now uses the harsh
+      // energyFactor (0.55-1.00), so tired passers visibly worsen.
+      const forwardProgress = c.side === "home" ? lead.x - c.x : c.x - lead.x;
+      const isThrough =
+        passDist > 25 && forwardProgress > 15 &&
+        ["STC", "AMC", "AML", "AMR"].includes(target.input.position) &&
+        (target.input.attributes.off_the_ball ?? 10) >= 14;
+      const isOneTouch =
+        tick - c.receiptTick <= 90 &&
+        dist(c.x, c.y, c.receiptX, c.receiptY) < 3;
+      let typeBonus = headBonus;
+      let typeLabel = isCross ? "cross " : "";
+      if (isThrough) {
+        typeBonus -= 0.08;
+        typeLabel = "through ball ";
+      } else if (isOneTouch) {
+        typeBonus += ((attrs.first_touch ?? 10) / 20) * 0.2 - 0.2;
+        typeLabel = "one-touch ";
+      } else if (passDist < 15) {
+        typeBonus += 0.03;
+        typeLabel = "short ";
+      } else if (passDist > 35) {
+        typeBonus -= 0.05;
+        typeLabel = "long ";
+      }
+      // Turn cost (velocity-direction proxy for facing): passing
+      // against the run of play costs accuracy. The sim has no
+      // body-orientation state, so velocity direction stands in for
+      // facing — labelled as a proxy, never presented as facing.
+      const turnPen = turnPenalty(
+        Math.hypot(c.vx, c.vy),
+        c.vx,
+        c.vy,
+        lead.x - c.x,
+        lead.y - c.y,
+      );
+      // Kick base 0.94 (recalibrated 2026-10-31, Stage C round 3):
+      // arrival losses (interception, control, not-reached) stack
+      // on top of the kick roll, so the kick base rises to keep
+      // TOTAL pass success in the 80–85% target band. 10-seed
+      // failure mix at 0.86: kick-failed 44.3%, control-lost
+      // 32.2%, intercepted 18.0%, not-reached 5.6%. Round 1
+      // (0.91 + readiness floor 0.95): 78.2%. Round 2 (+0.01 base
+      // + halved readiness coefficients): 78.7% — the readiness
+      // change proved INEFFECTIVE (control-lost 814 -> 809)
+      // because most arrivals are floor-bound (receivers chase
+      // lead points at speed), so that lever is abandoned, not
+      // pushed further. Round 3 moves ONLY the base (+0.02).
+      // This is the LAST base step: beyond 0.94 the 0.96 cap
+      // saturates and the kick roll becomes a flat flip, which
+      // Law 4 forbids — if 0.94 still misses 80%, Stage C stops
+      // and reports the tension (control base / pressure penalty
+      // would be needed, outside the authorised lever list).
+      // Arrival contests are NOT weakened: interception radius,
+      // control radius and control pressure penalty are unchanged.
+      // The base is calibration, not skill — skill terms unchanged.
+      const passProb = clamp(
+        (0.94 +
+          (passSkill / 20) * 0.15 +
+          (attrs.vision / 20) * 0.1 +
+          (attrs.decisions / 20) * 0.05 +
+          (energy - 0.85) * 0.3 +
+          (chain - 1) * 0.3 -
+          passDist / 200 -
+          targetPressure * 0.15 +
+          typeBonus -
+          turnPen) *
+          this.relativeStrength(c.side),
+        0.7,
+        0.96,
+      );
+      // Kick-time classification (same formulas as before, now read
+      // at the LEAD point — the ball travels there, not to where the
+      // receiver stands at kick time). Counters/tags are stored in
+      // the flight and applied at arrival ONLY on a controlled
+      // reception, so a failed kick or interception credits nothing.
+      const aFrom = this.attackX(c.side, c.x);
+      const aTo = this.attackX(c.side, lead.x);
+      const fwd = aTo - aFrom;
+      const between = this.players.filter((o) => o.side !== c.side && this.attackX(c.side, o.x) > aFrom && this.attackX(c.side, o.x) < aTo).length;
+      const passIntoBox = aTo > 88 && Math.abs(lead.y - PITCH_WIDTH / 2) <= 20;
+      const passIsCross = typeLabel.startsWith("cross");
+      const carrierNear = this.nearestOpponent(c);
+      const breaksPress = this.players.some((o) => o.side !== c.side && o.pressing && dist(o.x, o.y, c.x, c.y) < 10);
+      const carry = aFrom - this.attackX(c.side, c.receiptX);
+      const effType: "through" | "one-touch" | "short" | "long" | "cross" | "normal" =
+        typeLabel.startsWith("through") ? "through"
+        : typeLabel.startsWith("one-touch") ? "one-touch"
+        : typeLabel.startsWith("short") ? "short"
+        : typeLabel.startsWith("long") ? "long"
+        : typeLabel.startsWith("cross") ? "cross" : "normal";
+      const passTags: Partial<MatchEvent> = {
+        distance: Math.round(passDist * 10) / 10,
+        progressive: fwd >= 10,
+        underPressure: carrierNear ? carrierNear.distance <= 3 : false,
+        breaksPress,
+        third: aFrom < PITCH_LENGTH / 3 ? "own" : aFrom < (PITCH_LENGTH * 2) / 3 ? "mid" : "final",
+        lineBroken: between >= 2,
+        intoBox: passIntoBox,
+        // NB3 (QC file 58): isCross = cross label surviving type
+        // classification, not role alone — a WBL/WBR→STC ball
+        // reclassified as through ball gets isCross=false even
+        // though crossing skill applied. Tag and passCross
+        // counter agree because both read typeLabel.
+        isCross: passIsCross,
+        completedToBox: passIsCross ? passIntoBox : undefined,
+      };
+      // Slice 2, item 2: clearance under pressure. Placed here
+      // (not at target selection) because the decision needs
+      // passProb, not the target score: the best target's SCORE
+      // is almost always >= 0.35 (max over 10 mates), so a score
+      // threshold never fired (measured: 0 clearances). A
+      // back-line carrier in the defensive third, closely
+      // pressed, whose best pass is shaky (passProb < 0.80)
+      // hoofs it out for a throw-in instead of attempting the
+      // risky pass — the real throw-in source that pass exits
+      // alone could not supply (receivers never run out, so
+      // leads stay in-bounds). Separate action (not a pass: no
+      // target player, no pass counters, no pass_failed on
+      // exit), aimed upfield and past the nearest touchline so
+      // the exit path routes it to a real takeThrowIn for the
+      // opponents (the clearer touched it last). Restart takers
+      // excluded — a throw-in/indirect delivery must be a pass.
+      const isRestartTaker = this.restartRestriction?.taker === c;
+      if (shouldClear(c.input.position, aFrom, isRestartTaker, carrierNear?.distance ?? null, passProb)) {
+        const target = clearanceTarget(c.side, c.x, c.y);
+        this.emit(tick, "clearance", c.side, c.input.name, `under pressure, shaky pass (p=${passProb.toFixed(2)})`);
+        this.launchFlight("pass", c.x, c.y, target.x, target.y, 20, 12, tick, {
+          passer: c,
+          clearance: true,
+        });
+        return;
+      }
+      if (this.rng.chance(passProb)) {
+        // Kick on target: fly to the lead point; arrival decides
+        // interception / control / success (see resolvePassFlight).
+        this.launchFlight("pass", c.x, c.y, lead.x, lead.y, PASS_SPEED_M_S, 3, tick, {
+          passer: c,
+          targetPlayer: target,
+          kickSuccess: true,
+          passProb,
+          passDist,
+          targetPressure,
+          typeLabel,
+          passTags,
+          intendedX: lead.x,
+          intendedY: lead.y,
+          effProg: fwd >= 10,
+          effLineBreak: between >= 2,
+          effFinalThird: aTo > (PITCH_LENGTH * 2) / 3,
+          effIntoBox: passIntoBox,
+          effCutback: passIsCross && aFrom > (PITCH_LENGTH * 2) / 3 && Math.abs(c.y - PITCH_WIDTH / 2) > 20 && Math.abs(lead.y - PITCH_WIDTH / 2) <= 15,
+          effWide: Math.abs(c.y - PITCH_WIDTH / 2) > 20,
+          effPressEscape: breaksPress,
+          effCarry: carry,
+          effCarryCount: carry >= 10 ? 1 : 0,
+          effType,
+        });
+      } else {
+        // Failed kick: situational error — the ball lands astray by
+        // an amount that grows with pressure and distance (not flat
+        // per-kick noise), in a random direction from the seeded rng.
+        if (nearDist > 8) c.unforcedErrors += 1;
+        const off = failureOffset(passDist, targetPressure, this.rng.next());
+        // Slice 2: like the lead point, a mis-hit ball is not
+        // clamped — a big enough error sends it out (real errant
+        // passes), routed by the exit path to a real restart.
+        // Plus the missing overshoot mode: the isotropic offset
+        // alone only lands a failed ball NEAR the receiver — real
+        // failures also run LONG past them. A forward component
+        // (half the error magnitude, along the pass direction)
+        // adds that mode without changing pass accuracy (the kick
+        // roll already failed) or the error scale.
+        const leadDist = Math.hypot(lead.x - c.x, lead.y - c.y) || 1;
+        const over = Math.hypot(off.dx, off.dy) * 0.5;
+        const perturbedX = lead.x + off.dx + ((lead.x - c.x) / leadDist) * over;
+        const perturbedY = lead.y + off.dy + ((lead.y - c.y) / leadDist) * over;
+        this.launchFlight("pass", c.x, c.y, perturbedX, perturbedY, PASS_SPEED_M_S, 3, tick, {
+          passer: c,
+          targetPlayer: target,
+          kickSuccess: false,
+          passProb,
+          passDist,
+          targetPressure,
+          typeLabel,
+          passTags,
+          intendedX: lead.x,
+          intendedY: lead.y,
+        });
+      }
+    }
+  }
+
+  // --- Ball flight (video-study parity) ---
+  private flightSimPos(f: Flight): [number, number] {
+    return [
+      f.startX + f.ball.x * f.dirX + f.ball.z * f.perpX,
+      f.startY + f.ball.x * f.dirY + f.ball.z * f.perpY,
+    ];
+  }
+
+  private launchFlight(
+    kind: "pass" | "shot" | "corner",
+    startX: number,
+    startY: number,
+    targetX: number,
+    targetY: number,
+    speed: number,
+    elevationDeg: number,
+    tick: number,
+    extra: Partial<Flight>,
+  ): void {
+    // Slice 2, item 5: the flight direction follows the AIM
+    // (which equals the target for straight balls); the spin
+    // comes from the caller (0 by default — straight balls).
+    const aimX = extra.aimX ?? targetX;
+    const aimY = extra.aimY ?? targetY;
+    const dx = aimX - startX;
+    const dy = aimY - startY;
+    const len = Math.hypot(dx, dy) || 1;
+    const dirX = dx / len;
+    const dirY = dy / len;
+    const f: Flight = {
+      kind,
+      ball: launchState(speed, elevationDeg, extra.spin ?? 0, 0, 0),
+      startX,
+      startY,
+      dirX,
+      dirY,
+      perpX: -dirY,
+      perpY: dirX,
+      targetX,
+      targetY,
+      startTick: tick,
+      ...extra,
+    };
+    // GK distribution: a GK passing out of Holding Ball is now
+    // Distributing (until the pass resolves, see advanceFlight).
+    if (extra.passer?.input.position === "GK" && extra.passer.gkState === "Holding Ball") {
+      extra.passer.gkState = "Distributing";
+    }
+    this.flight = f;
+    this.carrier = null;
+    this.ballX = startX;
+    this.ballY = startY;
+    // Slice 2: the restart taker's delivery pass ends the
+    // restriction (ball in play) and clears the delivery flags.
+    if (kind === "pass" && extra.passer && this.restartDelivery?.taker === extra.passer) {
+      this.restartRestriction = null;
+      this.restartDelivery = null;
+    }
+  }
+
+  // D2 (2026-11-01, cycle-real-speed): pass-flight timeout scales
+  // with physics instead of a fixed 90 ticks. Ball travel time at
+  // 20 m/s with light drag (DRAG_K 0.012) is ~123 ticks for 80 m;
+  // cap = travel time x 1.5 headroom (bounce/curve/lead drift),
+  // floored at the old 90 — so passes up to 40 m behave exactly as
+  // before (40/20x30x1.5 = 90) and only long balls get more time.
+  // PROVISIONAL factor 1.5, to validate against measured flight
+  // times. Clearance flights (no passDist) keep 90; corners (90)
+  // and shots (150) are untouched by D2.
+  private passFlightCap(f: Flight): number {
+    const d = f.passDist;
+    if (d === undefined) return 90;
+    return Math.max(90, Math.ceil((d / PASS_SPEED_M_S) * this.config.ticksPerSecond * 1.5));
+  }
+
+  private advanceFlight(tick: number): void {
+    const f = this.flight;
+    if (!f) return;
+    const dt = 1 / this.config.ticksPerSecond;
+    f.ball = stepBall(f.ball, dt);
+    const [x, y] = this.flightSimPos(f);
+    this.ballX = x;
+    this.ballY = y;
+    const age = tick - f.startTick;
+    const speed = Math.hypot(f.ball.vx, f.ball.vy, f.ball.vz);
+    const distToTarget = Math.hypot(x - f.targetX, y - f.targetY);
+    if (f.kind === "pass") {
+      let resolved = false;
+      // Slice 2: a ball wholly out of play is DEAD first — the
+      // exit classification runs before any arrival check, so a
+      // ball that crosses the line within 2 m of an out-of-bounds
+      // target is a restart, not a (failed) reception in play.
+      if (x < 0 || x > PITCH_LENGTH || y < 0 || y > PITCH_WIDTH) {
+        // Basic rules slice 1 (file 69/71): a ball out of play is
+        // NOT a generic possession flip. Classify the restart by
+        // exit line and last touch, per Laws 15/16/17. Slice 2
+        // turns the classification into a real action (takeThrowIn
+        // / takeGoalKick / takeCorner) instead of a flip.
+        this.ballX = clamp(x, 0, PITCH_LENGTH);
+        this.ballY = clamp(y, 0, PITCH_WIDTH);
+        const passer = f.passer!;
+        const oppSide: TeamSide = passer.side === "home" ? "away" : "home";
+        // Slice 2: a clearance going out is not a failed pass
+        // (its purpose is to relieve pressure, and it has no
+        // target player — the clearance event at kick time
+        // already recorded it), so no pass_failed event.
+        if (!f.clearance) {
+          this.emit(tick, "pass_failed", passer.side, passer.input.name, `to ${f.targetPlayer!.input.name} ball out of play`, undefined, { ...f.passTags, expectation: f.passProb, outcomeFlag: "failed", leadX: f.intendedX ?? f.targetX, leadY: f.intendedY ?? f.targetY });
+        }
+        this.flight = null;
+        resolved = true;
+        if (y < 0 || y > PITCH_WIDTH) {
+          // Touchline exit: throw-in to the opponents of the
+          // last touch (Law 15) — a real action (slice 2), not
+          // a possession flip. The spot is the touchline point
+          // where the ball crossed (clamped ballX/ballY).
+          this.takeThrowIn(tick, oppSide, this.ballX, this.ballY, `after pass out by ${passer.input.name}`);
+        } else {
+          // Goal-line exit: passer attacking that end -> goal kick
+          // to the defenders (Law 16); passer defending that end
+          // -> corner to the attackers (Law 17, via takeCorner).
+          const attackingEnd = passer.side === "home" ? x > PITCH_LENGTH : x < 0;
+          if (attackingEnd) {
+            // Slice 2: a real goal-kick action (GK takes it from
+            // the goal area), not a possession flip.
+            this.takeGoalKick(tick, oppSide, this.ballY, `after pass out by ${passer.input.name}`);
+          } else {
+            this.takeCorner(tick, oppSide);
+          }
+        }
+      } else if (distToTarget < ARRIVAL_RADIUS_M || speed < 1.0 || age > this.passFlightCap(f)) {
+        // In-bounds arrival (or settle/timeout): the normal
+        // reception contest. (Exit is checked first — see above.)
+        this.resolvePassFlight(tick);
+        resolved = true;
+      }
+      // Distribution over (success or failure) -> GK state clears.
+      // Only on resolution: the flight continues otherwise.
+      if (resolved && f.passer?.input.position === "GK" && f.passer.gkState === "Distributing") {
+        f.passer.gkState = "Standing";
+      }
+    } else if (f.kind === "corner") {
+      // Slice 2, item 3: a corner flight resolves at the delivery
+      // zone (arrival, settle, or 90-tick timeout safety) with a
+      // position contest — not an instant header.
+      if (distToTarget < ARRIVAL_RADIUS_M || speed < 1.0 || age > 90) {
+        this.flight = null;
+        this.resolveCornerFlight(tick, f);
+      }
+    } else {
+      // Slice 2, item 5: wall check (once, when the ball first
+      // travels >= 9.15 m forward — f.ball.x is the along-track
+      // distance). If the ball is below 1.8 m (the jumping
+      // wall's height) and within the wall's half-span laterally
+      // (offset from the wall centre along the wall segment),
+      // the nearest wall player blocks it: block event, ball at
+      // the wall point, loose-ball window with reason "blocked
+      // shot" (second ball, like open-play blocks). Over the
+      // wall (> 1.8 m) or curled around it (lateral > half-span)
+      // continues to the normal shot-v2 arrival below.
+      if (f.fkWall && !f.fkWallChecked && f.ball.x >= 9.15) {
+        f.fkWallChecked = true;
+        const w = f.fkWall;
+        const off = Math.abs((x - w.cx) * f.perpX + (y - w.cy) * f.perpY);
+        if (f.ball.y < 1.8 && off < w.halfSpan) {
+          const blocker = w.players.reduce((best, p) =>
+            dist(p.x, p.y, x, y) < dist(best.x, best.y, x, y) ? p : best);
+          blocker.blocks += 1;
+          this.emit(tick, "block", blocker.side, blocker.input.name, `blocked free kick xG=${f.shotXg!.toFixed(2)}`);
+          this.flight = null;
+          this.ballX = x;
+          this.ballY = y;
+          this.startLooseBall(tick, "blocked shot");
+        }
+      }
+      // Shots resolve to their pre-rolled outcome on arrival (or on
+      // settle/timeout/out-of-bounds fallbacks — the stored outcome
+      // is never re-derived, so flight and outcome cannot contradict).
+      if (
+        this.flight &&
+        (distToTarget < ARRIVAL_RADIUS_M ||
+          speed < 1.0 ||
+          age > 150 ||
+          x < 0 || x > PITCH_LENGTH || y < 0 || y > PITCH_WIDTH)
+      ) {
+        this.ballX = clamp(x, 0, PITCH_LENGTH);
+        this.ballY = clamp(y, 0, PITCH_WIDTH);
+        this.resolveShotFlight(tick);
+      }
+    }
+  }
+
+  private resolvePassFlight(tick: number): void {
+    const f = this.flight;
+    if (!f) return;
+    this.flight = null;
+    const passer = f.passer!;
+    const target = f.targetPlayer!;
+    if (!f.kickSuccess) {
+      // Failed kick: the ball landed astray (perturbation scales with
+      // pressure + distance); whoever is nearest to the landing point
+      // wins it — so a bad pass under pressure genuinely hurts.
+      const err = Math.hypot(
+        this.ballX - (f.intendedX ?? f.targetX),
+        this.ballY - (f.intendedY ?? f.targetY),
+      );
+      this.emit(tick, "pass_failed", passer.side, passer.input.name, `to ${target.input.name} p=${(f.passProb ?? 0).toFixed(2)} err=${err.toFixed(1)}m`, undefined, { ...f.passTags, expectation: f.passProb, outcomeFlag: "failed", leadX: f.intendedX ?? f.targetX, leadY: f.intendedY ?? f.targetY });
+      const pressCredit = this.players.some(
+        (o) => o.side !== passer.side && o.pressing && dist(o.x, o.y, passer.x, passer.y) < 10,
+      );
+      this.changePossession(tick, "failed pass", undefined, pressCredit);
+      return;
+    }
+    // Success-intended: interception first — an opponent strictly
+    // closer to the ball than the receiver, within 1.5 m, wins it.
+    // (Tuned 2026-10-31 from 2.0 m: the wider radius over-credited
+    // interceptions on arrival and pushed pass success to 72%.)
+    const oppNear = this.nearestOpponentAt(this.ballX, this.ballY, target.side);
+    const recvDist = dist(this.ballX, this.ballY, target.x, target.y);
+    if (oppNear && oppNear.distance < 1.5 && oppNear.distance < recvDist) {
+      this.emit(tick, "pass_failed", passer.side, passer.input.name, `to ${target.input.name} intercepted by ${oppNear.player.input.name}`, undefined, { ...f.passTags, expectation: f.passProb, outcomeFlag: "failed", interceptedBy: oppNear.player.input.name, leadX: f.intendedX ?? f.targetX, leadY: f.intendedY ?? f.targetY });
+      this.changePossession(tick, "intercepted", undefined, true);
+      return;
+    }
+    if (recvDist > CONTROL_RADIUS_M) {
+      // Receiver never got to the landing point: loose ball.
+      this.emit(tick, "pass_failed", passer.side, passer.input.name, `to ${target.input.name} receiver didn't reach landing`, undefined, { ...f.passTags, expectation: f.passProb, outcomeFlag: "failed", leadX: f.intendedX ?? f.targetX, leadY: f.intendedY ?? f.targetY });
+      this.changePossession(tick, "receiver didn't reach landing");
+      return;
+    }
+    // First-touch control at arrival, with receiver readiness
+    // (movement geometry: lateral-across-path and sprinting hurt).
+    const ballDirX = f.dirX;
+    const ballDirY = f.dirY;
+    const speedMS = Math.hypot(target.vx, target.vy);
+    const along = target.vx * ballDirX + target.vy * ballDirY;
+    const lateralMS = Math.hypot(
+      target.vx - along * ballDirX,
+      target.vy - along * ballDirY,
+    );
+    const readiness = receiverReadiness(speedMS, lateralMS);
+    const tp = f.targetPressure ?? 0;
+    const controlProb = clamp(
+      (0.92 +
+        (((target.input.attributes.first_touch ?? 10) +
+          (target.input.attributes.technique ?? 10)) / 40) * 0.08 -
+        tp * 0.15) *
+        readiness,
+      0.6,
+      0.99,
+    );
+    if (!this.rng.chance(controlProb)) {
+      if (tp < 0.3) target.unforcedErrors += 1;
+      this.emit(tick, "pass_failed", passer.side, passer.input.name, `to ${target.input.name} first touch lost (control=${controlProb.toFixed(2)} ready=${readiness.toFixed(2)})`, undefined, { ...f.passTags, expectation: f.passProb, outcomeFlag: "failed", leadX: f.intendedX ?? f.targetX, leadY: f.intendedY ?? f.targetY });
+      const pressCredit = this.players.some(
+        (o) => o.side !== passer.side && o.pressing && dist(o.x, o.y, passer.x, passer.y) < 10,
+      );
+      this.changePossession(tick, "first touch lost", undefined, pressCredit);
+      return;
+    }
+    // Controlled: apply the kick-time classification + counters.
+    this.carrier = target;
+    this.ballX = target.x;
+    this.ballY = target.y;
+    this.chainTick = tick;
+    this.chainActive = true;
+    target.receiptTick = tick;
+    target.receiptX = target.x;
+    target.receiptY = target.y;
+    this.chainPassCount += 1;
+    if (f.effProg) passer.progPass += 1;
+    if (f.effLineBreak) passer.lineBreakPass += 1;
+    if (f.effFinalThird) passer.finalThirdPass += 1;
+    if (f.effIntoBox) passer.intoBoxPass += 1;
+    if (f.effCutback) passer.cutbackPass += 1;
+    if (f.effWide) passer.widePass += 1;
+    if (f.effPressEscape) passer.pressEscape += 1;
+    if ((f.effCarry ?? 0) >= 10) {
+      passer.carryProg += f.effCarry ?? 0;
+      passer.carryProgCount += 1;
+    }
+    this.seqPasses += 1;
+    this.lastPasser = passer;
+    this.lastPassTick = tick;
+    if (f.effType === "through") passer.passThrough += 1;
+    else if (f.effType === "one-touch") passer.passOneTouch += 1;
+    else if (f.effType === "short") passer.passShort += 1;
+    else if (f.effType === "long") passer.passLong += 1;
+    else if (f.effType === "cross") passer.passCross += 1;
+    else passer.passNormal += 1;
+    // Bypassed: credited ONLY to the nearest presser at arrival.
+    const pressers = this.players.filter((o) => o.side !== passer.side && o.pressing);
+    pressers.sort((a, b) => dist(a.x, a.y, passer.x, passer.y) - dist(b.x, b.y, passer.x, passer.y));
+    if (pressers[0]) pressers[0].pressBypassed += 1;
+    this.lastPassEvent = this.emit(
+      tick,
+      "pass",
+      passer.side,
+      passer.input.name,
+      `${f.typeLabel ?? ""}to ${target.input.name} p=${(f.passProb ?? 0).toFixed(2)} dist=${(f.passDist ?? 0).toFixed(0)}m lead=(${f.targetX.toFixed(0)},${f.targetY.toFixed(0)})`,
+      undefined,
+      // File 54: the flag is auditable because the kick expectation
+      // travels with it (passProb from the kick roll).
+      { ...f.passTags, expectation: f.passProb, outcomeFlag: "success" },
+    );
+  }
+
+  private resolveShotFlight(tick: number): void {
+    const f = this.flight;
+    if (!f) return;
+    this.flight = null;
+    // Slice 2, item 4: penalties resolve in their own branch
+    // (NOT gkSaveProb — its 0.83 base would save ~70% of
+    // penalties) and skip the key-pass credit (a foul, not a
+    // pass, created the penalty).
+    if (f.penalty) {
+      this.resolvePenaltyFlight(tick, f);
+      return;
+    }
+    const shooter = f.shooter!;
+    const side = f.shotSide!;
+    // Key-pass credit: a shot within 90 ticks of a reception.
+    if (this.lastPasser && tick - this.lastPassTick <= 90) {
+      this.lastPasser.keyPass += 1;
+      if (this.lastPassEvent) this.lastPassEvent.keypass = true;
+    }
+    // v2: off-target shots never reach the GK — they go behind.
+    // Stage G replaces the instant possession flip below with a
+    // real GK distribution (takeGoalKick).
+    if (!f.shotOnTarget) {
+      this.emit(tick, "shot", side, shooter.input.name, f.shotDetail, f.shotXg,
+        { distance: f.shotDistance, nearestDef: f.shotNearestDef, expectation: f.shotXg, outcomeFlag: "failed" });
+      // Slice 2 (Law 16): an off-target shot behind the goal line
+      // is a real goal-kick action (GK takes it from the goal
+      // area near the exit side), not a possession flip. FK
+      // off-targets keep the Stage G detail ("after free kick
+      // off target") so the set-pieces test's same-tick pairing
+      // still matches (the generic shot detail would break it).
+      const defSide: TeamSide = side === "home" ? "away" : "home";
+      const gkDetail = f.shotGoalDetail === "free kick"
+        ? `after free kick off target by ${shooter.input.name}`
+        : `after shot off target by ${shooter.input.name}`;
+      this.takeGoalKick(tick, defSide, f.targetY, gkDetail);
+      return;
+    }
+    const gk = this.opponentGk(side);
+    if (!gk) {
+      // No GK on the pitch (cannot happen 11v11) — goal by default.
+      this.emit(tick, "shot", side, shooter.input.name, f.shotDetail, f.shotXg,
+        { distance: f.shotDistance, nearestDef: f.shotNearestDef, expectation: f.shotXg, outcomeFlag: "success" });
+      if (side === "home") this.scoreHome++; else this.scoreAway++;
+      this.emit(tick, "goal", side, shooter.input.name, f.shotGoalDetail);
+      this.kickoff(tick, side === "home" ? "away" : "home");
+      return;
+    }
+    // Stage E: shot blocking. A defending outfield player within
+    // 2.5 m of the shot target at arrival can block it BEFORE the
+    // GK contest — the shot never reaches the GK. Block skill =
+    // tackling + marking (both REAL fixture attrs); the roll is
+    // per arrival, nearest defender only (one block attempt per
+    // shot, not one per defender). A failed block is silent (like
+    // a failed interception attempt); a successful block denies
+    // the shot's xG and deflects: 40% behind for a corner (a new
+    // corner source — blocked shots are a real corner supply),
+    // else a loose ball (Take Ball window, secondBall = true: a
+    // blocked shot rebounding in play IS a second ball).
+    // Corner headers keep the GK-only contest (no block check in
+    // the instant-style corner routine — documented gap).
+    const blockers = this.players.filter(
+      (p) => p.side !== side && p.input.position !== "GK" &&
+        dist(p.x, p.y, f.targetX, f.targetY) < 2.5,
+    );
+    blockers.sort((a, b) => dist(a.x, a.y, f.targetX, f.targetY) - dist(b.x, b.y, f.targetX, f.targetY));
+    const blocker = blockers[0];
+    if (blocker) {
+      const blockProb = clamp(
+        0.30 + (((blocker.input.attributes.tackling ?? 10) + (blocker.input.attributes.marking ?? 10)) / 40) * 0.50,
+        0.30, 0.80,
+      );
+      if (this.rng.chance(blockProb)) {
+        blocker.blocks += 1;
+        this.emit(tick, "shot", side, shooter.input.name, `${f.shotDetail} blocked by ${blocker.input.name}`, f.shotXg,
+          { distance: f.shotDistance, nearestDef: f.shotNearestDef, expectation: f.shotXg, outcomeFlag: "failed" });
+        // Block events carry NO flag: no block expectation is
+        // modelled (file 54 — a bare flag is forbidden). The
+        // denied xG travels in the detail for the stats pipeline.
+        this.emit(tick, "block", blocker.side, blocker.input.name, `blocked shot xG=${f.shotXg.toFixed(2)}`);
+        if (this.rng.chance(0.40)) {
+          this.takeCorner(tick, side);
+        } else {
+          this.startLooseBall(tick, "blocked shot");
+        }
+        return;
+      }
+    }
+    // Arrival contest: the GK's position NOW vs the shot target.
+    // All five GK inputs are REAL in the fixture (see
+    // stat-provenance.ts), so attr() never falls back here.
+    const gkDist = dist(gk.x, gk.y, f.targetX, f.targetY);
+    const { reachM, saveProb } = gkSaveProb(
+      {
+        handling: this.attr(gk, "handling"),
+        reflexes: this.attr(gk, "reflexes"),
+        positioning: this.attr(gk, "positioning"),
+        aerial_reach: this.attr(gk, "aerial_reach"),
+        one_on_ones: this.attr(gk, "one_on_ones"),
+      },
+      gkDist,
+      !!f.shotComingOut,
+    );
+    const saved = this.rng.chance(saveProb);
+    // Audit trail: the arrival contest inputs travel with the shot
+    // event (GK position + distance to target + save probability),
+    // so the save rate can be diagnosed from the stream alone.
+    this.emit(tick, "shot", side, shooter.input.name, `${f.shotDetail} gkPos=(${gk.x.toFixed(0)},${gk.y.toFixed(0)}) gkDist=${gkDist.toFixed(1)} saveProb=${saveProb.toFixed(2)}`, f.shotXg,
+      { distance: f.shotDistance, nearestDef: f.shotNearestDef, expectation: f.shotXg, outcomeFlag: saved ? "failed" : "success" });
+    if (!saved) {
+      if (side === "home") this.scoreHome++; else this.scoreAway++;
+      this.emit(tick, "goal", side, shooter.input.name, f.shotGoalDetail);
+      this.kickoff(tick, side === "home" ? "away" : "home");
+      return;
+    }
+    gk.saves += 1;
+    gk.gkState = "Standing"; // the save ends the flight-tracking state
+    // Deflection to corner: a save the GK touches but cannot hold
+    // goes wide when the shot is placed near the post (outer third
+    // of the mouth) or the GK is at full stretch (beyond reach).
+    // (The first version keyed this on |targetY - centre| > 5, but
+    // on-target targets sit within +/-3 of centre by construction,
+    // so that rule could never fire — corners were 0. Both live
+    // mechanisms are kept: placement + stretch.)
+    const nearPost = Math.abs(f.targetY - PITCH_WIDTH / 2) > 2.5;
+    if ((nearPost || gkDist > reachM) && this.rng.chance(0.30)) {
+      this.emit(tick, "save", gk.side, gk.input.name, `deflected to corner saveProb=${saveProb.toFixed(2)}`, undefined, { expectation: saveProb, outcomeFlag: "success" });
+      this.takeCorner(tick, side);
+      return;
+    }
+    if (this.rng.chance(gkCatchProb(this.attr(gk, "handling")))) {
+      this.gkCatchSave(tick, gk, saveProb);
+      return;
+    }
+    // Parried: usually a loose ball (Take Ball window decides who
+    // gets it), but a parry can also go behind for a corner.
+    // "Parried behind" is a distinct detail so the second-ball
+    // identity (test/sim.test.ts) can tell it apart: only in-play
+    // parries yield second balls.
+    gk.savesParried += 1;
+    if (this.rng.chance(0.25)) {
+      this.emit(tick, "save", gk.side, gk.input.name, `parried behind saveProb=${saveProb.toFixed(2)}`, undefined, { expectation: saveProb, outcomeFlag: "success" });
+      this.takeCorner(tick, side);
+      return;
+    }
+    this.emit(tick, "save", gk.side, gk.input.name, `parried saveProb=${saveProb.toFixed(2)}`, undefined, { expectation: saveProb, outcomeFlag: "success" });
+    this.startLooseBall(tick, "parried save");
+  }
+
+  // Group 3: penalty from a foul in the box, or from a handball-style
+  // call in the corner routine. Taker = best penalty_taking on the
+  // attacking side; conversion ~0.55-0.85.
+  // Slice 2, item 4 (file 72): penalty as a separate MODE (Law
+  // 14), replacing the instant roll (0.55 + penalty_taking/20 x
+  // 0.30, no flight, no GK, no retake). Formation placement
+  // (set-piece placement, like kickoff — not open-play
+  // movement): the taker (best penalty_taking, GKs excluded) at
+  // the spot (11 m out: (99,34) attacking the away goal, (11,34)
+  // attacking home); the GK on the line (goalX, 34); everyone
+  // else outside the box AND >= 9.15 m from the spot (box edge
+  // first, then radial push — the box edge alone is only 5.5 m
+  // from the spot centrally, so the radial step is what enforces
+  // the 9.15 m). Launch immediately as a shot flight (11 m at
+  // 25 m/s, ~0.44 s) with penalty fields (placement side, dive
+  // side, on-target, GK early-leave, attempt). The GK dives to
+  // his dive point during the flight (movement override, NOT
+  // the normal shot-tracking that would perfectly track the
+  // placement). At arrival, resolvePenaltyFlight decides (NOT
+  // gkSaveProb — its 0.83 base would save ~70% of penalties).
+  // Emits "penalty" at kick time (mode marker, expectation =
+  // penalty xG, NO flag — outcome pending) and the "shot" event
+  // at arrival (expectation + flag), so the goal<->shot pairing
+  // holds.
+  // Retakes (Law 14, kick-time flags applied at arrival): GK
+  // early-leave + no goal -> retake; attacker encroachment +
+  // goal -> retake; defender encroachment + no goal -> retake
+  // (the other two cases do not retake). DEVIATION from the
+  // file-72 sketch (documented): encroachment is judged at KICK
+  // time, not arrival — players entering the box DURING the
+  // flight (after the kick) are legal (the ball is in play), so
+  // an arrival check would be rule-wrong. The placement enforces
+  // Law 14 perfectly, so the encroachment flags are false by
+  // construction today (a future "creep" mechanism could set
+  // them); GK early-leave (10% structural roll) is the retake
+  // trigger that can actually fire. Cap 2 attempts (original +
+  // 1 retake), then the outcome stands.
+  private takePenalty(tick: number, side: TeamSide, attempt = 1): void {
+    const candidates = this.players.filter((p) => p.side === side && p.input.position !== "GK");
+    candidates.sort(
+      (a, b) => (b.input.attributes.penalty_taking ?? 10) - (a.input.attributes.penalty_taking ?? 10),
+    );
+    const taker = candidates[0];
+    const gk = this.opponentGk(side);
+    if (!taker || !gk) return;
+    const gx = this.goalX(side);
+    const spotX = side === "home" ? 99 : 11;
+    const spotY = 34;
+    taker.x = spotX;
+    taker.y = spotY;
+    taker.vx = 0;
+    taker.vy = 0;
+    gk.x = gx;
+    gk.y = 34;
+    gk.vx = 0;
+    gk.vy = 0;
+    gk.gkState = "Standing";
+    const boxEdgeX = side === "home" ? 93.5 : 16.5;
+    const inward = side === "home" ? -1 : 1; // toward midfield
+    for (const p of this.players) {
+      if (p === taker || p === gk) continue;
+      if (side === "home" ? p.x > boxEdgeX : p.x < boxEdgeX) {
+        p.x = boxEdgeX + inward * 1; // 92.5 / 17.5, just outside
+      }
+      const d = dist(p.x, p.y, spotX, spotY);
+      if (d < 9.15) {
+        const dd = d || 1;
+        p.x = spotX + ((p.x - spotX) / dd) * 10.15;
+        p.y = clamp(spotY + ((p.y - spotY) / dd) * 10.15, 0, PITCH_WIDTH);
+        // Defensive guard (never binds: the push moves away from
+        // the spot, i.e. toward midfield, i.e. out of the box).
+        if (side === "home") p.x = Math.min(p.x, 92.5);
+        else p.x = Math.max(p.x, 17.5);
+      }
+      p.vx = 0;
+      p.vy = 0;
+    }
+    // Kick-time rolls from REAL attributes (penalty.ts).
+    const pOnTarget = penaltyPOnTarget(taker.input.attributes.penalty_taking ?? 10);
+    const correctProb = penaltyCorrectSideProb(this.attr(gk, "anticipation"));
+    const saveProb = penaltySaveProb(this.attr(gk, "handling"));
+    const xg = penaltyXg(pOnTarget, correctProb, saveProb);
+    const placement = penaltyPlacementSide(this.rng.next());
+    const dive = penaltyDiveSide(placement, correctProb, this.rng.next(), this.rng.next());
+    const onTarget = this.rng.chance(pOnTarget);
+    const gkEarly = penaltyGkEarlyLeave(this.rng.next());
+    // A missed penalty goes WIDE (past the post on the placement
+    // side; a centre miss goes wide either side) — not at the
+    // placement target (which sits inside the goal mouth).
+    const targetY = onTarget
+      ? penaltySideY(placement)
+      : placement === "L" ? 28 : placement === "R" ? 40 : this.rng.chance(0.5) ? 28 : 40;
+    this.emit(tick, "penalty", side, taker.input.name, `attempt ${attempt} placement=${placement} dive=${dive} onTarget=${onTarget} gkEarly=${gkEarly}`, xg, { expectation: xg });
+    this.launchFlight("shot", spotX, spotY, gx, targetY, SHOT_SPEED_M_S, 12, tick, {
+      shooter: taker,
+      shotSide: side,
+      shotXg: xg,
+      shotGoalDetail: "penalty",
+      penalty: true,
+      penaltyTaker: taker,
+      penaltyGk: gk,
+      penaltyPlacement: placement,
+      penaltyDive: dive,
+      penaltyTargetY: targetY,
+      penaltyDiveY: penaltySideY(dive),
+      penaltyOnTarget: onTarget,
+      penaltySaveProb: saveProb,
+      penaltyXg: xg,
+      penaltyGkEarly: gkEarly,
+      penaltyAttempt: attempt,
+      penaltyAttackerEnc: false,
+      penaltyDefenderEnc: false,
+    });
+  }
+
+  // Slice 2, item 4: penalty arrival. Outcome first (off-target
+  // -> miss; on-target + wrong dive -> goal; on-target + right
+  // dive -> save roll (saved -> caught or parried; not saved ->
+  // goal)), then the retake rule (kick-time flags + outcome,
+  // cap 2 attempts). A retaken kick's outcome is VOID: its shot
+  // event still emits (auditable) but with NO flag — a voided
+  // kick has no counted outcome (file 54) — and the retake's
+  // own penalty + shot events carry the count.
+  private resolvePenaltyFlight(tick: number, f: Flight): void {
+    const side = f.shotSide!;
+    const taker = f.penaltyTaker!;
+    const gk = f.penaltyGk!;
+    const defSide: TeamSide = side === "home" ? "away" : "home";
+    let goal = false;
+    let saved = false;
+    let parried = false;
+    if (!f.penaltyOnTarget) {
+      goal = false;
+    } else if (f.penaltyDive !== f.penaltyPlacement) {
+      goal = true;
+    } else {
+      saved = this.rng.chance(f.penaltySaveProb!);
+      if (saved) {
+        parried = !this.rng.chance(gkCatchProb(this.attr(gk, "handling")));
+      } else {
+        goal = true;
+      }
+    }
+    const retake =
+      f.penaltyAttempt! < 2 &&
+      ((f.penaltyAttackerEnc && goal) ||
+        (f.penaltyDefenderEnc && !goal) ||
+        (f.penaltyGkEarly && !goal));
+    if (retake) {
+      this.emit(tick, "shot", side, taker.input.name, `penalty placement=${f.penaltyPlacement} dive=${f.penaltyDive} onTarget=${f.penaltyOnTarget} targetY=${f.penaltyTargetY} retaken (void)`, f.penaltyXg, { distance: 11, expectation: f.penaltyXg });
+      this.takePenalty(tick, side, f.penaltyAttempt! + 1);
+      return;
+    }
+    const detail = `penalty placement=${f.penaltyPlacement} dive=${f.penaltyDive} onTarget=${f.penaltyOnTarget} targetY=${f.penaltyTargetY}` + (saved ? ` saveProb=${f.penaltySaveProb!.toFixed(2)}` : "");
+    this.emit(tick, "shot", side, taker.input.name, detail, f.penaltyXg, { distance: 11, expectation: f.penaltyXg, outcomeFlag: goal ? "success" : "failed" });
+    if (goal) {
+      if (side === "home") this.scoreHome++;
+      else this.scoreAway++;
+      this.emit(tick, "goal", side, taker.input.name, "penalty");
+      this.kickoff(tick, side === "home" ? "away" : "home");
+      return;
+    }
+    if (saved) {
+      gk.saves += 1;
+      gk.gkState = "Standing";
+      if (!parried) {
+        this.gkCatchSave(tick, gk, f.penaltySaveProb!);
+      } else {
+        gk.savesParried += 1;
+        this.emit(tick, "save", gk.side, gk.input.name, `parried penalty saveProb=${f.penaltySaveProb!.toFixed(2)}`, undefined, { expectation: f.penaltySaveProb, outcomeFlag: "success" });
+        this.startLooseBall(tick, "parried save");
+      }
+      return;
+    }
+    this.takeGoalKick(tick, defSide, f.penaltyTargetY!, `after penalty missed by ${taker.input.name}`);
+  }
+
+  // Stage G: direct free kick that actually shoots (instant-style,
+  // like corners/penalties — set pieces are a separate MODE from
+  // open-play flight; a flight-based FK with curl via Magnus is a
+  // future step, not claimed here). Fired from the foul branch
+  // when the foul spot is within 30 m of the attacked goal.
+  // Taker = best long_shots: free_kick_taking is BLANK in the
+  // fixture (see stat-provenance.ts), so long_shots is the
+  // documented proxy — never presented as free_kick_taking.
+  // xG uses the LONG-shot scale (distance-based, 0.10): an FK at
+  // 20-30 m converts like a long shot, not a box shot. The wall
+  // is approximated by nearest-opponent pressure (no wall
+  // formation is modelled — stated simplification). On-target
+  // shots face the GK contest at the GK's CURRENT position
+  // (instant-style, like headers); a parried FK rebounds in play
+  // (Take Ball window, secondBall = true — the detail prefix
+  // matches the open-play parry so the second-ball identity in
+  // sim.test.ts holds); an off-target FK goes for a goal kick
+  // (sibling slice-1 event + possession flip; placement is
+  // slice 2's job, not done here).
+  // Slice 2, item 5 (file 72): direct free kick as flight with
+  // Magnus, replacing the instant GK contest (Stage G). Keeps:
+  // taker = best long_shots (free_kick_taking is BLANK —
+  // documented proxy, same as Stage G); pOnTarget (0.30 +
+  // longSkill x 0.40) x (1 - pressure x 0.3) clamped [0.20,0.70];
+  // FK xG scale 0.10; shot detail prefix "free kick from" (the
+  // set-pieces test asserts it). New: the taker is PLACED at the
+  // foul spot (restart placement, GKs excluded — they stay in
+  // goal); a wall of up to 3 nearest opponents (GK excluded) is
+  // placed on the spot->goal-centre line at 9.15 m, spaced 1 m,
+  // centred, and holds during the flight; the ball launches as
+  // a shot flight (freekickLaunch via freekick.ts: speed 25,
+  // elevation 10 + technique/20 x 12 (REAL technique), spin
+  // technique/20 x MAX_SPIN toward the target side) aimed offset
+  // by the bend estimate so the curled ball lands on its
+  // intended target (goal mouth if on-target, wide if not).
+  // The wall check (advanceFlight) blocks low, central balls;
+  // balls over or around the wall continue to the normal shot-v2
+  // arrival (target block check + GK contest at the GK's arrival
+  // position — the saveProb moves from the shot detail (instant
+  // style) to the save event (like open-play shots)). 2D limit
+  // (pre-existing, same as open-play shots): no "over the bar" —
+  // high arcs still resolve by the kick roll.
+  private takeFreeKick(tick: number, side: TeamSide, fx: number, fy: number): void {
+    const candidates = this.players.filter((p) => p.side === side && p.input.position !== "GK");
+    candidates.sort(
+      (a, b) => (b.input.attributes.long_shots ?? 10) - (a.input.attributes.long_shots ?? 10),
+    );
+    const taker = candidates[0];
+    if (!taker) return;
+    taker.x = fx;
+    taker.y = fy;
+    taker.vx = 0;
+    taker.vy = 0;
+    const gx = this.goalX(side);
+    const fkDist = dist(fx, fy, gx, PITCH_WIDTH / 2);
+    const angle = (2 * Math.atan(3.66 / Math.max(fkDist, 1)) * 180) / Math.PI;
+    const near = this.nearestOpponent(taker);
+    const pressure = near ? clamp(1 - near.distance / 20, 0, 1) : 0;
+    const q = shotQualityEst(fkDist, angle, pressure);
+    const fkXg = q * 0.10;
+    const longSkill = (taker.input.attributes.long_shots ?? 10) / 20;
+    const pOnTarget = clamp((0.30 + longSkill * 0.40) * (1 - pressure * 0.3), 0.20, 0.70);
+    const onTarget = this.rng.chance(pOnTarget);
+    const targetY = onTarget
+      ? PITCH_WIDTH / 2 + this.rng.range(-3, 3)
+      : PITCH_WIDTH / 2 + (this.rng.chance(0.5) ? -1 : 1) * this.rng.range(4.5, 9);
+    // Wall: up to 3 nearest opponents (GK excluded) on the
+    // spot->goal-centre line at 9.15 m, spaced 1 m, centred.
+    const wallCands = this.players
+      .filter((p) => p.side !== side && p.input.position !== "GK")
+      .sort((a, b) => dist(a.x, a.y, fx, fy) - dist(b.x, b.y, fx, fy))
+      .slice(0, 3);
+    const wdx = gx - fx;
+    const wdy = PITCH_WIDTH / 2 - fy;
+    const wlen = Math.hypot(wdx, wdy) || 1;
+    const wux = wdx / wlen;
+    const wuy = wdy / wlen;
+    const wpx = -wuy;
+    const wpy = wux;
+    const wcx = fx + wux * 9.15;
+    const wcy = fy + wuy * 9.15;
+    const n = wallCands.length;
+    wallCands.forEach((p, i) => {
+      const off = (i - (n - 1) / 2) * 1;
+      p.x = wcx + wpx * off;
+      p.y = clamp(wcy + wpy * off, 0, PITCH_WIDTH);
+      p.vx = 0;
+      p.vy = 0;
+    });
+    // Solid-wall simplification (documented): the wall counts
+    // as a barrier of half-span (n-1)/2 + 0.5 (players + gaps) —
+    // no gap modelling (a ball through a 0.5 m gap between wall
+    // players still counts as blocked).
+    const halfSpan = (n - 1) / 2 + 0.5;
+    // Curl: aim offset against the bend (ball-physics: +spin
+    // bends toward +perp) so the ball lands on the intended
+    // target instead of bending past it.
+    const technique = taker.input.attributes.technique ?? 10;
+    const curlDir = fkCurlDir(side, fy, targetY);
+    const launch = fkLaunch(technique, curlDir);
+    const bend = fkBend(launch.spin, launch.speed, fkDist);
+    const tdx = gx - fx;
+    const tdy = targetY - fy;
+    const tlen = Math.hypot(tdx, tdy) || 1;
+    const tpx = -tdy / tlen;
+    const tpy = tdx / tlen;
+    const bendSign = launch.spin >= 0 ? 1 : -1;
+    const aimX = gx - tpx * bend * bendSign;
+    const aimY = targetY - tpy * bend * bendSign;
+    this.launchFlight("shot", fx, fy, gx, targetY, launch.speed, launch.elevationDeg, tick, {
+      shooter: taker,
+      shotSide: side,
+      shotXg: fkXg,
+      shotDetail: `free kick from ${fkDist.toFixed(0)}m pOnTarget=${pOnTarget.toFixed(2)} onTarget=${onTarget}`,
+      shotDistance: Math.round(fkDist * 10) / 10,
+      shotNearestDef: near ? Math.round(near.distance * 10) / 10 : undefined,
+      shotGoalDetail: "free kick",
+      shotOnTarget: onTarget,
+      shotPOnTarget: pOnTarget,
+      shotComingOut: false,
+      aimX,
+      aimY,
+      spin: launch.spin,
+      fkWall: { cx: wcx, cy: wcy, halfSpan, players: wallCands },
+      fkWallChecked: false,
+    });
+  }
+
+  // Group 3: corner routine. Best crossing player on the attacking
+  // side delivers; a header shot follows, decided by heading +
+  // jumping vs GK rating. Returns true if a goal was scored.
+  // Slice 2, item 3 (file 72): corner as flight + position
+  // contest, replacing the instant header. Award: the best
+  // crosser (GKs excluded — they stay in goal) walks to the
+  // corner arc (the arc on the side the ball went out — the exit
+  // path clamps ballY to 0/68 — or the nearest touchline for 8s
+  // corners, where the ball sits in the box); opponents stay
+  // 9.15 m away until the kick (Law 17). At pickup, the taker
+  // launches a flight to one of three zones (pickupRestart) and
+  // the arrival contest (resolveCornerFlight) decides it.
+  // Returns false at kick time — flight corners resolve
+  // asynchronously, and all 5 callers ignore the return.
+  private takeCorner(tick: number, side: TeamSide): boolean {
+    const candidates = this.players.filter((p) => p.side === side && p.input.position !== "GK");
+    candidates.sort(
+      (a, b) => (b.input.attributes.crossing ?? 10) - (a.input.attributes.crossing ?? 10),
+    );
+    const taker = candidates[0];
+    if (!taker) return false;
+    const cornerX = this.goalX(side);
+    const cornerY = this.ballY < 34 ? 0 : 68;
+    // Slice 2 (corner-setup fix): pick the delivery zone NOW
+    // (corner.ts, uniform thirds), so box players take box
+    // positions during the taker's walk instead of chasing a 2 s
+    // flight from 20-40 m out. The same zone is used at launch
+    // (pickupRestart).
+    const zone = pickCornerZone(this.rng.next(), side, cornerY);
+    this.startRestart(tick, "corner", "corner", side, cornerX, cornerY, taker, "corner kick", zone);
+    return false;
+  }
+
+  // Slice 2, item 3: corner arrival contest. Everyone within
+  // the corner.ts contest radius (3.5 m) of the delivery zone contests it — outfield:
+  // (heading + jumping_reach)/40 + RNG x 0.3 (both REAL fixture
+  // attributes); GK: (aerial_reach + handling)/40 + RNG x 0.3.
+  // 2D proximity contest: the ball's height is tracked but does
+  // not gate it (documented approximation, same as open-play
+  // headers). Outcomes: GK wins -> GK catches (gkCatchSave);
+  // defender wins -> clearance event + ball at feet (no second
+  // ball — a clearance is not a rebound); attacker wins -> the
+  // old instant header's shot resolution at the winner (same
+  // accuracy roll, same xG scale 0.22, same GK contest at the
+  // GK's arrival position, same shot-event detail shape, so the
+  // pipeline and the second-ball identity keep working);
+  // nobody -> the ball drops loose in the box (restart
+  // continuation, NOT a second ball).
+  private resolveCornerFlight(tick: number, f: Flight): void {
+    const side = f.cornerSide!;
+    const gx = this.goalX(side);
+    const defSide: TeamSide = side === "home" ? "away" : "home";
+    let best: SimPlayer | null = null;
+    let bestScore = -Infinity;
+    // Slice 2 (corner-contest fix): the contest radius is the
+    // corner.ts aerial-duel zone (3.5 m, not 2.5 m). At 2.5 m the
+    // flight (2 s) plus jog left everyone just short — measured
+    // 0 header shots from 12 corners.
+    for (const p of this.players) {
+      if (dist(p.x, p.y, f.targetX, f.targetY) >= CORNER_CONTEST_RADIUS_M) continue;
+      const score = cornerContestScore(p.input.attributes, p.input.position === "GK", this.rng.next());
+      if (score > bestScore) {
+        bestScore = score;
+        best = p;
+      }
+    }
+    if (!best) {
+      this.startLooseBall(tick, "corner");
+      return;
+    }
+    if (best.side === defSide && best.input.position === "GK") {
+      best.saves += 1;
+      best.gkState = "Standing";
+      // Expectation approximation (documented): the corner-catch
+      // probability is not calibrated — the contest score,
+      // clamped to [0,1], stands in so the save event keeps the
+      // GK counter identity (saves = save events, gk.test.ts).
+      this.gkCatchSave(tick, best, clamp(bestScore, 0, 1));
+      return;
+    }
+    if (best.side === defSide) {
+      this.emit(tick, "clearance", defSide, best.input.name, "corner cleared");
+      this.closeSequence(tick);
+      this.carrier = best;
+      this.possession = defSide;
+      this.ballX = best.x;
+      this.ballY = best.y;
+      best.receiptTick = tick;
+      best.receiptX = best.x;
+      best.receiptY = best.y;
+      this.openSequence(tick, defSide);
+      this.emit(tick, "possession_change", defSide, best.input.name, "corner cleared");
+      return;
+    }
+    const head = ((best.input.attributes.heading ?? 10) + (best.input.attributes.jumping_reach ?? 10)) / 40;
+    const targetNear = this.nearestOpponent(best);
+    const headerDist = dist(best.x, best.y, gx, PITCH_WIDTH / 2);
+    const pressureH = targetNear ? clamp(1 - targetNear.distance / 20, 0, 1) : 0;
+    const qHeader = shotQualityEst(headerDist, 45, pressureH);
+    const headerXg = qHeader * 0.22;
+    const pOnTargetHeader = clamp(0.30 + head * 0.45, 0.30, 0.80);
+    const onTargetHeader = this.rng.chance(pOnTargetHeader);
+    const headerTy = PITCH_WIDTH / 2 + this.rng.range(-3, 3);
+    const gkH = this.opponentGk(side);
+    let headerGoal = false;
+    let headerSaved = false;
+    let headerSaveProb: number | undefined;
+    if (onTargetHeader && gkH) {
+      const gkDistH = dist(gkH.x, gkH.y, gx, headerTy);
+      const sp = gkSaveProb(
+        {
+          handling: this.attr(gkH, "handling"),
+          reflexes: this.attr(gkH, "reflexes"),
+          positioning: this.attr(gkH, "positioning"),
+          aerial_reach: this.attr(gkH, "aerial_reach"),
+          one_on_ones: this.attr(gkH, "one_on_ones"),
+        },
+        gkDistH,
+        false,
+      );
+      headerSaveProb = sp.saveProb;
+      headerSaved = this.rng.chance(sp.saveProb);
+      headerGoal = !headerSaved;
+    } else if (onTargetHeader && !gkH) {
+      // No GK to save it (unreachable 11v11 — the old code fell
+      // through to a goal kick here, fixed while rewriting).
+      headerGoal = true;
+    }
+    this.emit(tick, "shot", side, best.input.name, `header from corner pOnTarget=${pOnTargetHeader.toFixed(2)} onTarget=${onTargetHeader}` + (headerSaveProb !== undefined ? ` saveProb=${headerSaveProb.toFixed(2)}` : ""), headerXg, { distance: Math.round(headerDist * 10) / 10, nearestDef: targetNear ? Math.round(targetNear.distance * 10) / 10 : undefined, expectation: headerXg, outcomeFlag: headerGoal ? "success" : "failed" });
+    if (headerGoal) {
+      if (side === "home") this.scoreHome++;
+      else this.scoreAway++;
+      this.emit(tick, "goal", side, best.input.name, "header from corner");
+      this.kickoff(tick, side === "home" ? "away" : "home");
+      return;
+    }
+    if (headerSaved && gkH) {
+      gkH.saves += 1;
+      gkH.gkState = "Standing";
+      if (this.rng.chance(gkCatchProb(this.attr(gkH, "handling")))) {
+        this.gkCatchSave(tick, gkH, headerSaveProb!);
+      } else {
+        gkH.savesParried += 1;
+        this.emit(tick, "save", gkH.side, gkH.input.name, `parried header saveProb=${headerSaveProb!.toFixed(2)}`, undefined, { expectation: headerSaveProb, outcomeFlag: "success" });
+        this.changePossession(tick, "corner cleared", "header shot");
+      }
+      return;
+    }
+    this.takeGoalKick(tick, defSide, headerTy, "after header off target");
+  }
+
+  // Slice 2, item 1 (file 72): goal kick as its own action.
+  // The GK takes the ball from the goal area (5.5 m off the line,
+  // y near the exit side, clamped inside the box) and distributes
+  // via decide(); opponents stay outside the penalty box until
+  // the kick (restartRestriction), and the receiver of the GK's
+  // distribution cannot be offside (Law 11 exception, via
+  // restartDelivery). Replaces the slice-1 possession flip at
+  // all four goal-kick sites (pass-out, shot off target, FK off
+  // target, header off target).
+  // Slice 2, item 2 (file 72): throw-in as its own action.
+  // The nearest outfield player of the benefiting side walks to
+  // the touchline spot (GKs do not take throw-ins — they stay in
+  // goal) and delivers a pass: the throw itself is abstracted as
+  // a pass (no throw animation exists in the sim — documented,
+  // not hidden). Opponents must stay 2 m away until delivery
+  // (Law 15), the receiver cannot be offside from the throw
+  // (Law 11 exception), and no goal can be scored directly
+  // (noShot), all enforced by the restart states.
+  // Double-touch (thrower touching again before another player)
+  // is unmodelled but unreachable: a pass either reaches a
+  // teammate or is intercepted / goes out — it never rebounds
+  // untouched to the thrower.
+  private takeThrowIn(tick: number, side: TeamSide, spotX: number, spotY: number, detail: string): void {
+    const candidates = this.players.filter((p) => p.side === side && p.input.position !== "GK");
+    const idx = nearestCandidateIndex(candidates, spotX, spotY);
+    if (idx < 0) {
+      this.changePossession(tick, "throw_in");
+      return;
+    }
+    this.startRestart(tick, "throw_in", "throw_in", side, clamp(spotX, 0, PITCH_LENGTH), clamp(spotY, 0, PITCH_WIDTH), candidates[idx], detail);
+  }
+
+  // Slice 2, item 6a (Law 11/13): indirect free kick as its own
+  // action. The nearest outfield defender of the benefiting side
+  // walks to the offence spot (GKs excluded — they stay in
+  // goal); opponents stay 9.15 m away until delivery; the taker
+  // cannot shoot before passing (noShot, Law 13) and the
+  // delivery is NOT offside-exempt (Law 11 exempts only goal
+  // kicks, throw-ins and corners — indirect FKs are not
+  // exempt). Fouls stay direct (slice 1); offside is the only
+  // indirect source in this round (dangerous play / GK offences
+  // are not modelled).
+  private takeIndirectFreeKick(tick: number, side: TeamSide, spotX: number, spotY: number, detail: string): void {
+    const candidates = this.players.filter((p) => p.side === side && p.input.position !== "GK");
+    const idx = nearestCandidateIndex(candidates, spotX, spotY);
+    if (idx < 0) {
+      this.changePossession(tick, "indirect free kick");
+      return;
+    }
+    this.startRestart(tick, "indirect_fk", "free_kick", side, clamp(spotX, 0, PITCH_LENGTH), clamp(spotY, 0, PITCH_WIDTH), candidates[idx], detail);
+  }
+
+  // Slice 2, item 6b (Law 8): dropped ball. The drop spot is the
+  // BALL's position when play stopped (not the injury spot —
+  // the file-72 sketch said injury spot, corrected here to Law
+  // 8: the ball is dropped where it was when play stopped). If
+  // that spot is inside a penalty area, the ball goes to that
+  // area's defending GK; otherwise to the nearest player of the
+  // possession side (last-touch side). Pending walk (4 m
+  // retreat for opponents), then live at pickup (no restriction,
+  // no delivery flags — the taker plays on as in open play).
+  private takeDroppedBall(tick: number, spotX: number, spotY: number, detail: string): void {
+    const inHomeBox = spotX < 16.5 && spotY > 13.84 && spotY < 54.16;
+    const inAwayBox = spotX > 93.5 && spotY > 13.84 && spotY < 54.16;
+    let side: TeamSide;
+    let taker: SimPlayer | undefined;
+    if (inHomeBox) {
+      side = "home";
+      taker = this.players.find((p) => p.side === "home" && p.input.position === "GK");
+    } else if (inAwayBox) {
+      side = "away";
+      taker = this.players.find((p) => p.side === "away" && p.input.position === "GK");
+    } else {
+      side = this.possession;
+      const candidates = this.players.filter((p) => p.side === side);
+      const idx = nearestCandidateIndex(candidates, spotX, spotY);
+      taker = idx < 0 ? undefined : candidates[idx];
+    }
+    if (!taker) return; // cannot happen 11v11
+    this.startRestart(tick, "dropped_ball", "dropped_ball", side, spotX, spotY, taker, detail);
+  }
+
+  private takeGoalKick(tick: number, side: TeamSide, spotY: number, detail: string): void {
+    const gk = this.players.find((p) => p.side === side && p.input.position === "GK");
+    if (!gk) {
+      // Cannot happen 11v11; fall back to a flip rather than
+      // stalling with no carrier (possession here is always the
+      // attacking side, so the flip lands on the right side).
+      this.changePossession(tick, "goal kick");
+      return;
+    }
+    const spot = goalKickSpot(side, spotY);
+    this.startRestart(tick, "goal_kick", "goal_kick", side, spot.x, spot.y, gk, detail);
+  }
+
+  private lastPossessionTick = 0;
+  private chainPassCount = 0;
+  // T-metrics (file 39): possession sequences + last pass for key passes.
+  private seqSide: TeamSide = "home";
+  private seqStartTick = 0;
+  private seqPasses = 0;
+  private seqEnteredFinal = false;
+  private seqBuildUp: { home: number[]; away: number[] } = { home: [], away: [] };
+  private seqCount: { home: number; away: number } = { home: 0, away: 0 };
+  private seqDurations: { home: number[]; away: number[] } = { home: [], away: [] };
+  private finalEntries: { home: number; away: number } = { home: 0, away: 0 };
+  private pressTurnover: { home: number; away: number } = { home: 0, away: 0 };
+  private lastPasser: any = null;
+  private lastPassTick = -100000;
+  private lastPassEvent: MatchEvent | null = null;
+  private attackX(side: TeamSide, x: number): number { return side === "home" ? x : PITCH_LENGTH - x; }
+
+  // Sequence bookkeeping shared by every possession flip that is
+  // NOT a kickoff restart (turnovers, GK catches, loose-ball wins).
+  // Behaviour-identical to the old inline block in
+  // changePossession; kickoff keeps its own restart block.
+  private closeSequence(tick: number): void {
+    if (this.seqPasses > 0) this.seqDurations[this.seqSide].push((tick - this.seqStartTick) / this.config.ticksPerSecond);
+  }
+  private openSequence(tick: number, side: TeamSide): void {
+    this.seqSide = side;
+    this.seqCount[side] += 1;
+    this.seqStartTick = tick;
+    this.seqPasses = 0;
+    this.seqEnteredFinal = false;
+    this.lastPossessionTick = tick;
+    this.chainPassCount = 0;
+    this.chainActive = false;
+  }
+
+  // GK catch path, shared by open-play saves and corner headers:
+  // the GK holds the ball cleanly (no second ball), possession
+  // flips to the GK's side, and the GK distributes from Holding
+  // Ball via the normal decide() pass machinery.
+  private gkCatchSave(tick: number, gk: SimPlayer, saveProb: number): void {
+    gk.savesCaught += 1;
+    this.emit(tick, "save", gk.side, gk.input.name, `caught saveProb=${saveProb.toFixed(2)}`, undefined, { expectation: saveProb, outcomeFlag: "success" });
+    this.closeSequence(tick);
+    this.carrier = gk;
+    this.possession = gk.side;
+    this.ballX = gk.x;
+    this.ballY = gk.y;
+    gk.receiptTick = tick;
+    gk.receiptX = gk.x;
+    gk.receiptY = gk.y;
+    gk.gkState = "Holding Ball";
+    this.openSequence(tick, gk.side);
+    this.emit(tick, "possession_change", gk.side, gk.input.name, "GK caught save");
+  }
+
+  // Loose-ball window: ball sits at the current spot, carrier null.
+  private startLooseBall(tick: number, reason: string): void {
+    this.carrier = null;
+    this.looseBall = { untilTick: tick + 60, reason };
+  }
+
+  // Slice 2 restart infrastructure (file 71/72): restarts are real
+  // ACTIONS, not possession flips. A restart has three phases:
+  // (1) PLACEMENT — the ball is placed dead at the restart spot
+  // (goal area / touchline / offence spot / stoppage spot) and the
+  // taker walks to it if not already there (restartPending);
+  // (2) HOLD — the taker holds the dead ball while opponents
+  // respect the Law distance (restartRestriction: goal kick =
+  // opponents outside the penalty box until kicked; throw-in =
+  // opponents 2 m from the thrower until thrown; indirect FK =
+  // opponents 9.15 m from the spot until kicked; dropped ball has
+  // no hold phase — the ball is live at pickup);
+  // (3) DELIVERY — the taker's first pass (restartDelivery): a
+  // throw-in delivery cannot score directly (Law 15) and an
+  // indirect-FK delivery cannot score directly (Law 13), so the
+  // taker cannot shoot before passing (noShot); a goal-kick or
+  // throw-in delivery cannot be offside (Law 11 exception —
+  // corners share it, but corner deliveries are flights, so they
+  // bypass decide()'s offside check on their own; indirect FKs
+  // are NOT exempt). Restrictions end at delivery (launchFlight)
+  // or on any possession change. No player ever teleports: the
+  // taker walks to the spot, the ball sits dead until pickup.
+  private restartPending: {
+    kind: "goal_kick" | "throw_in" | "indirect_fk" | "dropped_ball" | "corner";
+    side: TeamSide; x: number; y: number; taker: SimPlayer;
+    // Slice 2 (corner-setup fix): the delivery zone, picked at
+    // award time so box players can take box positions during
+    // the taker's walk (not just chase during the 2 s flight).
+    cornerZone?: { x: number; y: number };
+  } | null = null;
+  private restartRestriction: {
+    kind: "goal_kick" | "throw_in" | "indirect_fk";
+    side: TeamSide; taker: SimPlayer; x: number; y: number;
+  } | null = null;
+  private restartDelivery: {
+    taker: SimPlayer; noShot: boolean; offsideExempt: boolean;
+  } | null = null;
+
+  // Restricted zone for a restart: opponents inside it retreat
+  // (movement override) instead of pressing or marking.
+  private restartZoneRadius(kind: string, side: TeamSide): number | "box" {
+    if (kind === "goal_kick") return "box";
+    if (kind === "throw_in") return 2;
+    if (kind === "indirect_fk") return 9.15;
+    if (kind === "corner") return 9.15; // Law 17: opponents 9.15 m from the corner arc
+    return 4; // dropped ball: Law 8, all others 4 m away
+  }
+
+  private inRestartZone(p: SimPlayer, kind: string, side: TeamSide, x: number, y: number): boolean {
+    const r = this.restartZoneRadius(kind, side);
+    if (r === "box") {
+      return side === "home" ? p.x < 16.5 : p.x > 93.5;
+    }
+    return dist(p.x, p.y, x, y) < r;
+  }
+
+  private retreatTarget(p: SimPlayer, kind: string, side: TeamSide, x: number, y: number): [number, number] {
+    const r = this.restartZoneRadius(kind, side);
+    if (r === "box") {
+      return [side === "home" ? 17.5 : 92.5, p.y];
+    }
+    const d = dist(p.x, p.y, x, y) || 1;
+    const ux = (p.x - x) / d;
+    const uy = (p.y - y) / d;
+    return [clamp(x + ux * (r + 1), 0, PITCH_LENGTH), clamp(y + uy * (r + 1), 0, PITCH_WIDTH)];
+  }
+
+  private clearRestartStates(): void {
+    this.restartPending = null;
+    this.restartRestriction = null;
+    this.restartDelivery = null;
+  }
+
+  // Shared restart start: emit the restart event, place the dead
+  // ball, open the benefiting side's sequence, and either pick up
+  // immediately (taker already at the spot) or open a pending walk.
+  // eventType is the Law restart type (goal_kick/throw_in/
+  // free_kick/dropped_ball); the caller supplies the detail.
+  private startRestart(
+    tick: number,
+    kind: "goal_kick" | "throw_in" | "indirect_fk" | "dropped_ball" | "corner",
+    eventType: string,
+    side: TeamSide,
+    x: number,
+    y: number,
+    taker: SimPlayer,
+    detail: string,
+    cornerZone?: { x: number; y: number },
+  ): void {
+    this.clearRestartStates();
+    this.closeSequence(tick);
+    this.possession = side;
+    this.openSequence(tick, side);
+    this.lastPossessionTick = tick;
+    this.ballX = clamp(x, 0, PITCH_LENGTH);
+    this.ballY = clamp(y, 0, PITCH_WIDTH);
+    this.emit(tick, eventType as never, side, taker.input.name, detail);
+    this.emit(tick, "possession_change", side, taker.input.name, detail);
+    if (dist(taker.x, taker.y, this.ballX, this.ballY) < 1.5) {
+      this.pickupRestart(tick, kind, side, taker, cornerZone);
+    } else {
+      this.carrier = null;
+      this.restartPending = { kind, side, x: this.ballX, y: this.ballY, taker, cornerZone };
+    }
+  }
+
+  // Pickup: the taker reaches the dead ball and holds it. Goal-kick
+  // GKs hold (Holding Ball, distribute via decide()); throw-in and
+  // indirect takers hold under restriction until they deliver.
+  private pickupRestart(
+    tick: number,
+    kind: "goal_kick" | "throw_in" | "indirect_fk" | "dropped_ball" | "corner",
+    side: TeamSide,
+    taker: SimPlayer,
+    cornerZone?: { x: number; y: number },
+  ): void {
+    // Read the stored zone BEFORE nulling the pending state.
+    const zone = cornerZone ?? this.restartPending?.cornerZone;
+    this.restartPending = null;
+    if (kind === "corner") {
+      // Slice 2, item 3 (setup fix): the taker kicks the corner
+      // — no carrier pickup, the ball goes straight into a
+      // flight toward the zone picked at AWARD time (takeCorner),
+      // so it matches where box players positioned during the
+      // walk. Fallback (defensive, should not happen): pick a
+      // fresh random zone here.
+      let zx: number;
+      let zy: number;
+      if (zone) { zx = zone.x; zy = zone.y; }
+      else {
+        // Defensive fallback (should not happen): the ball sits
+        // at the arc, so its y IS the corner arc y.
+        const fallback = pickCornerZone(this.rng.next(), side, this.ballY);
+        zx = fallback.x;
+        zy = fallback.y;
+      }
+      this.launchFlight("corner", this.ballX, this.ballY, zx, zy, 20, 30, tick, {
+        cornerSide: side,
+        cornerTaker: taker,
+      });
+      return;
+    }
+    this.carrier = taker;
+    this.ballX = taker.x;
+    this.ballY = taker.y;
+    taker.receiptTick = tick;
+    taker.receiptX = taker.x;
+    taker.receiptY = taker.y;
+    if (kind === "goal_kick") {
+      taker.gkState = "Holding Ball";
+      this.restartRestriction = { kind, side, taker, x: this.ballX, y: this.ballY };
+      this.restartDelivery = { taker, noShot: false, offsideExempt: true };
+    } else if (kind === "throw_in") {
+      this.restartRestriction = { kind, side, taker, x: this.ballX, y: this.ballY };
+      this.restartDelivery = { taker, noShot: true, offsideExempt: true };
+    } else if (kind === "indirect_fk") {
+      this.restartRestriction = { kind, side, taker, x: this.ballX, y: this.ballY };
+      this.restartDelivery = { taker, noShot: true, offsideExempt: false };
+    }
+    // Dropped ball: live at pickup, no restriction, no delivery
+    // flags — the taker plays on as in open play.
+  }
+
+  private winLooseBall(tick: number, winner: SimPlayer, reason: string, secondBall: boolean): void {
+    this.looseBall = null;
+    winner.takeBallWins += 1;
+    const sideChanged = winner.side !== this.possession;
+    this.carrier = winner;
+    this.ballX = winner.x;
+    this.ballY = winner.y;
+    winner.receiptTick = tick;
+    winner.receiptX = winner.x;
+    winner.receiptY = winner.y;
+    this.emit(tick, "take_ball", winner.side, winner.input.name, reason);
+    if (sideChanged) {
+      this.closeSequence(tick);
+      this.possession = winner.side;
+      this.openSequence(tick, winner.side);
+      this.emit(tick, "possession_change", winner.side, winner.input.name, `loose ball won (${reason})`);
+    }
+    // Second ball (file 53): the loose ball after a parried save is
+    // a second ball whoever wins it — even the attacking side
+    // re-winning its own rebound. Kickoff contests are restarts,
+    // not second balls, so the flag is per-call, not per-window.
+    if (secondBall) {
+      this.emit(tick, "second_ball", winner.side, winner.input.name, `after ${reason}`, undefined, { secondBallTrigger: reason });
+    }
+  }
+
+  private changePossession(tick: number, detail: string, secondBallTrigger?: string, creditPress?: boolean): void {
+    // Slice 2: any live turnover ends a restart (defensive clear —
+    // restart flows use startRestart's own bookkeeping, never this).
+    this.clearRestartStates();
+    // Turnover while pressed: old carrier had a pressing opponent <10m.
+    if (this.carrier && this.players.some((o) => o.side !== this.carrier!.side && o.pressing && dist(o.x, o.y, this.carrier!.x, this.carrier!.y) < 10)) {
+      this.pressTurnover[this.carrier.side] += 1;
+    }
+    // A GK that held the ball (Holding Ball) no longer holds it
+    // once possession flips away (tackled, intercepted, ...).
+    const oldCarrier = this.carrier;
+    if (oldCarrier && oldCarrier.input.position === "GK" && oldCarrier.gkState === "Holding Ball") {
+      oldCarrier.gkState = "Standing";
+    }
+    this.closeSequence(tick);
+    const newSide: TeamSide = this.possession === "home" ? "away" : "home";
+    this.openSequence(tick, newSide);
+    const candidates = this.players.filter((p) => p.side === newSide);
+    // Nearest player of the new side to the ball takes it.
+    candidates.sort(
+      (a, b) =>
+        dist(a.x, a.y, this.ballX, this.ballY) -
+        dist(b.x, b.y, this.ballX, this.ballY),
+    );
+    this.carrier = candidates[0] ?? null;
+    this.possession = newSide;
+    if (this.carrier) {
+      this.ballX = this.carrier.x;
+      this.ballY = this.carrier.y;
+      // Effective: credited ONLY to the new carrier, and only if
+      // they were pressing AND the caller passes creditPress=true
+      // (tackle-won, interception, press-caused pass turnover).
+      if (creditPress && this.carrier.pressing) this.carrier.pressEffective += 1;
+    }
+    this.emit(tick, "possession_change", newSide, this.carrier ? this.carrier.input.name : null, detail);
+    // Second ball (file 53/31): the loose ball after a saved/missed
+    // shot or a cleared corner is won by whichever side takes
+    // possession here. Threaded explicitly through the trigger
+    // argument — never inferred from a stale pending flag.
+    if (secondBallTrigger) {
+      this.emit(tick, "second_ball", newSide, this.carrier ? this.carrier.input.name : null, `after ${secondBallTrigger}`, undefined, { secondBallTrigger });
+    }
+  }
+
+  // Stage F: team role assignment, per phase. When a side's phase
+  // changes, the team controller reassigns structural roles
+  // (team-roles.ts); the movement loop executes within them (run
+  // distance by role). Roles persist across ticks within a
+  // phase. Called from step() every tick and once from run()
+  // before the tick-0 snapshot, so frame 0 already carries roles.
+  private refreshTeamRoles(tick: number): void {
+    for (const side of ["home", "away"] as TeamSide[]) {
+      const ph = this.phaseAt(tick, side);
+      if (ph !== this.lastPhase[side]) {
+        this.lastPhase[side] = ph;
+        const members = this.players.filter((p) => p.side === side);
+        const roles = assignRoles(
+          members.map((p) => p.input.position),
+          ph,
+          this.instructions(side).pressIntensity,
+        );
+        members.forEach((p, i) => { p.teamRole = roles[i]; });
+      }
+    }
+  }
+
+  run(): MatchResult {
+    const totalTicks =
+      this.config.matchDurationSeconds * this.config.ticksPerSecond;
+    this.kickoff(0, "home");
+    this.refreshTeamRoles(0);
+    this.snapshot(0);
+    for (let tick = 1; tick <= totalTicks; tick++) {
+      // v0.7 half-time rest: at 45 min (tick 81000 for a 90-min match),
+      // every player recovers 12 energy. Injuries do not heal.
+      if (tick === 81000) {
+        for (const p of this.players) p.energy = Math.min(100, p.energy + 12);
+      }
+      this.step(tick);
+    }
+    this.emit(totalTicks, "full_time", null, null);
+    this.snapshot(totalTicks);
+    const manifest: Manifest = {
+      seed: this.config.seed,
+      engineVersion: this.config.engineVersion,
+      datasetVersion: this.config.datasetVersion,
+      tacticVersion: this.config.tacticVersion,
+      matchDurationSeconds: this.config.matchDurationSeconds,
+      ticksPerSecond: this.config.ticksPerSecond,
+      totalTicks,
+      homeClub: this.home.club,
+      awayClub: this.away.club,
+    };
+    return {
+      manifest,
+      events: this.events,
+      snapshots: this.snapshots,
+      scoreHome: this.scoreHome,
+      scoreAway: this.scoreAway,
+      totalTicks,
+      tactical: (["home", "away"] as TeamSide[]).map((side) => {
+        const ms = this.players.filter((p) => p.side === side);
+        const sum = (f: (p: any) => number) => ms.reduce((a, p) => a + f(p), 0);
+        const bu = this.seqBuildUp[side];
+        const sd = this.seqDurations[side];
+        return {
+          side,
+          sequences: this.seqCount[side],
+          finalThirdEntries: this.finalEntries[side],
+          avgBuildUpSec: bu.length ? +(bu.reduce((a, b) => a + b, 0) / bu.length).toFixed(1) : null,
+          avgSequenceSec: sd.length ? +(sd.reduce((a, b) => a + b, 0) / sd.length).toFixed(1) : null,
+          progPass: sum((p) => p.progPass), lineBreakPass: sum((p) => p.lineBreakPass),
+          keyPass: sum((p) => p.keyPass), pressEscape: sum((p) => p.pressEscape), pressTurnover: this.pressTurnover[side],
+          finalThirdPass: sum((p) => p.finalThirdPass), intoBoxPass: sum((p) => p.intoBoxPass),
+          cutbackPass: sum((p) => p.cutbackPass), widePass: sum((p) => p.widePass),
+          wideTackle: sum((p) => p.wideTackle), carryProg: Math.round(sum((p) => p.carryProg)),
+          carryProgCount: sum((p) => p.carryProgCount),
+        };
+      }),
+      playerMetrics: this.players.map((p) => ({
+        name: p.input.name, position: p.input.position, side: p.side,
+        distSprint: p.distSprint, distJog: p.distJog, distWalk: p.distWalk,
+        sprintTicks: p.sprintTicks, jogTicks: p.jogTicks, walkTicks: p.walkTicks,
+        distH1: p.distH1, distH2: p.distH2,
+        pressDist: p.pressDist, pressDistHigh: p.pressDistHigh, pressDistMid: p.pressDistMid, pressDistLow: p.pressDistLow,
+        pressEpisodes: p.pressEpisodes,
+        pressEffective: p.pressEffective, pressBypassed: p.pressBypassed, pressSoloEpisodes: p.pressSoloEpisodes, pressCoordinatedEpisodes: p.pressCoordinatedEpisodes,
+        unforcedErrors: p.unforcedErrors, outOfShapeTicks: p.outOfShapeTicks,
+        sprintToStealDist: p.sprintToStealDist, sprintToStealCount: p.sprintToStealCount,
+        tacklesAttempted: p.tacklesAttempted, tacklesWon: p.tacklesWon,
+        foulCounter: p.foulCounter, foulDangerous: p.foulDangerous, foulBuildup: p.foulBuildup, foulOther: p.foulOther,
+        foulThirdLow: p.foulThirdLow, foulThirdMid: p.foulThirdMid, foulThirdHigh: p.foulThirdHigh,
+        passThrough: p.passThrough, passOneTouch: p.passOneTouch, passShort: p.passShort, passLong: p.passLong, passCross: p.passCross, passNormal: p.passNormal,
+        progPass: p.progPass, lineBreakPass: p.lineBreakPass, keyPass: p.keyPass, pressEscape: p.pressEscape, finalThirdPass: p.finalThirdPass, intoBoxPass: p.intoBoxPass, cutbackPass: p.cutbackPass, wideTackle: p.wideTackle, widePass: p.widePass, carryProg: Math.round(p.carryProg), carryProgCount: p.carryProgCount,
+        saves: p.saves, savesCaught: p.savesCaught, savesParried: p.savesParried,
+        blocks: p.blocks, takeBallWins: p.takeBallWins,
+        peakSpeedInstant: Math.round(p.peakSpeedInstant * 100) / 100,
+        energyEnd: Math.round(p.energy), injured: p.injured,
+      })),
+    };
+  }
+}
+
+export type { PlayerState };
