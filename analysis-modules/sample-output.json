@@ -1,0 +1,593 @@
+{
+  "timeline": "/home/hatch/workspace/SoccerAnalystAI/viewer-3d/timelines/mu-bou-sample-buildup-10s.json",
+  "timeline_kind": "SAMPLE_ONLY_NOT_REAL_DATA",
+  "shapes": {
+    "module": "shape-from-positions",
+    "phases": {
+      "build_up": {
+        "MU": {
+          "phase": "build_up",
+          "team": "MU",
+          "frames_n": 50,
+          "outfield_n": 10,
+          "line_counts_median": [
+            4,
+            3,
+            3
+          ],
+          "formation": "4-3-3",
+          "formation_note": null,
+          "width_m": 49.17,
+          "depth_m": 43.27,
+          "compactness_m": 21.5,
+          "rest_defence": {
+            "count_median": 4,
+            "frames_with_ball_n": 50
+          }
+        },
+        "BOU": {
+          "phase": "build_up",
+          "team": "BOU",
+          "frames_n": 50,
+          "outfield_n": 10,
+          "line_counts_median": [
+            4,
+            3,
+            3
+          ],
+          "formation": "4-3-3",
+          "formation_note": null,
+          "width_m": 48,
+          "depth_m": 43.27,
+          "compactness_m": 21.02,
+          "rest_defence": {
+            "count_median": null,
+            "blank_reason": "team not in possession in this phase: rest defence is an attacking-team concept and is not measured for the defending team"
+          }
+        }
+      },
+      "progression": {
+        "MU": {
+          "phase": "progression",
+          "team": "MU",
+          "frames_n": 20,
+          "outfield_n": 10,
+          "line_counts_median": [
+            4,
+            3,
+            3
+          ],
+          "formation": "4-3-3",
+          "formation_note": null,
+          "width_m": 48.04,
+          "depth_m": 51.87,
+          "compactness_m": 23.21,
+          "rest_defence": {
+            "count_median": 6,
+            "frames_with_ball_n": 9
+          }
+        },
+        "BOU": {
+          "phase": "progression",
+          "team": "BOU",
+          "frames_n": 20,
+          "outfield_n": 10,
+          "line_counts_median": [
+            4,
+            5,
+            1
+          ],
+          "formation": "4-5-1",
+          "formation_note": null,
+          "width_m": 48,
+          "depth_m": 47.94,
+          "compactness_m": 21.9,
+          "rest_defence": {
+            "count_median": 9,
+            "frames_with_ball_n": 11
+          }
+        }
+      },
+      "final_third": {
+        "MU": {
+          "phase": "final_third",
+          "team": "MU",
+          "frames_n": 31,
+          "outfield_n": 10,
+          "line_counts_median": [
+            4,
+            3,
+            3
+          ],
+          "formation": "4-3-3",
+          "formation_note": null,
+          "width_m": 45.5,
+          "depth_m": 55.75,
+          "compactness_m": 24.2,
+          "rest_defence": {
+            "count_median": 7,
+            "frames_with_ball_n": 13
+          }
+        },
+        "BOU": {
+          "phase": "final_third",
+          "team": "BOU",
+          "frames_n": 31,
+          "outfield_n": 10,
+          "line_counts_median": [
+            4,
+            5,
+            1
+          ],
+          "formation": "4-5-1",
+          "formation_note": null,
+          "width_m": 48,
+          "depth_m": 50.5,
+          "compactness_m": 22.34,
+          "rest_defence": {
+            "count_median": 7,
+            "frames_with_ball_n": 18
+          }
+        }
+      }
+    },
+    "notes": [
+      "phase progression: carrier frames split (MU 9 / BOU 11) — rest-defence medians cover only each team's own carrier frames, not the whole phase (carrier attribution follows the ball, so a drifting ball splits possession)",
+      "phase final_third: carrier frames split (BOU 18 / MU 13) — rest-defence medians cover only each team's own carrier frames, not the whole phase (carrier attribution follows the ball, so a drifting ball splits possession)"
+    ]
+  },
+  "passes": {
+    "module": "pass-classifier",
+    "passes": [
+      {
+        "event_t": 0,
+        "passer": "MU_CB1",
+        "class": "build-up",
+        "subtype": null,
+        "flags": {
+          "press_escape": false
+        },
+        "inputs": {
+          "zone": "own",
+          "own_half": true,
+          "start_attack_x": 17,
+          "end_attack_x": 33,
+          "progress_m": 16,
+          "advancing": true,
+          "under_pressure": false,
+          "nearest_opponent_m": 36.88,
+          "line_broken_derived": false,
+          "line_broken_note": "PROVISIONAL geometric derivation, not a sim lineBroken tag (file 54 has no geometric definition)",
+          "into_box": false,
+          "transition_window_available": false,
+          "min_teammate_dist_m": 3.73
+        },
+        "success": false,
+        "blank_reason": null,
+        "notes": []
+      },
+      {
+        "event_t": 2.5,
+        "passer": "MU_DM",
+        "class": "build-up",
+        "subtype": null,
+        "flags": {
+          "press_escape": false
+        },
+        "inputs": {
+          "zone": "own",
+          "own_half": true,
+          "start_attack_x": 33,
+          "end_attack_x": 43,
+          "progress_m": 10,
+          "advancing": true,
+          "under_pressure": false,
+          "nearest_opponent_m": 13.75,
+          "line_broken_derived": false,
+          "line_broken_note": "PROVISIONAL geometric derivation, not a sim lineBroken tag (file 54 has no geometric definition)",
+          "into_box": false,
+          "transition_window_available": false,
+          "min_teammate_dist_m": 8.64
+        },
+        "success": false,
+        "blank_reason": null,
+        "notes": []
+      },
+      {
+        "event_t": 5,
+        "passer": "MU_CM1",
+        "class": "progression",
+        "subtype": null,
+        "flags": {
+          "press_escape": false
+        },
+        "inputs": {
+          "zone": "mid",
+          "own_half": true,
+          "start_attack_x": 43,
+          "end_attack_x": 57,
+          "progress_m": 14,
+          "advancing": true,
+          "under_pressure": false,
+          "nearest_opponent_m": 12.26,
+          "line_broken_derived": true,
+          "line_broken_note": "PROVISIONAL geometric derivation, not a sim lineBroken tag (file 54 has no geometric definition)",
+          "into_box": false,
+          "transition_window_available": false,
+          "min_teammate_dist_m": 11.54
+        },
+        "success": false,
+        "blank_reason": null,
+        "notes": []
+      },
+      {
+        "event_t": 10,
+        "passer": "MU_LW",
+        "class": "final-third",
+        "subtype": "general",
+        "flags": {
+          "press_escape": false
+        },
+        "inputs": {
+          "zone": "final",
+          "own_half": false,
+          "start_attack_x": 75,
+          "end_attack_x": 75,
+          "progress_m": 0,
+          "advancing": false,
+          "under_pressure": false,
+          "nearest_opponent_m": 10,
+          "line_broken_derived": false,
+          "line_broken_note": "PROVISIONAL geometric derivation, not a sim lineBroken tag (file 54 has no geometric definition)",
+          "into_box": false,
+          "transition_window_available": false,
+          "min_teammate_dist_m": 0
+        },
+        "success": true,
+        "blank_reason": null,
+        "notes": [
+          "keypass subtype not determinable from timeline data; never claimed"
+        ]
+      }
+    ],
+    "summary": {
+      "total_passes": 4,
+      "per_class": {
+        "transition": {
+          "attempts": 0,
+          "successes": 0,
+          "success_rate": null,
+          "success_rate_note": null
+        },
+        "escape": {
+          "attempts": 0,
+          "successes": 0,
+          "success_rate": null,
+          "success_rate_note": null
+        },
+        "final-third": {
+          "attempts": 1,
+          "successes": 1,
+          "success_rate": 1,
+          "success_rate_note": null
+        },
+        "build-up": {
+          "attempts": 2,
+          "successes": 0,
+          "success_rate": 0,
+          "success_rate_note": null
+        },
+        "progression": {
+          "attempts": 1,
+          "successes": 0,
+          "success_rate": 0,
+          "success_rate_note": null
+        },
+        "circulation": {
+          "attempts": 0,
+          "successes": 0,
+          "success_rate": null,
+          "success_rate_note": null
+        },
+        "BLANK": {
+          "attempts": 0,
+          "successes": 0,
+          "success_rate": null,
+          "success_rate_note": null
+        }
+      },
+      "effective_share": 0.25,
+      "sterile_share": 0,
+      "per90": null,
+      "per90_note": "BLANK: timeline segment carries no matches/minutes, so per90 cannot be computed (file 61)",
+      "transition_window_available": false,
+      "transition_note": "priority-0 TRANSITION never fires for timeline data: no possession-regain info in the format"
+    }
+  },
+  "pressing": {
+    "module": "pressing-from-trajectory",
+    "episodes": [],
+    "spells": [
+      {
+        "defender": "BOU_ST",
+        "team": "BOU",
+        "carrier_team": "MU",
+        "start_t": 2,
+        "end_t": 4.4,
+        "frames_n": 24,
+        "duration_s": 2.4,
+        "min_dist_m": 7.17,
+        "max_dist_m": 14.9,
+        "coordinated": false
+      },
+      {
+        "defender": "MU_CM1",
+        "team": "MU",
+        "carrier_team": "BOU",
+        "start_t": 5.9,
+        "end_t": 8.4,
+        "frames_n": 25,
+        "duration_s": 2.5,
+        "min_dist_m": 12.86,
+        "max_dist_m": 14.56,
+        "coordinated": false
+      }
+    ],
+    "summary": {
+      "episodes": 0,
+      "effective": 0,
+      "bypassed": 0,
+      "unresolved": 0,
+      "effectiveness_all": null,
+      "effectiveness_resolved": null,
+      "bypass_rate": null,
+      "coordinated": 0,
+      "solo": 0,
+      "coordinated_share": null,
+      "denominators_note": "effectiveness_all uses all episodes; effectiveness_resolved and bypass_rate use effective + bypassed only (file 34)",
+      "spells": 2,
+      "spells_coordinated": 0,
+      "spells_solo": 2,
+      "spell_median_duration_s": 2.45,
+      "spell_total_duration_s": 4.9,
+      "spells_note": "spell = goal-side + 5 m < dist <= 15 m + >= 10 frames, never closing within 5 m (C2 fix; thresholds PROVISIONAL, see header)"
+    }
+  },
+  "flags": {
+    "module": "action-flags",
+    "records": [
+      {
+        "action": "pass_reaches_teammate",
+        "t": 0,
+        "player": "MU_CB1",
+        "expectation": "ball comes within 3 m control reach (PROVISIONAL) of a teammate, passer excluded, during [0, 2.5]",
+        "outcome": {
+          "min_teammate_dist_m": 3.73
+        },
+        "flag": "failed",
+        "components": [],
+        "blank_reason": null
+      },
+      {
+        "action": "line_broken_component",
+        "t": 0,
+        "player": "MU_CB1",
+        "expectation": "ball end attack coordinate passes the nearest opponent line-cluster centroid ahead of the start ball (PROVISIONAL geometric derivation)",
+        "outcome": {
+          "line_broken": false
+        },
+        "flag": "failed",
+        "components": [],
+        "blank_reason": null
+      },
+      {
+        "action": "pass_reaches_teammate",
+        "t": 2.5,
+        "player": "MU_DM",
+        "expectation": "ball comes within 3 m control reach (PROVISIONAL) of a teammate, passer excluded, during [2.5, 5]",
+        "outcome": {
+          "min_teammate_dist_m": 8.64
+        },
+        "flag": "failed",
+        "components": [],
+        "blank_reason": null
+      },
+      {
+        "action": "line_broken_component",
+        "t": 2.5,
+        "player": "MU_DM",
+        "expectation": "ball end attack coordinate passes the nearest opponent line-cluster centroid ahead of the start ball (PROVISIONAL geometric derivation)",
+        "outcome": {
+          "line_broken": false
+        },
+        "flag": "failed",
+        "components": [],
+        "blank_reason": null
+      },
+      {
+        "action": "pass_reaches_teammate",
+        "t": 5,
+        "player": "MU_CM1",
+        "expectation": "ball comes within 3 m control reach (PROVISIONAL) of a teammate, passer excluded, during [5, 7]",
+        "outcome": {
+          "min_teammate_dist_m": 11.54
+        },
+        "flag": "failed",
+        "components": [],
+        "blank_reason": null
+      },
+      {
+        "action": "line_broken_component",
+        "t": 5,
+        "player": "MU_CM1",
+        "expectation": "ball end attack coordinate passes the nearest opponent line-cluster centroid ahead of the start ball (PROVISIONAL geometric derivation)",
+        "outcome": {
+          "line_broken": true
+        },
+        "flag": "success",
+        "components": [],
+        "blank_reason": null
+      },
+      {
+        "action": "line_break_pass",
+        "t": 5,
+        "player": "MU_CM1",
+        "expectation": "lineBroken AND keypass (file 54: both parts required for the main flag)",
+        "outcome": {
+          "line_broken": true,
+          "keypass": null
+        },
+        "flag": "BLANK",
+        "components": [
+          {
+            "name": "line_broken",
+            "value": true
+          },
+          {
+            "name": "keypass",
+            "value": null,
+            "blank_reason": "keypass needs the receiver's next action to be a shot; timeline data cannot show it"
+          }
+        ],
+        "blank_reason": "keypass component cannot be measured from timeline data, so the main flag stays BLANK (not failed)"
+      },
+      {
+        "action": "dribble_keeps_ball_then_acts",
+        "t": 7,
+        "player": "MU_LW",
+        "expectation": "PROVISIONAL (stated): dribbler keeps the ball within 3 m at some frame AND is the actor of the next event",
+        "outcome": {
+          "min_dribbler_ball_dist_m": 4.61,
+          "ball_kept": false,
+          "next_event_t": 9,
+          "next_actor": "BOU_DM",
+          "acts_next": false
+        },
+        "flag": "failed",
+        "components": [
+          {
+            "name": "ball_kept",
+            "value": false
+          },
+          {
+            "name": "acts_next",
+            "value": false
+          }
+        ],
+        "blank_reason": null
+      },
+      {
+        "action": "tackle_wins_ball",
+        "t": 9,
+        "player": "BOU_DM",
+        "expectation": "tackler himself becomes the ball carrier within 1 s after the tackle (file 34 effective definition)",
+        "outcome": {
+          "carriers_in_window": [
+            {
+              "t": 9,
+              "carrier": "MU_LW",
+              "team": "MU",
+              "dist_m": 4.61
+            },
+            {
+              "t": 9.1,
+              "carrier": "MU_LW",
+              "team": "MU",
+              "dist_m": 4.06
+            },
+            {
+              "t": 9.2,
+              "carrier": "MU_LW",
+              "team": "MU",
+              "dist_m": 4.82
+            },
+            {
+              "t": 9.3,
+              "carrier": "BOU_CM2",
+              "team": "BOU",
+              "dist_m": 3.69
+            },
+            {
+              "t": 9.4,
+              "carrier": "BOU_CM2",
+              "team": "BOU",
+              "dist_m": 3.22
+            },
+            {
+              "t": 9.5,
+              "carrier": "BOU_CM2",
+              "team": "BOU",
+              "dist_m": 4.47
+            },
+            {
+              "t": 9.6,
+              "carrier": "BOU_CM2",
+              "team": "BOU",
+              "dist_m": 6.51
+            },
+            {
+              "t": 9.7,
+              "carrier": "MU_ST",
+              "team": "MU",
+              "dist_m": 7.46
+            },
+            {
+              "t": 9.8,
+              "carrier": "MU_ST",
+              "team": "MU",
+              "dist_m": 4.97
+            },
+            {
+              "t": 9.9,
+              "carrier": "MU_ST",
+              "team": "MU",
+              "dist_m": 2.49
+            },
+            {
+              "t": 10,
+              "carrier": "MU_ST",
+              "team": "MU",
+              "dist_m": 0
+            }
+          ],
+          "tackler_became_carrier": false
+        },
+        "flag": "failed",
+        "components": [],
+        "blank_reason": null
+      },
+      {
+        "action": "pass_reaches_teammate",
+        "t": 10,
+        "player": "MU_LW",
+        "expectation": "ball comes within 3 m control reach (PROVISIONAL) of a teammate, passer excluded, during [10, 10]",
+        "outcome": {
+          "min_teammate_dist_m": 0
+        },
+        "flag": "success",
+        "components": [],
+        "blank_reason": null
+      },
+      {
+        "action": "line_broken_component",
+        "t": 10,
+        "player": "MU_LW",
+        "expectation": "ball end attack coordinate passes the nearest opponent line-cluster centroid ahead of the start ball (PROVISIONAL geometric derivation)",
+        "outcome": {
+          "line_broken": false
+        },
+        "flag": "failed",
+        "components": [],
+        "blank_reason": null
+      }
+    ],
+    "summary": {
+      "records": 11,
+      "success": 2,
+      "failed": 8,
+      "blank": 1,
+      "skipped_action_types": [],
+      "success_rate_note": "success rate uses success + failed only; BLANK records are excluded from the denominator (their expectation could not be measured)"
+    }
+  }
+}

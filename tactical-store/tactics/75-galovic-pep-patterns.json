@@ -1,0 +1,274 @@
+{
+  "A_provenance": {
+    "channel": "BestSoccerCoach (@Lukas_Galovic)",
+    "date_posted": "2026-10-28",
+    "dossier_source": "modern-football/75-galovic-mancity-pep-attacking-patterns.md",
+    "duration": "9:36 (tab Videos shows 9:37 — both recorded)",
+    "name": "Man City, Pep Guardiola's Attacking Patterns Explained",
+    "single_source": true,
+    "source_type": "drill",
+    "tactic_id": "tac-galovic-075",
+    "verdict": "INCONCLUSIVE",
+    "video_url": "https://www.youtube.com/watch?v=l6KfiC1yeMc"
+  },
+  "B_style": {
+    "attacking_identity": "Pull the ball to one wing, combine through the centre, switch through the centre to the weak side, cross into the box with 4-5 runners.",
+    "core_principles": [
+      "Clear positional structure in build-up (3-5-2).",
+      "Pull the opponent to one side, then attack the weak side.",
+      "Cross after the switch with multiple runners into the box.",
+      "Players behind the ball screen against counters and counter-press immediately after losing it."
+    ],
+    "defensive_identity": "BLANK — drill has no organised defence; only 3 semi-active defenders in the central area.",
+    "opponent_fit": "BLANK as match fit — opponent in the drill is 3 semi-active defenders + GK, not a real team.",
+    "risk_profile": "BLANK — video does not discuss risk acceptance.",
+    "score_variants": "BLANK",
+    "tempo": "Organised, positional circulation from the back; main speech ends ~5:49, rest is mostly background music.",
+    "time_variants": "BLANK"
+  },
+  "C_phases": {
+    "blank_phases": [
+      "organised defence (no real defending team in the drill)",
+      "rest defence numbers and distances (principle only)",
+      "set pieces"
+    ],
+    "compactness": "BLANK — no measured compactness; drill structure is 10 attackers vs 3 semi-active defenders + GK.",
+    "depth_per_phase": {
+      "build_up": "From the centre-back, circulation between back line and midfield.",
+      "organised_attack": "Ball pulled wide, then switched to the weak side for the cross."
+    },
+    "line_height": "BLANK — no measured line heights.",
+    "phase_reasons": "BLANK — drill states no game-state reasons for phase switches.",
+    "phase_triggers": {
+      "defensive_transition": "Loss of possession — players behind the ball screen and counter-press immediately (principle only, no numbers)."
+    },
+    "shapes_per_phase": {
+      "build_up": "3-5-2: 3 centre-backs, 2 defensive midfielders, 2 wide players, plus midfielders and attackers above.",
+      "defensive_transition": "Principle only (see phase_triggers).",
+      "organised_attack": "Variant 1: winger crosses, 5 attackers run into the box. Variant 2: DM long diagonal to the right wing, second DM overlaps wide to cross, 4 runners into the box.",
+      "organised_defence": "BLANK",
+      "rest_defence": "BLANK on numbers/distances; principle: players behind the ball keep positional balance."
+    },
+    "switch_conditions": "BLANK",
+    "tempo_per_phase": {
+      "build_up": "Circulation to keep structure.",
+      "organised_attack": "Pull wide, combine centrally, switch to weak side."
+    },
+    "width_per_phase": {
+      "build_up": "Back line + midfield width in 3-5-2.",
+      "organised_attack": "Both wings used; the switch targets the weak side."
+    }
+  },
+  "D_positioning": {
+    "depth_usage": "BLANK in metres — drill describes structure, not measured depth.",
+    "line_distances": "BLANK",
+    "movement_corridors": {
+      "DM_variant2": "Overlaps from deep up the wing to cross.",
+      "winger_variant2": "Passes up to the overlapping DM instead of crossing."
+    },
+    "rest_defence_setup": "BLANK on numbers/distances; principle: players behind the ball keep balance.",
+    "set_piece_setup": "BLANK",
+    "spacing_in_possession": "3-5-2 positional structure; 5 runners into the box (variant 1) / 4 runners (variant 2).",
+    "spacing_out_of_possession": "BLANK — no organised defensive shape in the drill.",
+    "starting_positions": "3 centre-backs, 2 defensive midfielders, 2 wide players, midfielders and attackers above (10 attackers total).",
+    "width_usage": "Both wings; the switch goes through the centre to the weak side.",
+    "zones_per_position": {
+      "CB": "Deep, starts circulation.",
+      "DM": "Central midfield; variant 2 overlaps wide.",
+      "attacker": "Final third, runs into the box.",
+      "winger": "Wide, crosser (variant 1) or linker (variant 2)."
+    }
+  },
+  "E_roles": {
+    "cover_roles": "BLANK",
+    "free_role": "BLANK",
+    "organizer": "BLANK — video names no organiser.",
+    "pressing_roles": "BLANK — no real pressing team in the drill.",
+    "primary_secondary_roles": {
+      "CB": "Primary: initiate circulation and keep structure. No secondary stated.",
+      "DM_variant1": "Primary: long diagonal passer from midfield.",
+      "DM_variant2": "Primary: overlapping crosser from deep.",
+      "striker": "Primary: finisher. Secondary: link player laying the ball back to the DM to keep the pattern rhythm (variant 2).",
+      "winger_variant1": "Primary: final crosser.",
+      "winger_variant2": "Primary: linker passing up to the overlapping DM (role changes from finisher to linker)."
+    },
+    "role_changes": "DM changes role between variants (diagonal passer vs overlapping crosser); winger changes role between variants (crosser vs linker). This is the file-52 example in the dossier.",
+    "role_conflicts": "BLANK",
+    "roles_per_position_phase": {
+      "build_up": {
+        "CB": "Circulation initiator, structure keeper.",
+        "DM": "Midfield passer (variant 1) / PROVISIONAL inferred: dossier states the variant-2 DM's crossing role in the attacking phase, not a separate build-up-phase role; 'future overlapper' here is an inference from that attacking-phase role."
+      },
+      "organised_attack": {
+        "DM": "Variant 1: diagonal passer. Variant 2: overlapping crosser.",
+        "striker": "Finisher + linker.",
+        "winger": "Variant 1: crosser. Variant 2: linker."
+      }
+    },
+    "set_piece_roles": "BLANK",
+    "transition_roles": "Players behind the ball: screen against counters, enable immediate counter-press (principle only)."
+  },
+  "F_tasks": {
+    "task_end_conditions": "BLANK — video gives no measurable end conditions.",
+    "task_priority": "BLANK",
+    "task_start_conditions": "BLANK — pattern starts from the centre-back; per-task triggers not stated.",
+    "task_success_criteria": "BLANK — video states 'right time' and 'right position' as general requirements, not measurable expectations, so no success flag is attached (file 54).",
+    "tasks_named_players": "BLANK — video names no individual players.",
+    "tasks_off_ball": "4-5 attackers run into the box together (5 in variant 1, 4 in variant 2) to create multiple finishing options.",
+    "tasks_per_role_phase": {
+      "build_up": {
+        "CB": "Circulate between back line and midfield, keep positional structure."
+      },
+      "organised_attack": {
+        "DM": "Variant 1: play the long diagonal to the opposite wing. Variant 2: overlap wide and cross.",
+        "runners": "Run into the box together (5 / 4).",
+        "striker": "Variant 2: lay the ball back to the DM to keep the pattern rhythm.",
+        "winger": "Variant 1: cross. Variant 2: pass up to the overlapping DM."
+      }
+    },
+    "tasks_recycle": "Circulation between back line and midfield to keep structure (build-up).",
+    "tasks_urgent_after_loss": "Players behind the ball screen against the counter and counter-press immediately (principle only).",
+    "tasks_vs_opponent_possession": "BLANK — no organised defence in the drill."
+  },
+  "G_reactions": {
+    "counter_press_sequence": "Principle only, steps incomplete: players behind the ball screen → immediate counter-press. Numbers, distances and step conditions are BLANK.",
+    "escape_pressing": "BLANK",
+    "foul_delay_decisions": "BLANK",
+    "mistake_corrections": "BLANK",
+    "multi_step_sequences": {
+      "variant1": [
+        "CB circulates in 3-5-2 structure.",
+        "Ball pulled to one wing.",
+        "Combination through the centre.",
+        "Winger crosses.",
+        "5 attackers run into the box."
+      ],
+      "variant2": [
+        "CB circulates in 3-5-2 structure.",
+        "DM plays the long diagonal to the right wing.",
+        "Striker links the ball back to the DM to keep rhythm.",
+        "Second DM overlaps wide.",
+        "DM crosses; 4 runners into the box."
+      ],
+      "note_variant2_order": "PROVISIONAL: dossier states the elements (long diagonal, striker as linker in variant 2, second DM overlapping to cross) but not the order of the striker lay-back relative to the overlap; the sequence order below is inferred."
+    },
+    "pressing_triggers": "BLANK — no real pressing team in the drill.",
+    "vs_leading_comfortably": "BLANK",
+    "vs_losing": "BLANK",
+    "vs_numbers": "BLANK as a match condition — drill structure (10 attackers vs 3 semi-active defenders + GK) is not a match numbers condition.",
+    "vs_opponent_shape_change": "BLANK",
+    "vs_score": "BLANK",
+    "vs_time": "BLANK"
+  },
+  "H_vision": {
+    "body_orientation": "BLANK",
+    "communication": "BLANK",
+    "lookahead_steps": "BLANK",
+    "passing_vision": "BLANK",
+    "reading_opponent_press": "BLANK",
+    "reading_teammate_runs": "BLANK",
+    "scanning_before_receive": "BLANK — video does not discuss scanning; scanning clip is a known atlas gap, not filled here.",
+    "vision_blank": "All H fields are BLANK — the drill video does not discuss vision or body orientation."
+  },
+  "I_cover": {
+    "cover_distances": "BLANK",
+    "cover_failure_fallback": "BLANK",
+    "cover_goalkeeper": "BLANK",
+    "cover_in_transition": "Principle only: players behind the ball screen against counters. Distances and rotation are BLANK.",
+    "cover_map": "BLANK — no cover assignments stated.",
+    "cover_rest_defence": "Principle only (players behind the ball keep balance); numbers and positions are BLANK.",
+    "cover_rotations": "BLANK",
+    "cover_triggers": "BLANK",
+    "cover_vs_mark_vs_guard": "BLANK — 'semi-active' describes the 3 defenders' participation in the drill, not a cover/mark/guard scheme.",
+    "cover_wide_vs_central": "BLANK"
+  },
+  "J_patterns": {
+    "attack_variants": {
+      "variant1": "Winger crosses, 5 attackers run into the box.",
+      "variant2": "DM long diagonal to the right wing, second DM overlaps wide to cross, 4 runners into the box."
+    },
+    "buildup_steps": [
+      "Ball starts from the centre-back.",
+      "Circulation between back line and midfield in 3-5-2 structure."
+    ],
+    "overloads": "Drill numbers only: 10 attackers vs 3 semi-active defenders + GK; 5 / 4 runners into the box. Not a match overload measurement.",
+    "pressing_traps": "BLANK",
+    "rotations": "BLANK — no positional rotations stated (role changes between variants are not rotations).",
+    "set_piece_routines": "BLANK",
+    "switch_play_steps": [
+      "Pull the ball to one wing.",
+      "Combine through the centre.",
+      "Switch through the centre to the weak side.",
+      "Cross into the box."
+    ],
+    "third_man_patterns": "BLANK — the striker lay-back in variant 2 is a link, not a third-man run; not recorded as third-man."
+  },
+  "K_conditions": {
+    "fatigue": "BLANK",
+    "home_away": "BLANK",
+    "laws": "BLANK",
+    "numbers": "BLANK as a match condition (see G vs_numbers).",
+    "opponent_shape": "BLANK as a match condition — drill opponent is 3 semi-active defenders.",
+    "score": "BLANK",
+    "time": "BLANK",
+    "zone": "PROVISIONAL: patterns are described by zone (deep circulation → wide → weak-side cross), but no zone-conditioned behaviour changes are stated."
+  },
+  "L_engine": {
+    "conflicts_with_engine": "None identified for this drill — drill patterns do not contradict engine behaviour; they are untested hypotheses, not contradictions.",
+    "implement_priority": "P2 — needs real-match data before any application; drill only.",
+    "module_map": {
+      "attack_variants": "off-ball runs (M1) + pass classes (file 61) — PROVISIONAL.",
+      "buildup_shape": "team-roles.ts phase shapes — PROVISIONAL.",
+      "pressing": "NO_MODULE — no pressing data in this tactic.",
+      "scanning_vision": "NO_MODULE — engine has no body-orientation state."
+    },
+    "provisional_params": "None locked. All values in this file are hypotheses, not engine parameters.",
+    "status": "NOT_APPLIED",
+    "testable_hypotheses": [
+      "DM overlap-to-cross variant (variant 2) as an off-ball run test.",
+      "Switch-then-cross with 4-5 box runners as a pattern test."
+    ],
+    "tests_needed": [
+      "Overlap run test (DM from deep to wide).",
+      "Switch-play pattern test (pull wide → centre → weak-side cross)."
+    ],
+    "unmapped": [
+      "Scanning / body orientation (no engine state).",
+      "Pressing triggers and intensity (no data).",
+      "Rest-defence numbers (no data)."
+    ]
+  },
+  "M_honesty": {
+    "blank_list": [
+      "B defensive_identity, risk_profile, score_variants, time_variants, opponent_fit (match)",
+      "C organised_defence shape, rest-defence numbers, set pieces, line heights, compactness, phase reasons, switch conditions",
+      "D line distances, depth in metres, spacing out of possession, set-piece setup",
+      "E pressing/cover/set-piece roles, organiser, free role, role conflicts",
+      "F task priority, start/end conditions, success criteria, named players",
+      "G pressing triggers, escape, score/time/numbers reactions, foul/delay, mistake corrections",
+      "H all vision fields",
+      "I cover map, triggers, distances, rotations, failure fallback",
+      "J third-man, rotations, pressing traps, set-piece routines",
+      "K score, time, numbers, opponent shape, fatigue, home/away, laws",
+      "I cover_goalkeeper, cover_wide_vs_central (individual keys)",
+      "G vs_opponent_shape_change (individual key)",
+      "D rest_defence_setup numbers (principle only, numbers BLANK)"
+    ],
+    "conflicts_with_other_tactics": "None known.",
+    "independent_sources": "Single source only (N=1) — file 56 requires N=3 for a verified claim.",
+    "needed_to_upgrade_verdict": "Real-match data of Man City using this pattern: does the 3-5-2 shape appear, how often does switch-then-cross create chances, chances created vs expectation from squad strength.",
+    "provisional_list": [
+      "Pass classes: circulation (pull-wide pass), progression (long diagonal, winger-to-DM link) — PROVISIONAL because exact pitch positions and 10s contexts per pass are not given.",
+      "Switch-play steps order — PROVISIONAL, pattern-level, not measured in a match.",
+      "K zone — PROVISIONAL (zone-described patterns, no zone-conditioned behaviour stated).",
+      "L module_map entries attack_variants + buildup_shape — PROVISIONAL mappings, NOT_APPLIED.",
+      "E build_up DM variant-2 role — PROVISIONAL inference (see field note).",
+      "G variant-2 multi-step sequence order — PROVISIONAL inference (see note_variant2_order)."
+    ],
+    "reviewer": "None — unreviewed; writer does not self-approve.",
+    "updated_at": "2026-11-03 (v1 + QC minor fixes M-1/M-2/M-3).",
+    "video_vs_measured": "Nothing measured in a real match. All claims are the video's claims about a drill, not measured match data."
+  },
+  "_how_to_fill": "Converted from dossier modern-football/75-galovic-mancity-pep-attacking-patterns.md. Every field the dossier leaves blank stays BLANK here; nothing was invented to fill the schema.",
+  "_schema_version": "1.0"
+}
