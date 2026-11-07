@@ -1,0 +1,120 @@
+{
+  "perSeed": [
+    {
+      "seed": 42,
+      "total": 0,
+      "sprintRun": 0,
+      "jogRun": 0,
+      "noLiveRun": 0,
+      "records": []
+    },
+    {
+      "seed": 1,
+      "total": 0,
+      "sprintRun": 0,
+      "jogRun": 0,
+      "noLiveRun": 0,
+      "records": []
+    },
+    {
+      "seed": 2,
+      "total": 0,
+      "sprintRun": 0,
+      "jogRun": 0,
+      "noLiveRun": 0,
+      "records": []
+    }
+  ],
+  "reproduction": [
+    {
+      "seed": 42,
+      "digitForDigit": true,
+      "head": {
+        "goals": 4,
+        "shots": 33,
+        "passes": 751,
+        "passFail": 202,
+        "offsides": 15,
+        "throwIn": 48,
+        "notReached": 0,
+        "clearance": 51,
+        "passPct": 0.788,
+        "lockedSave": 0.733
+      },
+      "live": {
+        "goals": 4,
+        "shots": 33,
+        "passes": 751,
+        "passFail": 202,
+        "offsides": 15,
+        "throwIn": 48,
+        "notReached": 0,
+        "clearance": 51,
+        "passPct": 0.788,
+        "lockedSave": 0.733
+      }
+    },
+    {
+      "seed": 1,
+      "digitForDigit": true,
+      "head": {
+        "goals": 5,
+        "shots": 37,
+        "passes": 741,
+        "passFail": 212,
+        "offsides": 16,
+        "throwIn": 56,
+        "notReached": 0,
+        "clearance": 56,
+        "passPct": 0.778,
+        "lockedSave": 0.667
+      },
+      "live": {
+        "goals": 5,
+        "shots": 37,
+        "passes": 741,
+        "passFail": 212,
+        "offsides": 16,
+        "throwIn": 56,
+        "notReached": 0,
+        "clearance": 56,
+        "passPct": 0.778,
+        "lockedSave": 0.667
+      }
+    },
+    {
+      "seed": 2,
+      "digitForDigit": true,
+      "head": {
+        "goals": 4,
+        "shots": 32,
+        "passes": 773,
+        "passFail": 179,
+        "offsides": 17,
+        "throwIn": 34,
+        "notReached": 0,
+        "clearance": 34,
+        "passPct": 0.812,
+        "lockedSave": 0.692
+      },
+      "live": {
+        "goals": 4,
+        "shots": 32,
+        "passes": 773,
+        "passFail": 179,
+        "offsides": 17,
+        "throwIn": 34,
+        "notReached": 0,
+        "clearance": 34,
+        "passPct": 0.812,
+        "lockedSave": 0.692
+      }
+    }
+  ],
+  "totals": {
+    "total": 0,
+    "sprintRun": 0,
+    "jogRun": 0,
+    "noLiveRun": 0
+  }
+}

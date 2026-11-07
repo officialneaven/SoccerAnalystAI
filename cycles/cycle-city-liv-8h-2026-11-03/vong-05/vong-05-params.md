@@ -1,0 +1,20 @@
+# Vòng 05 — Bảng mapping thông số + bổ sung
+
+## Mapping: quan sát → thông số hiện có
+
+| Quan sát (vòng 5) | Thông số hiện có | Đối chiếu / câu hỏi cho engine |
+|---|---|---|
+| City giữ bóng, dàn rộng, bóng đi ngang/về giữa sân, không vào vòng cấm, không sút (300–310) | File 61 (6 class chuyền); file 55 shape theo phase; luật phase (cặp state khác nhau) | State BUILD-UP của City đứng được ở mức đội mà không cần một đường chuyền nào được class — vì không có đường chuyền nào phân giải chắc. Engine không được suy ngược "đang BUILD-UP nên mọi đường chuyền trong đoạn đều là build-up class". Xem S1 |
+| Liverpool đỏ goal-side, dịch trái thành cụm, 0 lần rời cụm press trong 11 frame | File 34 pressing; file 55 shape; L8 partial shape | Ghi MID-BLOCK CONTAINMENT ở mức định tính (cụm giữa vòng tròn giữa sân và vòng cấm, không dâng cao, không co vào vòng cấm). Độ sâu block bằng mét = BLANK. 0 lần rời cụm là số đếm quan sát được, không phải tỉ lệ pressing của cả trận |
+| Cầu thủ đỏ giơ tay ở f0007, sau đó cụm vẫn containment | File 34 pressing trigger (pass 2 P2-4 sẽ catalog) | Cử chỉ giơ tay KHÔNG được tính là pressing trigger, vì không có hành vi press nào theo sau nó trong đoạn. Trigger phải đo bằng hành vi (cầu thủ rời cụm áp sát), không đo bằng cử chỉ. Đây là ca âm tính cho P2-4 |
+| Camera lia trái suốt đoạn, vạch giữa sân lọt frame ở f0011, penalty arc lọt frame ở f0001 | Luật trung thực (landmark sân làm mốc) | Hai landmark (penalty arc đầu đoạn, vạch giữa sân cuối đoạn) đủ để đặt đoạn này ở khu vực giữa sân phía Liverpool, nhưng không đủ để đo block line bằng mét hay khóa hướng tấn công tổng thể — cầu môn không lọt frame |
+| Không GK nào lọt frame; không sút, không bàn | GK base save 0.69 (C2b); L15; file 62 (thiếu = BLANK) | Mọi thông số GK, xG, L15 trong đoạn này đều BLANK — vòng không-sút không kiểm chứng được các thông số sút/GK, và không được dùng làm bằng chứng "GK không tham gia" hay "hàng thủ không mắc lỗi" |
+| Board quảng cáo ETIHAD/OKX đổi theo camera lia | Luật trung thực (stat trên board không phải dữ liệu trận đấu) | Board chỉ là mốc camera, không dùng làm dữ liệu trận đấu; nội dung board không được đọc thành thông tin đội hình, tỉ số hay thống kê |
+| Không có file chiến thuật vòng 05 tới cuối vòng hệ thống | Phối hợp chat Chiến thuật (tactics/ là nguồn đối chiếu, không phải nguồn bịa) | Vòng này không đối chiếu được với tactics-vong-05.md vì file chưa tồn tại; nhãn W1 chỉ được kiểm chứng bằng frame hệ thống. Khi tactics-vong-05.md xuất hiện, vòng đối chiếu sau cần kiểm tra lại cặp state này thay vì coi vòng này đã đối chiếu xong |
+
+## § Bổ sung (chỉ khi quan sát đòi hỏi — đều có nguồn từ vòng này)
+
+- **S1 — Tách state đội khỏi class chuyền (quy tắc đo, không phải thông số mới):** một đoạn có thể mang state BUILD-UP ở mức đội trong khi mọi đường chuyền riêng lẻ đều BLANK (không phân giải chắc). Cấm suy ngược class từ state: không được ghi "đoạn BUILD-UP nên các chuyền trong đoạn là build-up class". Nguồn: vòng 05 f0001–f0011 (không chuyền nào phân giải chắc) đối chiếu vòng 04 (cùng kỷ luật movement, không ép class).
+- **S2 — Đếm press-jump = số lần cầu thủ rời cụm để áp sát (thang đo cho file 34, áp cho P2-4):** trong đoạn containment, đếm trực tiếp số lần một cầu thủ phòng ngự rời cụm shape để lao lên áp sát người cầm bóng. Vòng 05: 0/11 frame. Thang này đo bằng hành vi, không đo bằng cử chỉ (f0007 giơ tay không tính). Nguồn: vòng 05 f0001–f0011.
+- **S3 — Quy tắc "đoạn không-sút" trong cycle (quy tắc báo cáo, không phải thông số mới):** các vòng không có sút (như vòng 05) phải ghi rõ L15/GK/xG = BLANK và nêu giá trị riêng của chúng (ở đây: ca âm tính cho catalog pressing trigger + mẫu containment giữ nguyên 10 giây), thay vì coi vòng không-sút là vòng "không có phát hiện". Nguồn: vòng 05 so với vòng 01–04 (đều là vòng có bàn).
+- **S4 — Không có thông số mới nào khác được đề xuất từ vòng này:** các quan sát còn lại (dàn rộng, dịch cụm, camera lia, board quảng cáo) đều khớp khung hiện có (file 34/55/61, luật phase, luật trung thực). Không bịa thông số cho "tốc độ circulation", "độ nén block bằng mét" hay "nội dung cử chỉ giơ tay" khi frame không đo được.

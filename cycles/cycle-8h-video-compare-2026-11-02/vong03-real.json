@@ -1,0 +1,91 @@
+{
+  "window": [
+    7500,
+    8000
+  ],
+  "frames": 201,
+  "ballNull": 0,
+  "moveBandPct": {
+    "stand": 0.042,
+    "low": 0.323,
+    "mid": 0.606,
+    "high": 0.029
+  },
+  "moveSamples": 4422,
+  "passes": [
+    {
+      "kickGSR": 7560,
+      "recvGSR": 7599,
+      "passer": "LEFT_16",
+      "recv": "LEFT_15",
+      "kickFrameIdx": 24,
+      "recvFrameIdx": 40,
+      "kickDist": 16.9,
+      "recvDisp": 0.7,
+      "flight": 1.56,
+      "recvSpeed": 0.44,
+      "nearOpp": 12.7,
+      "recvSpeedAtRecv": 1.3
+    },
+    {
+      "kickGSR": 7621,
+      "recvGSR": 7649,
+      "passer": "LEFT_15",
+      "recv": "LEFT_49",
+      "kickFrameIdx": 48,
+      "recvFrameIdx": 60,
+      "kickDist": 12.6,
+      "recvDisp": 2.5,
+      "flight": 1.12,
+      "recvSpeed": 2.23,
+      "nearOpp": 10,
+      "recvSpeedAtRecv": 1.79
+    },
+    {
+      "kickGSR": 7677,
+      "recvGSR": 7731,
+      "passer": "LEFT_49",
+      "recv": "LEFT_12",
+      "kickFrameIdx": 71,
+      "recvFrameIdx": 92,
+      "kickDist": 24.7,
+      "recvDisp": 8.1,
+      "flight": 2.16,
+      "recvSpeed": 3.75,
+      "nearOpp": 6.1,
+      "recvSpeedAtRecv": 2.3
+    },
+    {
+      "kickGSR": 7872,
+      "recvGSR": 7905,
+      "passer": "LEFT_15",
+      "recv": "LEFT_7",
+      "kickFrameIdx": 149,
+      "recvFrameIdx": 162,
+      "kickDist": 16.9,
+      "recvDisp": 4.3,
+      "flight": 1.32,
+      "recvSpeed": 3.22,
+      "nearOpp": 2.1,
+      "recvSpeedAtRecv": 3.57
+    },
+    {
+      "kickGSR": 7941,
+      "recvGSR": 7958,
+      "passer": "LEFT_7",
+      "recv": "LEFT_18",
+      "kickFrameIdx": 176,
+      "recvFrameIdx": 183,
+      "kickDist": 4.9,
+      "recvDisp": 2.1,
+      "flight": 0.68,
+      "recvSpeed": 3.09,
+      "nearOpp": 2.7,
+      "recvSpeedAtRecv": 2.19
+    }
+  ],
+  "excluded": [
+    "7837 PASS RIGHT_23 -> next BAS in window 7872 PASS is other team (LEFT), no same-team next actor, receiver undetermined by method",
+    "7967 PASS LEFT_18 -> next BAS 8013 DRIVE outside window 7500..8000, receiver position at recv time unavailable"
+  ]
+}

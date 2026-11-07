@@ -1,0 +1,150 @@
+{
+  "meta": {
+    "date": "2026-11-07",
+    "cycle": "cycle-l8-accel-ramp-2026-11-07",
+    "source": "SoccerTrack match 117093 H1, GSR window frames 1500-16500 (10 min, 25 fps), file cycles/cycle-press-gsr-2026-11-07/gsr-window-press-10min.json",
+    "method": "velocity = central difference +-6 frames (0.48 s); same thresholds as engine script (stand <0.5, jog 4.5, sprint 7.0 m/s); turn counted only when speed>2 both ends",
+    "bias": "Smoothing widens measured accel/decel times by ~0.24 s (half window); reported numbers NOT bias-corrected. Amateur match (SoccerTrack) \u2014 NOT pro level; peak speeds expected below pro.",
+    "n_tracks": 22
+  },
+  "accelEpisodes": {
+    "tToJog_s": {
+      "n": 823,
+      "mean": 1.472,
+      "p50": 1.2,
+      "p90": 2.88,
+      "p99": 5.16,
+      "max": 6.84
+    },
+    "tToSprint_s": {
+      "n": 154,
+      "mean": 3.502,
+      "p50": 3.0,
+      "p90": 6.32,
+      "p99": 10.72,
+      "max": 11.08
+    },
+    "peak_m_s": {
+      "n": 823,
+      "mean": 5.722,
+      "p50": 5.212,
+      "p90": 7.159,
+      "p99": 9.197,
+      "max": 11.258
+    },
+    "duration_s": {
+      "n": 823,
+      "mean": 6.417,
+      "p50": 5.8,
+      "p90": 11.84,
+      "p99": 14.44,
+      "max": 14.96
+    }
+  },
+  "decelSprint_s": {
+    "n": 189,
+    "mean": 4.327,
+    "p50": 3.24,
+    "p90": 8.32,
+    "p99": 20.32,
+    "max": 28.48
+  },
+  "decelJog_s": {
+    "n": 892,
+    "mean": 1.546,
+    "p50": 1.2,
+    "p90": 3.12,
+    "p99": 5.48,
+    "max": 9.6
+  },
+  "turn_degPerSec": {
+    "n": 209060,
+    "mean": 91.508,
+    "p50": 0.0,
+    "p90": 414.055,
+    "p99": 941.756,
+    "max": 4500.0
+  },
+  "turn05s_degPerSec": {
+    "n": 129314,
+    "mean": 34.937,
+    "p50": 29.971,
+    "p90": 75.341,
+    "p99": 144.115,
+    "max": 360.0
+  },
+  "turnFrac": {
+    "counted": 209060,
+    "fracGt90": 0.1905,
+    "fracGt180": 0.1706,
+    "fracGt360": 0.1378
+  },
+  "dvPerFrame_m_s": {
+    "n": 329758,
+    "mean": 0.329,
+    "p50": 0.0,
+    "p90": 1.417,
+    "p99": 2.188,
+    "max": 2.833
+  },
+  "peakSpeedSmoothed_m_s": {
+    "n": 22,
+    "mean": 9.154,
+    "p50": 9.197,
+    "p90": 9.728,
+    "p99": 11.258,
+    "max": 11.258
+  },
+  "peakSpeed1sWindow_m_s": {
+    "n": 22,
+    "mean": 8.112,
+    "p50": 8.406,
+    "p90": 9.062,
+    "p99": 9.547,
+    "max": 9.547
+  },
+  "peakByRole": {
+    "player": {
+      "n": 20,
+      "mean": 9.273,
+      "p50": 9.197,
+      "p90": 10.425,
+      "p99": 11.258,
+      "max": 11.258
+    },
+    "goalkeeper": {
+      "n": 2,
+      "mean": 7.968,
+      "p50": 8.777,
+      "p90": 8.777,
+      "p99": 8.777,
+      "max": 8.777
+    }
+  },
+  "supplement_v2b": {
+    "decelToWalk_fromJog_s": {
+      "n": 1111,
+      "mean": 0.825,
+      "p50": 0.64,
+      "p90": 1.52,
+      "p99": 2.92,
+      "max": 3.92
+    },
+    "decelToWalk_fromSprint_s": {
+      "n": 198,
+      "mean": 2.684,
+      "p50": 2.08,
+      "p90": 5.56,
+      "p99": 8.64,
+      "max": 13.44
+    },
+    "accelFrac": {
+      "tJog_le0_1s": 0.0,
+      "tJog_le0_5s": 0.196,
+      "tJog_le1s": 0.44,
+      "tSprint_le0_1s": 0.0,
+      "tSprint_le1s": 0.084
+    },
+    "note": "same GSR window + central-difference +-6 frames as main file; decel-to-walk = last frame >= threshold to first frame < 2.0 m/s; computed 2026-11-07, log measure-l8-real-gsr-v2b.log"
+  }
+}

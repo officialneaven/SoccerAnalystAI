@@ -1,0 +1,102 @@
+{
+  "window": [
+    12500,
+    13000
+  ],
+  "frames": 201,
+  "ballNull": 0,
+  "moveBandPct": {
+    "stand": 0.097,
+    "low": 0.435,
+    "mid": 0.421,
+    "high": 0.047
+  },
+  "moveSamples": 4422,
+  "passes": [
+    {
+      "kickGSR": 12615,
+      "recvGSR": 12660,
+      "passer": "LEFT_16",
+      "recv": "LEFT_49",
+      "kickFrameIdx": 46,
+      "recvFrameIdx": 64,
+      "kickDist": 14.1,
+      "recvDisp": 3.8,
+      "flight": 1.8,
+      "recvSpeed": 2.08,
+      "nearOpp": 12.8,
+      "recvSpeedAtRecv": 1.3
+    },
+    {
+      "kickGSR": 12685,
+      "recvGSR": 12729,
+      "passer": "LEFT_49",
+      "recv": "LEFT_16",
+      "kickFrameIdx": 74,
+      "recvFrameIdx": 92,
+      "kickDist": 11.2,
+      "recvDisp": 2.1,
+      "flight": 1.76,
+      "recvSpeed": 1.19,
+      "nearOpp": 5.2,
+      "recvSpeedAtRecv": 2.3
+    },
+    {
+      "kickGSR": 12729,
+      "recvGSR": 12753,
+      "passer": "LEFT_16",
+      "recv": "LEFT_18",
+      "kickFrameIdx": 92,
+      "recvFrameIdx": 101,
+      "kickDist": 12,
+      "recvDisp": 1.3,
+      "flight": 0.96,
+      "recvSpeed": 1.3,
+      "nearOpp": 4.2,
+      "recvSpeedAtRecv": 1.3
+    },
+    {
+      "kickGSR": 12764,
+      "recvGSR": 12783,
+      "passer": "LEFT_18",
+      "recv": "LEFT_12",
+      "kickFrameIdx": 106,
+      "recvFrameIdx": 113,
+      "kickDist": 8.6,
+      "recvDisp": 0,
+      "flight": 0.76,
+      "recvSpeed": 0,
+      "nearOpp": 5.4,
+      "recvSpeedAtRecv": 0
+    },
+    {
+      "kickGSR": 12817,
+      "recvGSR": 12859,
+      "passer": "LEFT_12",
+      "recv": "LEFT_9",
+      "kickFrameIdx": 127,
+      "recvFrameIdx": 144,
+      "kickDist": 20.1,
+      "recvDisp": 10.3,
+      "flight": 1.68,
+      "recvSpeed": 6.14,
+      "nearOpp": 3.2,
+      "recvSpeedAtRecv": 6.07
+    },
+    {
+      "kickGSR": 12970,
+      "recvGSR": 12988,
+      "passer": "LEFT_27",
+      "recv": "LEFT_16",
+      "kickFrameIdx": 188,
+      "recvFrameIdx": 195,
+      "kickDist": 8.1,
+      "recvDisp": 1.1,
+      "flight": 0.72,
+      "recvSpeed": 1.46,
+      "nearOpp": 5.5,
+      "recvSpeedAtRecv": 1.09
+    }
+  ],
+  "excluded": []
+}

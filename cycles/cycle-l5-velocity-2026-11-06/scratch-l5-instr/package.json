@@ -1,0 +1,1 @@
+{"description":"Sakura Brick 11v11 simulation core skeleton: fixed 30Hz timestep, seeded RNG, event log, replay playback, analytics from the log.","engines":{"node":">=24"},"name":"sakura-engine","scripts":{"demo":"node demo.ts","test":"node --test test/"},"type":"module","version":"0.7.0"}

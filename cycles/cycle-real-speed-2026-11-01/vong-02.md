@@ -1,0 +1,21 @@
+# LAP-10X vòng 2 — Ablation notReached 2×2: tốc độ × chuẩn hoá chéo (2026-11-01)
+
+- Ref: vòng 1 (notReached 284 → 559) + giả thuyết "receivers mất bonus chéo √2 do chuẩn hoá vector".
+- Thiết kế: 2×2, cùng 10 seed 42,1–9, cùng fixture, cùng script đo, chỉ đổi `movePlayer` tạm thời rồi restore (mỗi lần restore đều verify bằng `diff` + grep TEMP = 0):
+  - D (gốc): tốc độ cũ + clamp từng trục → notReached 284 (baseline giờ 3).
+  - C: tốc độ cũ + chuẩn hoá vector → notReached 321.
+  - B: tốc độ mới + clamp từng trục → notReached 373.
+  - A (D1 hiện tại): tốc độ mới + chuẩn hoá vector → notReached 559.
+- Phát hiện 1 — giả thuyết ĐƯỢC XÁC NHẬN (có tương tác, không cộng tính):
+  - Hiệu ứng chéo: +37 ở tốc độ cũ (321−284), +186 ở tốc độ mới (559−373).
+  - Hiệu ứng tốc độ: +89 khi clamp từng trục (373−284), +238 khi chuẩn hoá (559−321).
+  - Tổng D→A = +275 = tốc độ 89 (32%) + chéo 37 (13%) + tương tác 149 (54%); hiệu ứng chéo điều kiện ở tốc độ mới là +186 (đã gộp tương tác). Từ A, revert tốc độ giảm 238, lớn hơn revert chuẩn hoá 186 — tốc độ mới là lever đơn lớn nhất, nhưng quyết giữ chuẩn hoá dựa trên lý do vật lý. Bonus chéo bị gỡ đáng giá hơn khi tốc độ cao (bonus tuyệt đối cũ 1.79 m/s → mới 3.92 m/s ở sprint pace 20).
+- Phát hiện 2 — clamp chéo là trợ cấp phòng ngự ẩn (số thật, cơ chế là giả thuyết):
+  - Intercepted: D 631 → C 378 (chuẩn hoá ở tốc độ cũ làm hậu vệ mất ~40% lần cắt bóng, −253 — hậu vệ dựa vào đường chéo √2 để áp sát); B 829 (tốc độ mới + bonus chéo = hậu vệ nhanh nhất) → A 557.
+  - Bàn: D 17 → C 25 → B 30 → A 28 (B gồm trận seed 7 4-5 = 9 bàn; bỏ trận đó B còn 21 — thứ tự B > A không robust, không dùng để suy luận; claim robust là sút, notReached, intercepted). Sút gần như chỉ do tốc độ (D 245 / C 257 vs B 420 / A 424). Chuyền: D 73.4 / C 75.5 / B 72.1 / A 71.6.
+  - Kết luận vòng: chuẩn hoá là đúng vật lý, GIỮ — bàn vào target một phần nhờ phòng ngự yếu đi thật (không phải chỉ nhờ sút nhiều). Calibration sau này phải cân bằng lại phòng ngự, không revert chuẩn hoá.
+- Phát hiện 3 — toGK volume dị thường (số thật, cơ chế CHƯA trace):
+  - Volume tới GK: D 143 → C 194 → B 115 → A 416. Chỉ A (tốc độ mới + chuẩn hoá) bùng lên 2.9–3.6x.
+  - Giả thuyết (chưa trace): pressing trục nhanh (9.45) + đồng đội hỗ trợ chéo chậm (chuẩn hoá) → carrier hết lựa chọn tuyến trên, xả về GK như van áp lực. Hệ quả cho D3: CẤM ĐƠN THUẦN đường về GK có thể chỉ đổi hỏng GK thành hỏng intercepted — D3 phải kèm lựa chọn recycle gần (tiền vệ lùi hỗ trợ) hoặc đo sự thay thế. Chưa thiết kế D3 cho tới khi trace cơ chế này (áp lực carrier + options lúc chuyền về GK, A vs B).
+- Sửa trong vòng: KHÔNG sửa code production. Chỉ experiment tạm, đã restore về D1 (diff rỗng, TEMP = 0).
+- Còn: (1) QC độc lập soát D1 — PASS (qc-d1.md, 7 finding minor đã sửa); (2) trace cơ chế toGK A-vs-B trước khi thiết kế D3; (3) lever sút (shot trigger) + foul (tackle/foul) cho calibration; (4) vòng 3–10; (5) backlog: việt vị ở B 61 events (6.10/trận) vs A 33/C 35/D 35 — phân tích trước khi kết luận về clamp chéo; (6) lưu ý đọc log: off=265 là số dư (245 + header 12 + pen 8), off-target thực là 249, không trích 265.

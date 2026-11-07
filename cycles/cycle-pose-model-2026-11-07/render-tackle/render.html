@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>tackle render</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#20242e}
+  #hud{position:absolute;left:12px;top:10px;color:#fff;font:16px/1.5 monospace;
+       background:rgba(0,0,0,.55);padding:8px 12px;border-radius:6px;z-index:2}
+  #hud b{color:#ffd75e}
+  canvas{display:block}
+</style>
+<script type="importmap">
+{"imports":{"three":"../../../viewer-3d/libs/three.module.js","three/addons/":"../../../viewer-3d/libs/"}}
+</script>
+</head>
+<body>
+<div id="hud">loading…</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const q = new URLSearchParams(location.search);
+const file = q.get('file');
+const t = parseFloat(q.get('t') || '0');
+const hud = document.getElementById('hud');
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+} catch (e) {
+  hud.textContent = 'WEBGL FAIL: ' + e.message;
+  window.__error = 'webgl: ' + e.message;
+  throw e;
+}
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(1);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x20242e);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(4, 8, 3);
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.8);
+fill.position.set(-4, 3, -3);
+scene.add(fill);
+
+// mặt đất + lưới + vạch tham chiếu hông đứng (Y = 1,09m)
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(30, 30),
+  new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const grid = new THREE.GridHelper(12, 12, 0xffffff, 0x888888);
+grid.position.y = 0.01;
+scene.add(grid);
+// vạch đỏ ngang ở hông đứng 1,09m (kéo dài theo Z, hướng trượt)
+const refLine = new THREE.Mesh(
+  new THREE.BoxGeometry(0.02, 0.02, 12),
+  new THREE.MeshBasicMaterial({ color: 0xff4444 }));
+refLine.position.set(0, 1.09, 0);
+scene.add(refLine);
+const refLine2 = refLine.clone();
+refLine2.position.set(0, 0.26, 0);
+refLine2.material = new THREE.MeshBasicMaterial({ color: 0xffaa00 });
+scene.add(refLine2);
+
+// camera nhìn ngang (từ +X): nhân vật trượt theo +Z nên nhìn từ bên hông
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(5.2, 1.35, 0);
+camera.lookAt(0, 0.75, 0);
+
+const loader = new GLTFLoader();
+let rig = null, mixer = null, model = null;
+try {
+  const gltf = await loader.loadAsync(file);
+  model = gltf.scene;
+  // tô màu đặc để đọc dáng (GLB convert không có texture nhúng)
+  model.traverse((o) => {
+    if (o.isMesh) {
+      o.material = new THREE.MeshStandardMaterial({ color: 0x4a90d9, roughness: 0.7 });
+    }
+    if (o.name === 'RIG' || o.name.endsWith(':RIG')) rig = o;
+  });
+  scene.add(model);
+  const clip = gltf.animations[0];
+  mixer = new THREE.AnimationMixer(model);
+  const action = mixer.clipAction(clip);
+  action.play();
+  mixer.setTime(t);
+  mixer.update(0);
+  scene.updateMatrixWorld(true);
+  // zero root-motion theo X/Z để nhân vật ở giữa khung (giữ Y gốc để thấy chạm đất)
+  if (rig) {
+    const p = new THREE.Vector3();
+    rig.getWorldPosition(p);
+    model.position.x -= p.x;
+    model.position.z -= p.z;
+    scene.updateMatrixWorld(true);
+    rig.getWorldPosition(p);
+    const ang = 2 * Math.acos(Math.min(1, Math.abs(rig.quaternion.w))) * 180 / Math.PI;
+    hud.innerHTML = '<b>' + file.split('/').pop() + '</b> &nbsp; t=' + t.toFixed(2) + 's'
+      + '<br>hipY (RIG world Y) = <b>' + p.y.toFixed(2) + ' m</b>'
+      + ' &nbsp; RIG rot ≈ <b>' + ang.toFixed(1) + '°</b>'
+      + '<br><span style="color:#ff7777">— vạch đỏ = hông đứng 1,09m</span>'
+      + ' &nbsp; <span style="color:#ffcc44">— vạch vàng = hông 0,26m</span>';
+  } else {
+    hud.innerHTML = '<b>' + file.split('/').pop() + '</b> &nbsp; t=' + t.toFixed(2) + 's (không tìm thấy RIG)';
+  }
+} catch (e) {
+  hud.textContent = 'LOAD FAIL: ' + e.message;
+  window.__error = 'load: ' + e.message;
+  throw e;
+}
+renderer.render(scene, camera);
+window.__ready = true;
+</script>
+</body>
+</html>

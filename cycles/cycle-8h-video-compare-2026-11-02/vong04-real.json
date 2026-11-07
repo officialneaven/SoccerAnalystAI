@@ -1,0 +1,34 @@
+{
+  "window": [
+    11000,
+    11500
+  ],
+  "frames": 201,
+  "ballNull": 117,
+  "moveBandPct": {
+    "stand": 0.11,
+    "low": 0.552,
+    "mid": 0.318,
+    "high": 0.021
+  },
+  "moveSamples": 4422,
+  "passes": [
+    {
+      "kickGSR": 11428,
+      "recvGSR": 11451,
+      "passer": "LEFT_49",
+      "recv": "LEFT_18",
+      "kickFrameIdx": 171,
+      "recvFrameIdx": 180,
+      "kickDist": 6.3,
+      "recvDisp": 0,
+      "flight": 0.92,
+      "recvSpeed": 0,
+      "nearOpp": 8.8,
+      "recvSpeedAtRecv": 0
+    }
+  ],
+  "excluded": [
+    "11511 PASS LEFT_18 is outside window (kick after 11500); its recv 11536 also outside window, not measurable in this timeline"
+  ]
+}

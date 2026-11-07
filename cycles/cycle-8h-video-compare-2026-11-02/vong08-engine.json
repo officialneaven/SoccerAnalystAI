@@ -1,0 +1,77 @@
+{
+  "seeds": [
+    42,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "totalPass": 8456,
+  "totalPassFail": 2493,
+  "passesAnalyzed": 8456,
+  "kickDist": {
+    "n": 8456,
+    "mean": 25.56,
+    "median": 23.3,
+    "p10": 11.7,
+    "p90": 38.6
+  },
+  "passDist": {
+    "n": 8456,
+    "mean": 25.64,
+    "median": 23.3,
+    "p10": 10.1,
+    "p90": 39.4
+  },
+  "recvDisp": {
+    "n": 8456,
+    "mean": 1.28,
+    "median": 0,
+    "p10": 0,
+    "p90": 3.8
+  },
+  "recvSpeed": {
+    "n": 8456,
+    "mean": 1.02,
+    "median": 0,
+    "p10": 0,
+    "p90": 3.48
+  },
+  "nearOpp": {
+    "n": 8456,
+    "mean": 10.76,
+    "median": 11.6,
+    "p10": 3,
+    "p90": 18.5
+  },
+  "fracRecvStatic": 0.594,
+  "fracRecvTight": 0.096,
+  "moveBandPct": {
+    "stand": 0.45,
+    "low": 0.232,
+    "mid": 0.294,
+    "high": 0.024
+  },
+  "moveSamples": 1188000,
+  "phaseCount": {
+    "attacking_transition": 15231,
+    "organised_attack": 30403,
+    "progression": 7889,
+    "build_up": 497
+  },
+  "effortTicks": {
+    "sprint": 3217104,
+    "jog": 11977063,
+    "walk": 20445833
+  },
+  "effortTickShare": {
+    "sprint": 0.09,
+    "jog": 0.336,
+    "walk": 0.574
+  }
+}

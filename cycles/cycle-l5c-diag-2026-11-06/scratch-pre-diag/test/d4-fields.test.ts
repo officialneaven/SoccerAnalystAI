@@ -1,0 +1,87 @@
+// D4 (2026-11-01): pass_failed + foul carry file-66 situational fields.
+// Observability only: these fields describe what was attempted / the
+// foul mechanism inputs — they must not change any match numbers.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Sim } from "../src/sim.ts";
+import { loadFixture } from "../src/fixtures.ts";
+import type { MatchConfig } from "../src/types.ts";
+
+const fixture = loadFixture(
+  new URL("../fixtures-mu-vs-arsenal.json", import.meta.url).pathname,
+);
+
+function config(seed: number, seconds: number): MatchConfig {
+  return {
+    seed,
+    matchDurationSeconds: seconds,
+    ticksPerSecond: 30,
+    engineVersion: "0.7.0",
+    datasetVersion: "fm84-2026-07-03",
+    tacticVersion: "4-2-3-1-placeholder",
+  };
+}
+
+test("pass_failed carries kick-time tags + lead on every failure", () => {
+  const r = new Sim(fixture.home, fixture.away, config(42, 5400)).run();
+  const failed = r.events.filter((e) => e.type === "pass_failed");
+  assert.ok(failed.length > 100, `expected many failed passes, got ${failed.length}`);
+  for (const e of failed) {
+    assert.equal(typeof e.distance, "number", `pass_failed @${e.tick} lacks distance`);
+    assert.ok(
+      e.third === "own" || e.third === "mid" || e.third === "final",
+      `pass_failed @${e.tick} bad third ${e.third}`,
+    );
+    assert.equal(typeof e.underPressure, "boolean", `pass_failed @${e.tick} lacks underPressure`);
+    assert.equal(typeof e.progressive, "boolean", `pass_failed @${e.tick} lacks progressive`);
+    assert.equal(typeof e.leadX, "number", `pass_failed @${e.tick} lacks leadX`);
+    assert.equal(typeof e.leadY, "number", `pass_failed @${e.tick} lacks leadY`);
+    assert.ok(e.leadX! >= 0 && e.leadX! <= 110, `pass_failed @${e.tick} leadX out of pitch`);
+    assert.ok(e.leadY! >= 0 && e.leadY! <= 68, `pass_failed @${e.tick} leadY out of pitch`);
+    assert.equal(e.outcomeFlag, "failed");
+  }
+  // Successful passes keep the same tag set (no regression on success path).
+  const ok = r.events.filter((e) => e.type === "pass");
+  assert.ok(ok.length > 100);
+  for (const e of ok.slice(0, 50)) {
+    assert.equal(typeof e.distance, "number");
+    assert.ok(e.third === "own" || e.third === "mid" || e.third === "final");
+  }
+});
+
+test("foul carries intent mechanism fields", () => {
+  const r = new Sim(fixture.home, fixture.away, config(42, 5400)).run();
+  const fouls = r.events.filter((e) => e.type === "foul");
+  assert.ok(fouls.length > 5, `expected fouls in a full match, got ${fouls.length}`);
+  for (const e of fouls) {
+    assert.ok(
+      e.foulThird === "low" || e.foulThird === "mid" || e.foulThird === "high",
+      `foul @${e.tick} bad foulThird ${e.foulThird}`,
+    );
+    assert.ok(
+      ["counter-stop", "dangerous-stop", "buildup-stop", "other"].includes(e.intent ?? ""),
+      `foul @${e.tick} bad intent ${e.intent}`,
+    );
+    assert.equal(typeof e.ticksSincePossession, "number");
+    assert.ok(e.ticksSincePossession! >= 0);
+    assert.equal(typeof e.chainPassCount, "number");
+    assert.ok(e.chainPassCount! >= 0);
+    assert.equal(typeof e.distToFoulerGoal, "number");
+    assert.ok(e.distToFoulerGoal! >= 0);
+    // Detail string and field must agree on intent.
+    assert.ok((e.detail ?? "").includes(`intent=${e.intent}`));
+  }
+});
+
+test("D4 fields stay BLANK on unrelated events", () => {
+  const r = new Sim(fixture.home, fixture.away, config(42, 900)).run();
+  for (const e of r.events) {
+    if (e.type !== "pass" && e.type !== "pass_failed") {
+      assert.equal(e.leadX, undefined, `${e.type} @${e.tick} should not carry leadX`);
+    }
+    if (e.type !== "foul") {
+      assert.equal(e.foulThird, undefined, `${e.type} @${e.tick} should not carry foulThird`);
+      assert.equal(e.chainPassCount, undefined, `${e.type} @${e.tick} should not carry chainPassCount`);
+    }
+  }
+});

@@ -1,0 +1,90 @@
+{
+  "window": [
+    11500,
+    12000
+  ],
+  "frames": 201,
+  "ballNull": 0,
+  "moveBandPct": {
+    "stand": 0.052,
+    "low": 0.334,
+    "mid": 0.424,
+    "high": 0.19
+  },
+  "moveSamples": 4422,
+  "passes": [
+    {
+      "kickGSR": 11511,
+      "recvGSR": 11536,
+      "passer": "LEFT_18",
+      "recv": "LEFT_7",
+      "kickFrameIdx": 4,
+      "recvFrameIdx": 14,
+      "kickDist": 11.6,
+      "recvDisp": 3.2,
+      "flight": 1,
+      "recvSpeed": 3.15,
+      "nearOpp": 2.2,
+      "recvSpeedAtRecv": 2.3
+    },
+    {
+      "kickGSR": 11536,
+      "recvGSR": 11552,
+      "passer": "LEFT_7",
+      "recv": "LEFT_18",
+      "kickFrameIdx": 14,
+      "recvFrameIdx": 21,
+      "kickDist": 8.4,
+      "recvDisp": 2.3,
+      "flight": 0.64,
+      "recvSpeed": 3.58,
+      "nearOpp": 4.6,
+      "recvSpeedAtRecv": 3.58
+    },
+    {
+      "kickGSR": 11552,
+      "recvGSR": 11578,
+      "passer": "LEFT_18",
+      "recv": "LEFT_12",
+      "kickFrameIdx": 21,
+      "recvFrameIdx": 31,
+      "kickDist": 14.7,
+      "recvDisp": 0.7,
+      "flight": 1.04,
+      "recvSpeed": 0.65,
+      "nearOpp": 6.2,
+      "recvSpeedAtRecv": 1.42
+    },
+    {
+      "kickGSR": 11696,
+      "recvGSR": 11750,
+      "passer": "LEFT_12",
+      "recv": "LEFT_16",
+      "kickFrameIdx": 78,
+      "recvFrameIdx": 100,
+      "kickDist": 14.4,
+      "recvDisp": 6.3,
+      "flight": 2.16,
+      "recvSpeed": 2.94,
+      "nearOpp": 0.7,
+      "recvSpeedAtRecv": 5.77
+    },
+    {
+      "kickGSR": 11903,
+      "recvGSR": 11984,
+      "passer": "LEFT_21",
+      "recv": "LEFT_36",
+      "kickFrameIdx": 161,
+      "recvFrameIdx": 194,
+      "kickDist": 10,
+      "recvDisp": 22,
+      "flight": 3.24,
+      "recvSpeed": 6.81,
+      "nearOpp": 12.4,
+      "recvSpeedAtRecv": 6.6
+    }
+  ],
+  "excluded": [
+    "11798 HIGH PASS LEFT_16 -> 11853 DRIVE LEFT_21 excluded: method counts PASS label only (vong 01-04 convention)"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "date": "2026-11-07",
+    "cycle": "cycle-l8-accel-ramp-2026-11-07",
+    "source": "viewer-3d/timelines/mu-ars-full-seed8-l5c.json (engine L5b+\u00a71, seed 8, 5401 frames @1s)",
+    "caveat": "1 s resolution only: t_to_* are upper bounds in whole seconds; speed_m_s is the exporter's per-frame value, not per-tick vx/vy. Primary numbers are measure-l8-baseline.json."
+  },
+  "dvPerSecond_m_s": {
+    "n": 118822,
+    "mean": 0.688,
+    "p50": 0.01,
+    "p90": 2.12,
+    "p99": 5.12,
+    "max": 56.88
+  },
+  "dvPerSecondFrac": {
+    "gt2": 0.1094,
+    "gt4": 0.0211
+  },
+  "turn1s_degPerSec": {
+    "n": 37112,
+    "mean": 36.138,
+    "p50": 0.17,
+    "p90": 163.28,
+    "p99": 180,
+    "max": 180
+  },
+  "turn1sFrac": {
+    "counted": 37112,
+    "fracGt90": 0.188,
+    "fracGt180": 0.0
+  },
+  "accelEpisodes1s": {
+    "tToJog_s": {
+      "n": 1088,
+      "mean": 3.151,
+      "p50": 2,
+      "p90": 6,
+      "p99": 21,
+      "max": 103
+    },
+    "tToSprint_s": {
+      "n": 358,
+      "mean": 3.737,
+      "p50": 2,
+      "p90": 8,
+      "p99": 12,
+      "max": 49
+    },
+    "peak_m_s": {
+      "n": 1088,
+      "mean": 6.565,
+      "p50": 6.52,
+      "p90": 7.9,
+      "p99": 10.85,
+      "max": 25.37
+    },
+    "duration_s": {
+      "n": 1088,
+      "mean": 10.203,
+      "p50": 10,
+      "p90": 15,
+      "p99": 22,
+      "max": 104
+    }
+  },
+  "peakSpeed_m_s": {
+    "n": 22,
+    "mean": 29.91,
+    "p50": 31.53,
+    "p90": 51.28,
+    "p99": 60.62,
+    "max": 60.62
+  }
+}

@@ -1,0 +1,567 @@
+{
+ "n_phases": 10,
+ "verdicts": {
+  "PARTIAL": 7,
+  "COORDINATED": 2,
+  "WATCHING": 1
+ },
+ "class_totals": {
+  "b": 13,
+  "e": 4,
+  "d": 6,
+  "c": 5,
+  "a": 2
+ },
+ "phases": [
+  {
+   "t0": 15,
+   "phase": "progression",
+   "carrier": "MU_7_Mainoo",
+   "carrier_role": "MC",
+   "carrier_disp_m": 13.0,
+   "carrier_has_ball_at_t3": true,
+   "mates": [
+    {
+     "id": "MU_8_Fernandes",
+     "role": "AMC",
+     "class": "b",
+     "disp_m": 17.5,
+     "fwd_m": 17.5,
+     "angle_deg": 12.0,
+     "dist_to_carrier_0": 10.1,
+     "dist_to_carrier_3": 11.5,
+     "open_0": 7.7,
+     "open_3": 2.2,
+     "opp_approach_m": 14.7
+    },
+    {
+     "id": "MU_10_Amad",
+     "role": "AMR",
+     "class": "b",
+     "disp_m": 6.6,
+     "fwd_m": 2.8,
+     "angle_deg": 77.0,
+     "dist_to_carrier_0": 15.0,
+     "dist_to_carrier_3": 27.3,
+     "open_0": 15.8,
+     "open_3": 16.1,
+     "opp_approach_m": 2.2
+    },
+    {
+     "id": "MU_11_Sesko",
+     "role": "STC",
+     "class": "e",
+     "disp_m": 7.9,
+     "fwd_m": 7.9,
+     "angle_deg": 12.0,
+     "dist_to_carrier_0": 19.1,
+     "dist_to_carrier_3": 13.6,
+     "open_0": 3.2,
+     "open_3": 1.3,
+     "opp_approach_m": 12.0
+    }
+   ],
+   "classes": [
+    "b",
+    "b",
+    "e"
+   ],
+   "verdict": "PARTIAL"
+  },
+  {
+   "t0": 609,
+   "phase": "attacking_transition",
+   "carrier": "ARS_3_Saliba",
+   "carrier_role": "DC",
+   "carrier_disp_m": 13.3,
+   "carrier_has_ball_at_t3": true,
+   "mates": [
+    {
+     "id": "ARS_4_Gabriel",
+     "role": "DC",
+     "class": "b",
+     "disp_m": 6.0,
+     "fwd_m": 5.6,
+     "angle_deg": 18.0,
+     "dist_to_carrier_0": 13.2,
+     "dist_to_carrier_3": 19.5,
+     "open_0": 8.8,
+     "open_3": 9.5,
+     "opp_approach_m": 13.6
+    },
+    {
+     "id": "ARS_6_Zubimendi",
+     "role": "DM",
+     "class": "e",
+     "disp_m": 11.1,
+     "fwd_m": 11.1,
+     "angle_deg": 4.0,
+     "dist_to_carrier_0": 15.4,
+     "dist_to_carrier_3": 13.1,
+     "open_0": 7.4,
+     "open_3": 13.2,
+     "opp_approach_m": 11.1
+    },
+    {
+     "id": "ARS_2_Timber",
+     "role": "DR",
+     "class": "d",
+     "disp_m": 0.0,
+     "fwd_m": -0.0,
+     "angle_deg": null,
+     "dist_to_carrier_0": 18.8,
+     "dist_to_carrier_3": 23.4,
+     "open_0": 13.9,
+     "open_3": 20.0,
+     "opp_approach_m": 10.8
+    }
+   ],
+   "classes": [
+    "b",
+    "e",
+    "d"
+   ],
+   "verdict": "PARTIAL"
+  },
+  {
+   "t0": 1095,
+   "phase": "organised_attack",
+   "carrier": "ARS_8_Eze",
+   "carrier_role": "AMC",
+   "carrier_disp_m": 11.8,
+   "carrier_has_ball_at_t3": true,
+   "mates": [
+    {
+     "id": "ARS_11_Havertz",
+     "role": "STC",
+     "class": "b",
+     "disp_m": 11.6,
+     "fwd_m": 10.9,
+     "angle_deg": 19.0,
+     "dist_to_carrier_0": 6.8,
+     "dist_to_carrier_3": 10.2,
+     "open_0": 6.4,
+     "open_3": 10.1,
+     "opp_approach_m": 8.2
+    },
+    {
+     "id": "ARS_7_Rice",
+     "role": "MC",
+     "class": "b",
+     "disp_m": 12.3,
+     "fwd_m": 8.7,
+     "angle_deg": 45.0,
+     "dist_to_carrier_0": 21.4,
+     "dist_to_carrier_3": 28.8,
+     "open_0": 11.1,
+     "open_3": 14.7,
+     "opp_approach_m": 12.0
+    },
+    {
+     "id": "ARS_9_Tzolis",
+     "role": "AML",
+     "class": "c",
+     "disp_m": 2.1,
+     "fwd_m": 2.1,
+     "angle_deg": null,
+     "dist_to_carrier_0": 26.8,
+     "dist_to_carrier_3": 34.3,
+     "open_0": 19.4,
+     "open_3": 19.6,
+     "opp_approach_m": 2.1
+    }
+   ],
+   "classes": [
+    "b",
+    "b",
+    "c"
+   ],
+   "verdict": "PARTIAL"
+  },
+  {
+   "t0": 1623,
+   "phase": "organised_attack",
+   "carrier": "MU_8_Fernandes",
+   "carrier_role": "AMC",
+   "carrier_disp_m": 7.1,
+   "carrier_has_ball_at_t3": true,
+   "mates": [
+    {
+     "id": "MU_11_Sesko",
+     "role": "STC",
+     "class": "b",
+     "disp_m": 5.7,
+     "fwd_m": 3.8,
+     "angle_deg": 86.0,
+     "dist_to_carrier_0": 4.7,
+     "dist_to_carrier_3": 4.3,
+     "open_0": 4.4,
+     "open_3": 4.3,
+     "opp_approach_m": 5.5
+    },
+    {
+     "id": "MU_9_Rashford",
+     "role": "AML",
+     "class": "a",
+     "disp_m": 8.2,
+     "fwd_m": 3.2,
+     "angle_deg": 30.0,
+     "dist_to_carrier_0": 19.3,
+     "dist_to_carrier_3": 22.6,
+     "open_0": 19.2,
+     "open_3": 21.7,
+     "opp_approach_m": 0.0
+    },
+    {
+     "id": "MU_7_Mainoo",
+     "role": "MC",
+     "class": "b",
+     "disp_m": 11.3,
+     "fwd_m": 8.1,
+     "angle_deg": 82.0,
+     "dist_to_carrier_0": 38.3,
+     "dist_to_carrier_3": 42.9,
+     "open_0": 14.3,
+     "open_3": 10.2,
+     "opp_approach_m": 4.1
+    }
+   ],
+   "classes": [
+    "b",
+    "a",
+    "b"
+   ],
+   "verdict": "COORDINATED"
+  },
+  {
+   "t0": 2166,
+   "phase": "organised_attack",
+   "carrier": "MU_11_Sesko",
+   "carrier_role": "STC",
+   "carrier_disp_m": 12.2,
+   "carrier_has_ball_at_t3": true,
+   "mates": [
+    {
+     "id": "MU_8_Fernandes",
+     "role": "AMC",
+     "class": "e",
+     "disp_m": 18.1,
+     "fwd_m": 18.1,
+     "angle_deg": 0.0,
+     "dist_to_carrier_0": 13.2,
+     "dist_to_carrier_3": 7.3,
+     "open_0": 6.1,
+     "open_3": 5.4,
+     "opp_approach_m": 18.1
+    },
+    {
+     "id": "MU_7_Mainoo",
+     "role": "MC",
+     "class": "b",
+     "disp_m": 10.7,
+     "fwd_m": 7.6,
+     "angle_deg": 45.0,
+     "dist_to_carrier_0": 29.4,
+     "dist_to_carrier_3": 35.3,
+     "open_0": 6.7,
+     "open_3": 14.2,
+     "opp_approach_m": 9.7
+    },
+    {
+     "id": "MU_9_Rashford",
+     "role": "AML",
+     "class": "c",
+     "disp_m": 1.9,
+     "fwd_m": -1.9,
+     "angle_deg": null,
+     "dist_to_carrier_0": 29.8,
+     "dist_to_carrier_3": 40.2,
+     "open_0": 20.9,
+     "open_3": 19.2,
+     "opp_approach_m": 1.9
+    }
+   ],
+   "classes": [
+    "e",
+    "b",
+    "c"
+   ],
+   "verdict": "PARTIAL"
+  },
+  {
+   "t0": 2724,
+   "phase": "organised_attack",
+   "carrier": "MU_8_Fernandes",
+   "carrier_role": "AMC",
+   "carrier_disp_m": 6.2,
+   "carrier_has_ball_at_t3": true,
+   "mates": [
+    {
+     "id": "MU_11_Sesko",
+     "role": "STC",
+     "class": "b",
+     "disp_m": 9.1,
+     "fwd_m": 3.2,
+     "angle_deg": 76.0,
+     "dist_to_carrier_0": 1.6,
+     "dist_to_carrier_3": 8.7,
+     "open_0": 0.9,
+     "open_3": 8.6,
+     "opp_approach_m": 6.6
+    },
+    {
+     "id": "MU_9_Rashford",
+     "role": "AML",
+     "class": "a",
+     "disp_m": 12.4,
+     "fwd_m": 11.9,
+     "angle_deg": 9.0,
+     "dist_to_carrier_0": 19.4,
+     "dist_to_carrier_3": 21.3,
+     "open_0": 3.4,
+     "open_3": 21.3,
+     "opp_approach_m": 0.0
+    },
+    {
+     "id": "MU_10_Amad",
+     "role": "AMR",
+     "class": "e",
+     "disp_m": 11.2,
+     "fwd_m": 11.2,
+     "angle_deg": 7.0,
+     "dist_to_carrier_0": 26.5,
+     "dist_to_carrier_3": 24.8,
+     "open_0": 2.8,
+     "open_3": 5.2,
+     "opp_approach_m": 5.1
+    }
+   ],
+   "classes": [
+    "b",
+    "a",
+    "e"
+   ],
+   "verdict": "COORDINATED"
+  },
+  {
+   "t0": 3258,
+   "phase": "organised_attack",
+   "carrier": "MU_8_Fernandes",
+   "carrier_role": "AMC",
+   "carrier_disp_m": 17.8,
+   "carrier_has_ball_at_t3": true,
+   "mates": [
+    {
+     "id": "MU_9_Rashford",
+     "role": "AML",
+     "class": "c",
+     "disp_m": 2.0,
+     "fwd_m": -2.0,
+     "angle_deg": null,
+     "dist_to_carrier_0": 10.8,
+     "dist_to_carrier_3": 22.9,
+     "open_0": 13.4,
+     "open_3": 0.5,
+     "opp_approach_m": 13.0
+    },
+    {
+     "id": "MU_11_Sesko",
+     "role": "STC",
+     "class": "c",
+     "disp_m": 1.8,
+     "fwd_m": -1.8,
+     "angle_deg": null,
+     "dist_to_carrier_0": 28.6,
+     "dist_to_carrier_3": 16.0,
+     "open_0": 4.1,
+     "open_3": 3.9,
+     "opp_approach_m": 1.8
+    },
+    {
+     "id": "MU_10_Amad",
+     "role": "AMR",
+     "class": "c",
+     "disp_m": 2.1,
+     "fwd_m": -2.1,
+     "angle_deg": null,
+     "dist_to_carrier_0": 59.8,
+     "dist_to_carrier_3": 43.2,
+     "open_0": 15.7,
+     "open_3": 14.0,
+     "opp_approach_m": 2.1
+    }
+   ],
+   "classes": [
+    "c",
+    "c",
+    "c"
+   ],
+   "verdict": "PARTIAL"
+  },
+  {
+   "t0": 3822,
+   "phase": "attacking_transition",
+   "carrier": "MU_6_Baleba",
+   "carrier_role": "DM",
+   "carrier_disp_m": 9.6,
+   "carrier_has_ball_at_t3": true,
+   "mates": [
+    {
+     "id": "MU_7_Mainoo",
+     "role": "MC",
+     "class": "b",
+     "disp_m": 12.4,
+     "fwd_m": 12.4,
+     "angle_deg": 0.0,
+     "dist_to_carrier_0": 13.3,
+     "dist_to_carrier_3": 16.2,
+     "open_0": 2.2,
+     "open_3": 2.2,
+     "opp_approach_m": 13.9
+    },
+    {
+     "id": "MU_4_Yoro",
+     "role": "DC",
+     "class": "d",
+     "disp_m": 0.0,
+     "fwd_m": 0.0,
+     "angle_deg": null,
+     "dist_to_carrier_0": 17.3,
+     "dist_to_carrier_3": 26.2,
+     "open_0": 9.1,
+     "open_3": 17.6,
+     "opp_approach_m": 6.1
+    },
+    {
+     "id": "MU_3_deLigt",
+     "role": "DC",
+     "class": "d",
+     "disp_m": 0.0,
+     "fwd_m": 0.0,
+     "angle_deg": null,
+     "dist_to_carrier_0": 17.6,
+     "dist_to_carrier_3": 26.5,
+     "open_0": 9.4,
+     "open_3": 17.9,
+     "opp_approach_m": 5.8
+    }
+   ],
+   "classes": [
+    "b",
+    "d",
+    "d"
+   ],
+   "verdict": "PARTIAL"
+  },
+  {
+   "t0": 4329,
+   "phase": "organised_attack",
+   "carrier": "MU_6_Baleba",
+   "carrier_role": "DM",
+   "carrier_disp_m": 8.9,
+   "carrier_has_ball_at_t3": true,
+   "mates": [
+    {
+     "id": "MU_8_Fernandes",
+     "role": "AMC",
+     "class": "b",
+     "disp_m": 9.2,
+     "fwd_m": 3.7,
+     "angle_deg": 66.0,
+     "dist_to_carrier_0": 6.0,
+     "dist_to_carrier_3": 10.1,
+     "open_0": 4.2,
+     "open_3": 10.2,
+     "opp_approach_m": 7.9
+    },
+    {
+     "id": "MU_11_Sesko",
+     "role": "STC",
+     "class": "b",
+     "disp_m": 9.6,
+     "fwd_m": 5.0,
+     "angle_deg": 59.0,
+     "dist_to_carrier_0": 6.0,
+     "dist_to_carrier_3": 10.2,
+     "open_0": 4.2,
+     "open_3": 10.0,
+     "opp_approach_m": 7.4
+    },
+    {
+     "id": "MU_7_Mainoo",
+     "role": "MC",
+     "class": "b",
+     "disp_m": 9.6,
+     "fwd_m": 6.8,
+     "angle_deg": 45.0,
+     "dist_to_carrier_0": 16.3,
+     "dist_to_carrier_3": 21.6,
+     "open_0": 15.0,
+     "open_3": 13.3,
+     "opp_approach_m": 9.6
+    }
+   ],
+   "classes": [
+    "b",
+    "b",
+    "b"
+   ],
+   "verdict": "PARTIAL"
+  },
+  {
+   "t0": 4869,
+   "phase": "attacking_transition",
+   "carrier": "ARS_6_Zubimendi",
+   "carrier_role": "DM",
+   "carrier_disp_m": 8.1,
+   "carrier_has_ball_at_t3": true,
+   "mates": [
+    {
+     "id": "ARS_3_Saliba",
+     "role": "DC",
+     "class": "d",
+     "disp_m": 0.6,
+     "fwd_m": 0.5,
+     "angle_deg": null,
+     "dist_to_carrier_0": 18.6,
+     "dist_to_carrier_3": 26.1,
+     "open_0": 9.1,
+     "open_3": 16.2,
+     "opp_approach_m": 4.9
+    },
+    {
+     "id": "ARS_4_Gabriel",
+     "role": "DC",
+     "class": "d",
+     "disp_m": 0.6,
+     "fwd_m": 0.5,
+     "angle_deg": null,
+     "dist_to_carrier_0": 20.0,
+     "dist_to_carrier_3": 27.0,
+     "open_0": 9.9,
+     "open_3": 13.2,
+     "opp_approach_m": 4.3
+    },
+    {
+     "id": "ARS_2_Timber",
+     "role": "DR",
+     "class": "d",
+     "disp_m": 0.4,
+     "fwd_m": 0.4,
+     "angle_deg": null,
+     "dist_to_carrier_0": 27.2,
+     "dist_to_carrier_3": 32.4,
+     "open_0": 10.6,
+     "open_3": 18.4,
+     "opp_approach_m": 6.4
+    }
+   ],
+   "classes": [
+    "d",
+    "d",
+    "d"
+   ],
+   "verdict": "WATCHING"
+  }
+ ]
+}

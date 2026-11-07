@@ -1,0 +1,351 @@
+{
+  "rows": [
+    {
+      "seed": 1,
+      "seconds": 1800,
+      "tick": 29706,
+      "gk": "Senne Lammens",
+      "resolution": "pass@148"
+    },
+    {
+      "seed": 1,
+      "seconds": 1800,
+      "tick": 48538,
+      "gk": "David Raya",
+      "resolution": "offside-flag@62 (target Kai Havertz, indirect FK to opponents: GK no longer carrier but test counts it unresolved)"
+    },
+    {
+      "seed": 7,
+      "seconds": 1800,
+      "tick": 18906,
+      "gk": "Senne Lammens",
+      "resolution": "pass@214"
+    },
+    {
+      "seed": 7,
+      "seconds": 1800,
+      "tick": 26384,
+      "gk": "Senne Lammens",
+      "resolution": "pass@119"
+    },
+    {
+      "seed": 2,
+      "seconds": 1800,
+      "tick": 18926,
+      "gk": "Senne Lammens",
+      "resolution": "pass@166"
+    },
+    {
+      "seed": 3,
+      "seconds": 1800,
+      "tick": 12632,
+      "gk": "Senne Lammens",
+      "resolution": "pass@138"
+    },
+    {
+      "seed": 3,
+      "seconds": 1800,
+      "tick": 30511,
+      "gk": "David Raya",
+      "resolution": "pass@149"
+    },
+    {
+      "seed": 3,
+      "seconds": 1800,
+      "tick": 53294,
+      "gk": "David Raya",
+      "resolution": "pass@112"
+    },
+    {
+      "seed": 42,
+      "seconds": 5400,
+      "tick": 63368,
+      "gk": "David Raya",
+      "resolution": "pass@245"
+    },
+    {
+      "seed": 42,
+      "seconds": 5400,
+      "tick": 100995,
+      "gk": "Senne Lammens",
+      "resolution": "pass@164"
+    },
+    {
+      "seed": 42,
+      "seconds": 5400,
+      "tick": 107130,
+      "gk": "Senne Lammens",
+      "resolution": "pass@180"
+    },
+    {
+      "seed": 42,
+      "seconds": 5400,
+      "tick": 151844,
+      "gk": "David Raya",
+      "resolution": "pass@113"
+    },
+    {
+      "seed": 1,
+      "seconds": 5400,
+      "tick": 29706,
+      "gk": "Senne Lammens",
+      "resolution": "pass@148"
+    },
+    {
+      "seed": 1,
+      "seconds": 5400,
+      "tick": 48538,
+      "gk": "David Raya",
+      "resolution": "offside-flag@62 (target Kai Havertz, indirect FK to opponents: GK no longer carrier but test counts it unresolved)"
+    },
+    {
+      "seed": 1,
+      "seconds": 5400,
+      "tick": 55638,
+      "gk": "Senne Lammens",
+      "resolution": "pass@199"
+    },
+    {
+      "seed": 1,
+      "seconds": 5400,
+      "tick": 61220,
+      "gk": "David Raya",
+      "resolution": "pass@232"
+    },
+    {
+      "seed": 1,
+      "seconds": 5400,
+      "tick": 110721,
+      "gk": "Senne Lammens",
+      "resolution": "pass@151"
+    },
+    {
+      "seed": 1,
+      "seconds": 5400,
+      "tick": 144912,
+      "gk": "Senne Lammens",
+      "resolution": "pass@141"
+    },
+    {
+      "seed": 2,
+      "seconds": 5400,
+      "tick": 18926,
+      "gk": "Senne Lammens",
+      "resolution": "pass@166"
+    },
+    {
+      "seed": 2,
+      "seconds": 5400,
+      "tick": 75077,
+      "gk": "David Raya",
+      "resolution": "pass@112"
+    },
+    {
+      "seed": 2,
+      "seconds": 5400,
+      "tick": 133756,
+      "gk": "Senne Lammens",
+      "resolution": "pass@168"
+    },
+    {
+      "seed": 2,
+      "seconds": 5400,
+      "tick": 160386,
+      "gk": "David Raya",
+      "resolution": "pass@243"
+    },
+    {
+      "seed": 3,
+      "seconds": 5400,
+      "tick": 12632,
+      "gk": "Senne Lammens",
+      "resolution": "pass@138"
+    },
+    {
+      "seed": 3,
+      "seconds": 5400,
+      "tick": 30511,
+      "gk": "David Raya",
+      "resolution": "pass@149"
+    },
+    {
+      "seed": 3,
+      "seconds": 5400,
+      "tick": 53294,
+      "gk": "David Raya",
+      "resolution": "pass@112"
+    },
+    {
+      "seed": 3,
+      "seconds": 5400,
+      "tick": 80386,
+      "gk": "David Raya",
+      "resolution": "pass@116"
+    },
+    {
+      "seed": 3,
+      "seconds": 5400,
+      "tick": 94425,
+      "gk": "Senne Lammens",
+      "resolution": "pass@113"
+    },
+    {
+      "seed": 3,
+      "seconds": 5400,
+      "tick": 132333,
+      "gk": "David Raya",
+      "resolution": "pass@215"
+    },
+    {
+      "seed": 4,
+      "seconds": 5400,
+      "tick": 102623,
+      "gk": "Senne Lammens",
+      "resolution": "pass@177"
+    },
+    {
+      "seed": 4,
+      "seconds": 5400,
+      "tick": 118638,
+      "gk": "David Raya",
+      "resolution": "pass@204"
+    },
+    {
+      "seed": 4,
+      "seconds": 5400,
+      "tick": 154822,
+      "gk": "David Raya",
+      "resolution": "pass@228"
+    },
+    {
+      "seed": 5,
+      "seconds": 5400,
+      "tick": 17298,
+      "gk": "Senne Lammens",
+      "resolution": "pass@130"
+    },
+    {
+      "seed": 5,
+      "seconds": 5400,
+      "tick": 144460,
+      "gk": "Senne Lammens",
+      "resolution": "pass@165"
+    },
+    {
+      "seed": 6,
+      "seconds": 5400,
+      "tick": 4153,
+      "gk": "David Raya",
+      "resolution": "pass@128"
+    },
+    {
+      "seed": 6,
+      "seconds": 5400,
+      "tick": 9361,
+      "gk": "David Raya",
+      "resolution": "pass@150"
+    },
+    {
+      "seed": 6,
+      "seconds": 5400,
+      "tick": 17923,
+      "gk": "Senne Lammens",
+      "resolution": "pass@119"
+    },
+    {
+      "seed": 6,
+      "seconds": 5400,
+      "tick": 115476,
+      "gk": "David Raya",
+      "resolution": "pass@245"
+    },
+    {
+      "seed": 6,
+      "seconds": 5400,
+      "tick": 144934,
+      "gk": "Senne Lammens",
+      "resolution": "pass@185"
+    },
+    {
+      "seed": 7,
+      "seconds": 5400,
+      "tick": 18906,
+      "gk": "Senne Lammens",
+      "resolution": "pass@214"
+    },
+    {
+      "seed": 7,
+      "seconds": 5400,
+      "tick": 26384,
+      "gk": "Senne Lammens",
+      "resolution": "pass@119"
+    },
+    {
+      "seed": 7,
+      "seconds": 5400,
+      "tick": 55993,
+      "gk": "Senne Lammens",
+      "resolution": "pass@242"
+    },
+    {
+      "seed": 8,
+      "seconds": 5400,
+      "tick": 53132,
+      "gk": "David Raya",
+      "resolution": "offside-flag@58 (target Kai Havertz, indirect FK to opponents: GK no longer carrier but test counts it unresolved)"
+    },
+    {
+      "seed": 8,
+      "seconds": 5400,
+      "tick": 66534,
+      "gk": "David Raya",
+      "resolution": "pass@153"
+    },
+    {
+      "seed": 8,
+      "seconds": 5400,
+      "tick": 76536,
+      "gk": "David Raya",
+      "resolution": "pass@214"
+    },
+    {
+      "seed": 8,
+      "seconds": 5400,
+      "tick": 139524,
+      "gk": "Senne Lammens",
+      "resolution": "pass@130"
+    },
+    {
+      "seed": 9,
+      "seconds": 5400,
+      "tick": 33764,
+      "gk": "David Raya",
+      "resolution": "pass@112"
+    },
+    {
+      "seed": 9,
+      "seconds": 5400,
+      "tick": 70125,
+      "gk": "David Raya",
+      "resolution": "pass@126"
+    },
+    {
+      "seed": 9,
+      "seconds": 5400,
+      "tick": 91443,
+      "gk": "Senne Lammens",
+      "resolution": "pass@114"
+    },
+    {
+      "seed": 9,
+      "seconds": 5400,
+      "tick": 160833,
+      "gk": "David Raya",
+      "resolution": "offside-flag@87 (target Kai Havertz, indirect FK to opponents: GK no longer carrier but test counts it unresolved)"
+    }
+  ],
+  "summary": {
+    "pass": 45,
+    "offside-flag": 4
+  }
+}

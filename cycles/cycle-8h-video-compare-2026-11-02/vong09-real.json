@@ -1,0 +1,53 @@
+{
+  "window": [
+    13500,
+    14000
+  ],
+  "frames": 201,
+  "ballNull": 157,
+  "moveBandPct": {
+    "stand": 0.104,
+    "low": 0.516,
+    "mid": 0.36,
+    "high": 0.02
+  },
+  "moveSamples": 4422,
+  "passes": [
+    {
+      "kickGSR": 13583,
+      "recvGSR": 13617,
+      "passer": "RIGHT_99",
+      "recv": "RIGHT_15",
+      "recvAction": "drive",
+      "kickFrameIdx": 33,
+      "recvFrameIdx": 47,
+      "kickDist": 13.3,
+      "recvDisp": 0.7,
+      "flight": 1.36,
+      "recvSpeed": 0.5,
+      "nearOpp": 9.6,
+      "recvSpeedAtRecv": 0.71
+    }
+  ],
+  "excluded": [
+    {
+      "t": 5.68,
+      "player": "RIGHT_15",
+      "action": "high pass",
+      "bas_gameTime": "1 - 9:05",
+      "bas_frame": 13642,
+      "frame_index": 57,
+      "note": "HIGH PASS phut 1 - 9:05 (BAS, right)",
+      "reason": "HIGH PASS/CROSS excluded per method"
+    }
+  ],
+  "seqs": [
+    {
+      "kickGSR": 13583,
+      "recvGSR": 13617,
+      "passer": "RIGHT_99",
+      "recv": "RIGHT_15",
+      "recvAction": "drive"
+    }
+  ]
+}

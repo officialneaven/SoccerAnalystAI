@@ -1,0 +1,50 @@
+# Pass 2 — P2-1: So sánh 3 bàn Haaland (bàn 1, bàn 2, bàn 4)
+
+- ☐ Not done — P2-1 chỉ, chưa qua LAP-10X, chưa qua QC độc lập, không ghi green_bug_free.
+- Nguồn: chỉ dùng lại các file vòng đã làm, không tách frame mới trong P2-1 này — vòng 01 (bàn 4, t≈3586), vòng 02 (bàn 1, t≈2286), vòng 03 (bàn 2, t≈2806), cả ba phía chiến thuật (`tactics-vong-01/02/03.md`) và phía hệ thống (`vong-01/02/03.md`). Mọi mốc đều là thời gian video, không quy phút trận, tỉ số chung cuộc UNKNOWN.
+- **Ranh giới nhóm, nhắc lại từ vòng 04 (không được gộp lại):** nhóm "3 bàn Haaland" gồm bàn 1 (t≈2286), bàn 2 (t≈2806), bàn 4 (t≈3586) — scorer Haaland HIGH ở cả ba qua celebration focus, KHÔNG frame-proven ở frame sút live. Bàn 3 (t≈3155) KHÔNG thuộc nhóm này: scorer vòng 04 ghi số 42 HIGH-theo-ăn-mừng (tên "SEMENYO" đọc được dạng 360p, chưa xác nhận chính thức), nên mọi so sánh "3 bàn Haaland" mà gộp bàn 3 vào đều sai nhóm.
+- **Kết luận chính, ghi trước để khỏi đọc lệch: trong 3 bàn Haaland, chỉ 2 bàn kiểm chứng được mẫu L15 (≤1 presser trực tiếp tại thời điểm sút) — bàn 1 (0 presser) và bàn 4 (1 presser). Bàn 2 KHÔNG kiểm chứng được L15 vì không có frame sút ở 1fps, và không được xếp vào bất kỳ cơ chế nào cho tới khi có clip liên tục / replay quanh t≈2805–2808. Điểm chung thật sự của cả 3 bàn không phải "≤1 presser" mà là: Liverpool không có pha tắc bóng / chặn sút / kẹp 2 người nào đo được trong pha bóng dẫn tới bàn, và GK đều không cản được cú sút (dù dive có quan sát được hay không thì khác nhau ở từng bàn, xem bảng).**
+
+## 1. Bảng so sánh — một hàng một tiêu chí, một cột một bàn
+
+| Tiêu chí | Bàn 1 (t≈2286, vòng 02) | Bàn 2 (t≈2806, vòng 03) | Bàn 4 (t≈3586, vòng 01) |
+|---|---|---|---|
+| Frame sút live ở 1fps | CÓ (f0015: tư thế sau sút) | KHÔNG (f0017 vẫn trước sút → f0018 đã ăn mừng; sút rơi vào khoảng cắt) | CÓ (f0010–f0011: mép trái vòng cấm, bóng ở chân; f0012: bóng trong cầu môn theo dossier) |
+| Presser trực tiếp tại thời điểm sút | 0 | BLANK (không có frame sút) | 1 (tiếp cận từ sau-bên, không goal-side) |
+| Cover / blocker ở làn sút (ngoài GK) | 0 — dù ≥8 áo đỏ visible + GK goal-side trong frame wide | BLANK tại thời điểm sút; ở frame trước sút (f0017) các áo đỏ quanh vòng cấm, GK set — nhưng làn sút lúc sút = BLANK | 0 — không có hậu vệ đỏ thứ hai nào giữa người sút và cầu môn ngoài GK |
+| L15 (≤1 presser) | KHỚP (0) | KHÔNG KIỂM CHỨNG ĐƯỢC — không ghi khớp hay phá | KHỚP (1) |
+| Cơ chế thất bại của Liverpool | STATIC GOAL-SIDE HOLD (ứng viên): giữ vị trí goal-side quanh vòng cấm, KHÔNG ai bước ra áp sát người sút trong ~5 giây trước sút; không phải containment giữa sân (W1), không phải approach (W3/bàn 4) | UNKNOWN — chỉ biết trước sút Liverpool dàn goal-side, dịch theo bóng, có 1 lần tiếp cận lẻ ở giữa sân rồi tắt, không tắc bóng / chặn sút / kẹp 2 người nào đo được | TRANSITION CHASE → SINGLE-SIDE APPROACH: chaser đuổi từ sau, tiếp cận từ một phía ở mép vòng cấm, không bao giờ chiếm goal-side; không có presser thứ hai bọc lót |
+| Đường vào vị trí sút | BLANK — bóng đã ở mép vòng cấm khi wide bắt đầu (t≈2279), đường bóng tới người sút trước đó không đo được | PROGRESSION dọc biên gần camera (2790–2799) → đưa bóng vào khu vực vòng cấm (2800–2802) → có mặt trong vòng cấm ở trung lộ + phía xa (2803–2806); LOẠI HÌNH đưa bóng cuối (sệt / bổng / căng ngang / cắt bóng) KHÔNG phân giải chắc ở 360p | Carry chéo cá nhân từ giữa sân bên trái vào vòng cấm phía trái, sút từ mép trái vòng cấm |
+| GK tại thời điểm sút | Set tới sát sút (live + replay f0049), rồi ngả ngang trong cầu môn SAU sút (replay f0050), không cản được; dive QUAN SÁT ĐƯỢC TRONG REPLAY (không phải live) | Đứng/set trong cầu môn tới frame rộng cuối (f0017); dive CHƯA QUAN SÁT ĐƯỢC (có thể xảy ra trong khoảng cắt f0017→f0018) | Đứng/set trong cầu môn ở t≈3584–3585; ở t≈3587 bóng đã trong cầu môn; dive KHÔNG QUAN SÁT ĐƯỢC ở live 1fps (replay sau đó có hình GK bay người nhưng là replay, không dùng đo timing live) |
+| GK cản được? | Không | Không (bàn đã ghi) — nhưng cơ chế GK (dive hướng nào, có chạm bóng không) = BLANK | Không |
+| Pressing Liverpool trước sút | Không chuyển sang press có tổ chức; không ai di chuyển về phía người sút từ f0010 tới f0015 | Không chuyển sang press có tổ chức; dàn goal-side, dịch theo bóng, 1 lần tiếp cận lẻ rồi tắt | Chuyển từ TRANSITION CHASE sang SINGLE-SIDE APPROACH, rồi dừng ở đó; không kẹp 2 người, không presser thứ hai |
+| Sau bàn (kickoff / triển khai) | BLANK — đoạn kết bằng replay + chuyển cảnh, không kickoff | BLANK — đoạn kết bằng ăn mừng + cutaway, không replay, không kickoff | CÓ dữ liệu: kickoff khoảng t≈3630, Liverpool BUILD-UP theo luật restart; switch sau đó = BLANK do live bị cắt nhiều lần; tới t≈3720 Liverpool vẫn cầm bóng giữa sân, City goal-side, không presser City nào trong ~5m nhìn thấy được |
+| Rest defence Liverpool (VISIBLE, tách 2 số) | (a) Số goal-side visible: nhiều (≥8 + GK); (b) số ở làn sút: 0 | (a) Trước sút: các áo đỏ quanh vòng cấm + GK; (b) Tại thời điểm sút: BLANK | (a) Số visible: ít (1 presser + GK); (b) Số ở làn sút: 0 |
+
+## 2. Điểm chung thật sự của 3 bàn (chỉ ghi điều cả 3 đều có)
+
+1. **Không có pha phòng ngự thành công nào đo được trong pha bóng:** 0 tắc bóng thắng, 0 chặn sút, 0 kẹp 2 người ở cả 3 pha (bàn 2: trong toàn bộ đoạn tới f0017; bàn 1 và bàn 4: trong frame sút và các frame trước sút).
+2. **GK đều ở trong cầu môn ở frame trước sút và đều không cản được:** bàn 1 (set → ngả sau sút, replay), bàn 2 (set tới f0017), bàn 4 (set tới t≈3585). Điểm này KHÔNG đồng nghĩa "GK cả 3 bàn đều dive giống nhau" — dive quan sát được chỉ ở bàn 1 (replay), bàn 2 và bàn 4 đều CHƯA QUAN SÁT ĐƯỢC ở live.
+3. **Không có bàn nào đến từ một pha phối hợp nhiều người đo được trọn vẹn:** bàn 1 đường vào BLANK, bàn 4 là carry cá nhân, bàn 2 là progression + delivery cuối không phân loại được. Vì vậy không được ghi "City phá block bằng phối hợp" cho bất kỳ bàn nào trong nhóm này.
+4. **Scorer cả 3 đều chỉ ở mức HIGH (celebration), không frame-proven ở frame sút live:** bàn 1 (celebration #9), bàn 2 (celebration, xem vòng 03), bàn 4 (celebration focus #9). Mọi câu "Haaland sút" trong P2-1 này đều mang mức HIGH, không phải sự thật đã frame-proven.
+
+## 3. Điểm khác nhau — và vì sao không được gộp thành một cơ chế duy nhất
+
+- **Bàn 1 vs bàn 4 là hai cơ chế thất bại khác nhau, dù cùng khớp L15:** bàn 1 lỗi là "không ai bước ra" (đông người nhưng đứng giữ vị trí, 0 người ở làn sút); bàn 4 lỗi là "chaser không chiếm goal-side" (ít người, 1 presser đuổi sau nhưng không bao giờ đứng giữa người sút và cầu môn). Gộp hai cơ chế này thành "Liverpool rest defence yếu" chung chung sẽ che mất chính điểm mà engine cần học: số đông goal-side (bàn 1) và ít người đuổi sau (bàn 4) đều có thể cho ra 0 cover ở làn sút, nhưng bằng hai đường khác nhau — và cách sửa của engine cho hai đường này là khác nhau (bàn 1 cần một hậu vệ rời vị trí bước ra chặn; bàn 4 cần chaser chiếm goal-side thay vì đuổi sau lưng).
+- **Bàn 2 không phải "cơ chế thứ ba":** bàn 2 hiện là lỗ hổng dữ liệu, không phải cơ chế. Vòng 03 đã suýt mắc lỗi này ở bản nháp (đọc GK set thấp thành dive + dứt điểm cột xa) và đã rút lại sau crop thủ môn. P2-1 giữ nguyên kỷ luật đó: bàn 2 chỉ được xếp cơ chế sau khi có clip liên tục / replay quanh t≈2805–2808. Nếu clip đó cho thấy bàn 2 thuộc cơ chế bàn 1 hay bàn 4 thì nhóm sẽ là 2+1; nếu cho thấy cơ chế khác thì mới ghi cơ chế thứ ba — không đoán trước.
+- **Rest defence phải ghi hai số, không ghi một số (bài học từ bàn 1, áp cho cả nhóm):** (a) số người goal-side visible, (b) số người ở làn sút / bọc lót. Bàn 1 chứng minh số (a) nhiều có thể đi cùng Số (b) = 0; bàn 4 chứng minh Số (a) ít cũng đi cùng Số (b) = 0; bàn 2 chứng minh Số (b) tại thời điểm sút có thể BLANK ngay cả khi Số (a) trước sút đo được. Khung rest defence hiện tại chưa tách hai số này — đây là bổ sung đo lường mà P2-1 đề xuất cho hệ thống xem xét (không phải luật mới, chỉ là cách đếm; quyết định thuộc về ba + hệ thống).
+- **GK dive không đồng nhất:** bàn 1 dive sau sút (replay), bàn 2 dive chưa quan sát được, bàn 4 dive không quan sát được ở live. Vì vậy không được ghi "GK Liverpool dive chậm ở cả 3 bàn" hay "GK không dive ở cả 3 bàn" — mỗi bàn một trạng thái bằng chứng riêng, xem bảng §1.
+
+## 4. Câu hỏi còn mở sau P2-1 (chuyển cho clip liên tục / vòng sau, không đoán)
+
+1. Bàn 2: cú sút xảy ra ở đâu trong vòng cấm, loại sút gì, presser/cover tại thời điểm sút là bao nhiêu, GK dive hướng nào — tất cả BLANK cho tới khi có clip liên tục / replay quanh t≈2805–2808.
+2. Bàn 2: loại hình đưa bóng cuối vào vòng cấm là gì (sệt / bổng / căng ngang / cắt bóng) — đây chính là ca kiểm chứng cho quyết định CROSS đang chờ (có tính CROSS là chuyền hay action riêng); vòng 03 đã ghi class file 61 = BLANK cho đường này.
+3. Bàn 1: đường bóng tới người sút trước t≈2279 là gì (chuyền / carry / bóng hai) — BLANK vì đoạn cắt vào khi bóng đã ở mép vòng cấm.
+4. Bàn 4: người sút ở frame sút có phải Haaland ở mức frame-proven hay không — hiện chỉ HIGH qua celebration; cần frame sút phân giải cao hơn hoặc replay góc rõ số áo để nâng mức.
+5. Cả 3 bàn: rest defence ngoài frame = UNKNOWN ở cả 3 — số đếm trong bảng §1 chỉ tính VISIBLE, không suy ra toàn đội.
+
+## 5. Kết luận P2-1
+
+- Mẫu L15 được củng cố ở 2/3 bàn Haaland (bàn 1: 0 presser, bàn 4: 1 presser), nhưng L15 KHÔNG được đọc thành một cơ chế duy nhất — nó có ít nhất hai cơ chế (không-ai-bước-ra vs chaser-không-chiếm-goal-side), và bàn 2 chưa xếp được vào cơ chế nào.
+- Điểm chung mạnh nhất của nhóm không phải số presser mà là: **0 cover ở làn sút (2 bàn kiểm chứng được) + 0 pha phòng ngự thành công đo được (cả 3 bàn) + GK không cản được (cả 3 bàn)** — và bàn 2 là nhắc nhở rằng "0 cover ở làn sút" cũng mới chỉ kiểm chứng được ở 2/3 bàn.
+- P2-1 không thay đổi nhóm bàn, không đổi scorer mức HIGH, không ghi bàn 2 thuộc cơ chế nào, không kết luận dossier sai ở điểm nào — dossier về 3 bàn Haaland không ghi cơ chế sút chi tiết nào mà P2-1 này bác được; điểm duy nhất dossier cần đối chiếu lại vẫn là bàn 3 (đã tách nhóm từ vòng 04) và mốc W5 (vòng 08), không phải 3 bàn Haaland.

@@ -1,0 +1,76 @@
+{
+  "url": "http://127.0.0.1:8892/demo-timeline.html?timeline=mu-ars-full-seed8-l5c.json&lite=1",
+  "pageerrors": [],
+  "shots": {
+    "tv-414": {
+      "tlabel": "t = 414.0s / 5400.0s",
+      "event": "Sự kiện 414.0s: dribble-only decision, attack=58m (ARS_10_Saka — dribble)",
+      "camviews": "tv:true overhead:false closeup:false",
+      "ready": true,
+      "t": 41.4
+    },
+    "overhead-414": {
+      "tlabel": "t = 414.0s / 5400.0s",
+      "event": "Sự kiện 414.0s: dribble-only decision, attack=58m (ARS_10_Saka — dribble)",
+      "camviews": "tv:false overhead:true closeup:false",
+      "ready": true,
+      "t": 41.4
+    },
+    "closeup-414": {
+      "tlabel": "t = 414.0s / 5400.0s",
+      "event": "Sự kiện 414.0s: dribble-only decision, attack=58m (ARS_10_Saka — dribble)",
+      "camviews": "tv:false overhead:false closeup:true",
+      "ready": true,
+      "t": 41.4
+    },
+    "closeup-490": {
+      "tlabel": "t = 490.0s / 5400.0s",
+      "event": "Sự kiện 489.4s: through ball to Bruno Fernandes p=0.74 dist=59m lead=(108,34) expectation=0.74 outcome=success (MU_6_Baleba — pass)",
+      "camviews": "tv:false overhead:false closeup:true",
+      "ready": true,
+      "t": 49
+    },
+    "tv-490": {
+      "tlabel": "t = 490.0s / 5400.0s",
+      "event": "Sự kiện 489.4s: through ball to Bruno Fernandes p=0.74 dist=59m lead=(108,34) expectation=0.74 outcome=success (MU_6_Baleba — pass)",
+      "camviews": "tv:true overhead:false closeup:false",
+      "ready": true,
+      "t": 49
+    },
+    "lock-after": {
+      "tlabel": "t = 414.0s / 5400.0s",
+      "event": "Sự kiện 414.0s: dribble-only decision, attack=58m (ARS_10_Saka — dribble)",
+      "camviews": "tv:true overhead:false closeup:false",
+      "ready": true,
+      "t": 41.4
+    },
+    "tv-414-mobile": {
+      "tlabel": "t = 414.0s / 5400.0s",
+      "event": "Sự kiện 414.0s: dribble-only decision, attack=58m (ARS_10_Saka — dribble)",
+      "camviews": "tv:true overhead:false closeup:false",
+      "ready": true,
+      "t": 41.4
+    },
+    "overhead-414-mobile": {
+      "tlabel": "t = 414.0s / 5400.0s",
+      "event": "Sự kiện 414.0s: dribble-only decision, attack=58m (ARS_10_Saka — dribble)",
+      "camviews": "tv:false overhead:true closeup:false",
+      "ready": true,
+      "t": 41.4
+    },
+    "closeup-414-mobile": {
+      "tlabel": "t = 414.0s / 5400.0s",
+      "event": "Sự kiện 414.0s: dribble-only decision, attack=58m (ARS_10_Saka — dribble)",
+      "camviews": "tv:false overhead:false closeup:true",
+      "ready": true,
+      "t": 41.4
+    },
+    "closeup-490-mobile": {
+      "tlabel": "t = 490.0s / 5400.0s",
+      "event": "Sự kiện 489.4s: through ball to Bruno Fernandes p=0.74 dist=59m lead=(108,34) expectation=0.74 outcome=success (MU_6_Baleba — pass)",
+      "camviews": "tv:false overhead:false closeup:true",
+      "ready": true,
+      "t": 49
+    }
+  }
+}

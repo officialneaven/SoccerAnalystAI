@@ -1,0 +1,77 @@
+{
+  "p13c-closeup-desktop.png": {
+    "cyan": {
+      "n": 962,
+      "cx": 0.5,
+      "cy": 0.343
+    }
+  },
+  "p13c-closeup-mobile.png": {
+    "cyan": {
+      "n": 0,
+      "cx": null,
+      "cy": null
+    }
+  },
+  "p13c-closeup-t490-desktop.png": {
+    "cyan": {
+      "n": 759,
+      "cx": 0.5,
+      "cy": 0.346
+    }
+  },
+  "p13c-closeup-t490-mobile.png": {
+    "cyan": {
+      "n": 0,
+      "cx": null,
+      "cy": null
+    }
+  },
+  "p13c-lock-after-desktop.png": {
+    "cyan": {
+      "n": 107,
+      "cx": 0.383,
+      "cy": 0.475
+    }
+  },
+  "p13c-overhead-desktop.png": {
+    "cyan": {
+      "n": 28,
+      "cx": 0.479,
+      "cy": 0.521
+    }
+  },
+  "p13c-overhead-mobile.png": {
+    "cyan": {
+      "n": 52,
+      "cx": 0.929,
+      "cy": 0.464
+    }
+  },
+  "p13c-tv-desktop.png": {
+    "cyan": {
+      "n": 101,
+      "cx": 0.472,
+      "cy": 0.464
+    }
+  },
+  "p13c-tv-mobile.png": {
+    "cyan": {
+      "n": 0,
+      "cx": null,
+      "cy": null
+    }
+  },
+  "p13c-tv-t490-desktop.png": {
+    "cyan": {
+      "n": 454,
+      "cx": 0.978,
+      "cy": 0.131
+    }
+  },
+  "lock_pixdiff_tv_vs_after_drag": {
+    "diff_pct": 46.35,
+    "diff_px": 427201,
+    "total_px": 921600
+  }
+}

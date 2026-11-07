@@ -1,0 +1,112 @@
+# Chốt chiến thuật — Cycle mổ xẻ Man City vs Liverpool 8 tiếng, ngày 2026-11-03
+
+- ☐ Not done — file chốt chỉ, chưa qua LAP-10X, chưa qua audit theo vòng, chưa qua QC độc lập, KHÔNG ghi green_bug_free.
+- Khung giờ cycle: 09:36 → ~17:36 +07 ngày 2026-11-03. File chốt này được viết lúc chốt (17:36), KHÔNG làm thêm vòng mới sau 17:36.
+- Phạm vi: CHỈ phần CHIẾN THUẬT. Không làm thay phần thông số của chat Hệ thống, không sửa engine, không sửa UI.
+- Nguồn: video `videos/ref/FULL MATCH ｜ Manchester City v Liverpool ｜ Quarter-Final ｜ Emirates FA Cup 2025-26-05ny1bmo-Kk.mp4` (5628s, 640×360, KHÔNG scorebug thường trực, KHÔNG đồng hồ theo dossier). Chỉ dùng thời gian video, không quy phút trận.
+- Sự thật nền giữ nguyên theo CYCLE.md: 4 bàn đều của City (t≈2286, t≈2806, t≈3155, t≈3586); tỉ số chung cuộc UNKNOWN; bàn Liverpool KHÔNG QUAN SÁT ĐƯỢC ≠ Liverpool không ghi bàn; vị trí giờ nghỉ UNKNOWN.
+
+## 1. Các vòng đã xong — phía chiến thuật
+
+| Vòng | Đoạn video | File chiến thuật (3 file/vòng) | Trạng thái |
+|---|---|---|---|
+| 01 | 3576–3720, bàn 4 t≈3586 + kickoff → Liverpool BUILD-UP tới 3720 | tactics-vong-01.md / -players.md / -events.md | Xong file, ☐ Not done |
+| 02 | 2270–2320, bàn 1 t≈2286 | tactics-vong-02.md / -players.md / -events.md | Xong file, ☐ Not done |
+| 03 | 2790–2830, bàn 2 t≈2806 | tactics-vong-03.md / -players.md / -events.md | Xong file, ☐ Not done |
+| 04 | 3140–3180, bàn 3 t≈3155 | tactics-vong-04.md / -players.md / -events.md | Xong file, ☐ Not done |
+| 05 | 300–310, W1 | tactics-vong-05.md / -players.md / -events.md | Xong file, ☐ Not done |
+| 06 | 900–905 (W2) + 5100–5110 (W7) | tactics-vong-06.md / -players.md / -events.md | Xong file, ☐ Not done |
+| 07 | 1500–1510 (W3) + 2395–2405 (W4) | tactics-vong-07.md / -players.md / -events.md | Xong file, ☐ Not done |
+| 08 | 3000–3005 (W5) + 5395–5405 (W8) | tactics-vong-08.md / -players.md / -events.md | Xong file, ☐ Not done |
+| Pass 2 P2-1 | So sánh 3 bàn Haaland từ file vòng cũ, không tách frame mới | tactics-pass2-P2-1.md | Xong file, ☐ Not done |
+
+- Pass 1 hoàn tất: 8/8 vòng chiến thuật + 8/8 vòng hệ thống (theo INDEX.md của cycle).
+- Đếm thật lúc chốt (không bịa số 1000): phía chiến thuật = 25 file .md (8 vòng × 3 + 1 file P2-1), 2.162 dòng trong tactics/*.md (tính cả file chốt này sẽ tăng thêm, con số 2.162 là trước file chốt), 389 frame .jpg trong tactics/frames-vong*, 58 sheet/crop/check .jpg trong tactics/. Phía hệ thống = 32 file .md (8 vòng × 4), theo INDEX.md.
+- Mọi file vòng và file P2-1 đều tự ghi ☐ Not done, chưa qua LAP-10X, chưa qua QC độc lập. Vì vậy toàn bộ deliverable chiến thuật của cycle này giữ ☐ Not done — không có vòng nào, không có file nào được ghi green_bug_free ở đây.
+
+## 2. Cặp state và pattern chính — tổng hợp cả ngày
+
+### 2.1 Bốn bàn thắng của City — hai cơ chế đã xác lập, hai bàn là lỗ hổng frame
+
+| Bàn | Frame sút live 1fps | Presser / cover tại thời điểm sút | Cơ chế thất bại của Liverpool | GK |
+|---|---|---|---|---|
+| Bàn 1, t≈2286 (vòng 02) | CÓ (f0015) | 0 presser trực tiếp; 0 người ở làn sút dù ≥8 áo đỏ visible + GK goal-side | STATIC GOAL-SIDE HOLD (ứng viên): giữ vị trí goal-side quanh vòng cấm, KHÔNG ai bước ra áp sát người sút trong ~5 giây trước sút | Set tới sát sút, ngả ngang SAU sút — dive quan sát được TRONG REPLAY, không phải live |
+| Bàn 2, t≈2806 (vòng 03) | KHÔNG (f0017 trước sút → f0018 ăn mừng) | BLANK tại thời điểm sút; chỉ biết trước sút: dàn goal-side, 1 lần tiếp cận lẻ ở giữa sân rồi tắt | UNKNOWN — bàn 2 là lỗ hổng dữ liệu, KHÔNG phải cơ chế thứ ba | Đứng/set tới f0017; dive CHƯA QUAN SÁT ĐƯỢC (có thể xảy ra trong khoảng cắt f0017→f0018) |
+| Bàn 3, t≈3155 (vòng 04) | KHÔNG (f0013 trước sút → f0014 ăn mừng) | BLANK tại thời điểm sút | UNKNOWN — lỗ hổng dữ liệu thứ hai, giống bàn 2 | Đứng tới f0012, tay giơ phản ứng ở f0013, chưa nằm; dive CHƯA QUAN SÁT ĐƯỢC |
+| Bàn 4, t≈3586 (vòng 01) | CÓ (f0010–f0011) | 1 presser + GK; 0 cover ở làn sút | TRANSITION CHASE → SINGLE-SIDE APPROACH: chaser đuổi từ sau, tiếp cận từ một phía ở mép vòng cấm, không bao giờ chiếm goal-side; không presser thứ hai bọc lót | Đứng/set tới t≈3584–3585; dive KHÔNG QUAN SÁT ĐƯỢC ở live 1fps (replay sau đó có hình GK bay người, không dùng đo timing live) |
+
+- Kết luận P2-1 (đã làm, từ file vòng cũ): L15 (người sút chỉ đối mặt ≤1 presser trực tiếp) kiểm chứng được ở 2/3 bàn Haaland (bàn 1: 0, bàn 4: 1), bàn 2 KHÔNG kiểm chứng được. Điểm chung thật sự của 3 bàn Haaland không phải số presser mà là: 0 tắc bóng thắng / 0 chặn sút / 0 kẹp 2 người nào đo được trong pha bóng, và GK đều không cản được cú sút.
+- Bài học đo lường từ bàn 1, áp cho cả nhóm: rest defence phải ghi HAI số — (a) số người goal-side visible, (b) số người ở làn sút / bọc lót. Bàn 1 chứng minh (a) nhiều có thể đi cùng (b) = 0; bàn 4 chứng minh (a) ít cũng đi cùng (b) = 0; bàn 2 và bàn 3 chứng minh (b) tại thời điểm sút có thể BLANK ngay cả khi (a) trước sút đo được.
+
+### 2.2 Các cặp state không có bàn thắng — pattern lớn nhất của ngày
+
+| Đoạn | Cặp state (ghi theo đội cầm bóng trước) | Kết quả đối chiếu dossier |
+|---|---|---|
+| W1, t=300–310 (vòng 05) | (City BUILD-UP, Liverpool MID-BLOCK CONTAINMENT) giữ nguyên suốt 11 frame | KHỚP dossier, nâng mức bằng chứng từ 3 frame mẫu lên 11 frame liên tiếp |
+| W2, t=900–905 (vòng 06A) | (Liverpool FINAL-THIRD PROBING, City COMPACT BLOCK) suốt 6 giây, 0 sút, 0 xuyên phá | KHỚP dossier hoàn toàn ở mức cặp state |
+| W7, t=5100–5110 (vòng 06B) | (PROBING, COMPACT BLOCK) chỉ ở 5100–5101; từ 5102: Liverpool POSSESSION RECYCLE (ứng viên, có tranh chấp về ngưỡng với hệ thống — xem §4) + City GOAL-SIDE SHAPE visible, block sát cầu môn = UNKNOWN | Nhãn W7 CHỈ đúng cho thời điểm mẫu, không đúng cho toàn bộ window 5100–5110 |
+| W3, t=1500–1510 (vòng 07A) | (City PROGRESSION, Liverpool SINGLE-SIDE PRESS APPROACH → lùi goal-side), tới mép arc rồi chững, chuỗi bị cắt bởi cutaway HLV ở t≈1509–1510 | KHỚP định tính, TINH CHỈNH: progression dừng TRƯỚC penetration, không phải đợt tấn công hoàn chỉnh |
+| W4, t=2395–2405 (vòng 07B) | Lát rộng: (Liverpool MIDFIELD CARRY, City SINGLE-SIDE TRACKING); lát cận live: (Liverpool BACK-PRESSURE CARRY, City BACK-PRESSURE DEFENDING), giữ bóng qua 5 frame cận, outcome cuối UNKNOWN do cắt cảnh | KHỚP về cơ chế, MÂU THUẪN về danh tính carrier (dossier #11 vs số hai chữ số đầu 2 — xem §4) |
+| W5, t=3000–3005 (vòng 08A) | CHƯA PHÂN LOẠI ĐƯỢC cho cả hai đội (giữa sân, không cầu môn trong frame, bóng + carrier không phân giải chắc); chỉ có ứng viên chase ở a_f0005–a_f0006 (2 frame cùng geometry đỏ-sau/xanh-trước + hướng phải, dưới ngưỡng episode vì bóng không thấy) | KHÔNG KHỚP RÕ với dossier (biên phải + carrier City đều không xác nhận được trong cửa sổ) |
+| W8, t=5395–5405 (vòng 08B) | (Liverpool FINAL-THIRD PROBING, City DEEP COMPACT BLOCK) suốt 11 frame, 0 sút, 0 xuyên phá | KHỚP dossier định tính suốt 11 frame — ca xác nhận độc lập cho DEEP COMPACT BLOCK và ranh giới probing/penetration |
+
+- Pattern xuyên suốt pass 1 (ứng viên, chưa phải luật): đội không cầm bóng có thể giữ nguyên shape mà KHÔNG press trong suốt một window 6–11 giây — Liverpool containment ở W1 (0 lần tiếp cận), City block ở W2 (0 pressing episode), City block 11 frame ở W8 (0 lần step-out tập thể). Press không phải phản ứng mặc định khi đối phương cầm bóng, dù đối phương đã vào tới mép vòng cấm.
+- Pattern thứ hai (ứng viên, chưa phải luật): càng gần cầu môn Liverpool càng dễ xuất hiện ít nhất một lần tiếp cận (W1 giữa sân: 0 lần; vòng 04 rìa vòng cấm: 1 lần rồi tắt; bàn 4 final-third: 1 presser) — nhưng W3 (approach ở giữa sân → mép arc) là counter-example tiềm năng, nên mẫu này CHƯA khóa, cần kiểm chứng thêm.
+- Các state ứng viên mới / được củng cố trong ngày (tất cả đều chưa khóa thành luật): STATIC GOAL-SIDE HOLD (bàn 1), MID-BLOCK CONTAINMENT (W1, được củng cố), COMPACT BLOCK (W2, được củng cố), DEEP COMPACT BLOCK (W8), FINAL-THIRD PROBING (W2/W8, được củng cố), POSSESSION RECYCLE (W7 lát 5102–5110, ứng viên có tranh chấp), GOAL-SIDE RETREAT (vòng 03/04, chỉ là ứng viên mô tả chuyển động lùi, chưa tách khỏi GOAL-SIDE SHAPE), SINGLE-SIDE TRACKING (W4 lát rộng, nhãn mô tả phân biệt tracking với approach, chưa khóa).
+- Liverpool sau thủng lưới (P2-2): chỉ có đúng MỘT ca có dữ liệu — sau bàn 4, kickoff khoảng t≈3630, Liverpool BUILD-UP theo luật restart, tới t≈3720 vẫn cầm bóng giữa sân, City goal-side, không presser City nào trong ~5m nhìn thấy được; switch từ BUILD-UP sang state khác = BLANK do live bị cắt nhiều lần. Sau bàn 1, bàn 2, bàn 3 đều = BLANK (đoạn kết trước kickoff). Không được mượn đợt sau bàn 4 gán sang các bàn khác.
+
+## 3. Điểm còn BLANK — danh sách chốt (thiếu = BLANK, không bịa)
+
+1. **Bàn 2 (t≈2806):** cú sút ở đâu trong vòng cấm, loại sút gì, presser/cover tại thời điểm sút, GK dive hướng nào, có chạm bóng không — tất cả BLANK cho tới khi có clip liên tục / replay quanh t≈2805–2808. Loại hình đưa bóng cuối vào vòng cấm (sệt / bổng / căng ngang / cắt bóng) cũng BLANK.
+2. **Bàn 3 (t≈3155):** tương tự — cú sút, vị trí sút, loại sút, presser/cover tại thời điểm sút, GK dive đều BLANK cho tới khi có clip liên tục / replay quanh t≈3151–3154. Loại hình đưa bóng cuối vào vòng cấm BLANK.
+3. **Bàn 1:** đường bóng tới người sút trước t≈2279 BLANK (wide bắt đầu khi bóng đã ở mép vòng cấm). Bàn 4: đường chuyền trước carry ở t=3576 BLANK (đoạn bắt đầu giữa chừng).
+4. **Scorer ở mức frame-proven:** cả 4 bàn đều KHÔNG frame-proven ở frame sút live. Bàn 1, 2, 4 giữ Haaland HIGH qua celebration; bàn 3 giữ số 42 HIGH-theo-ăn-mừng (xem §4). Không ghi "Haaland sút" hay "SEMENYO sút" như sự thật đã frame-proven.
+5. **P2-2 sau bàn 1, 2, 3:** BLANK hoàn toàn (không kickoff trong đoạn). P2-2 sau bàn 4: switch sau BUILD-UP BLANK; outcome đợt 3676–3720 UNKNOWN (đoạn cắt khi Liverpool vẫn cầm bóng).
+6. **P2-3 (rest defence của City khi City tấn công):** chưa có ca xác nhận nào từ pass 1; mọi số đếm rest defence trong các vòng chỉ tính VISIBLE, ngoài frame = UNKNOWN. Block sâu của City ở W8 là defensive shape, KHÔNG phải rest defence — không được lấy nhầm.
+7. **P2-4 (ngưỡng kích hoạt press thật):** BLANK cho cả hai đội. Chỉ có các điểm âm (trigger đã KHÔNG nổ): bóng đổi vùng ở W1, người lùi sâu nhận bóng ở W1, vào tới mép vòng cấm ở W2, recycle về giữa sân ở W7, cử chỉ giơ tay ở W1/W7/W8 — và các tiền trạng thái approach / tracking / back-pressure chưa thành tắc bóng ở W3/W4. Khoảng cách presser–carrier tính bằng mét BLANK ở 360p/1fps.
+8. **P2-5 (set-piece routine + GK dive/save):** CHƯA QUAN SÁT trong toàn bộ cycle tới nay — không ghi "không tồn tại". Không đoạn nào trong pass 1 cho thấy một set-piece có tổ chức đo chắc được; GK dive chỉ quan sát được ở bàn 1 trong replay, các bàn còn lại đều CHƯA QUAN SÁT ĐƯỢC ở live.
+9. **Từng đường chuyền trong các đoạn BUILD-UP / probing / progression:** BLANK ở mức từng đường (bóng không đọc chắc ở 360p trong frame rộng), trừ bóng dài bay ở W3 t≈1502–1503 (2fps, chỉ thấy bóng bay, ai chuyền / chuyền hay phá = BLANK).
+10. **CROSS là chuyền (class file 61) hay action riêng:** ĐANG CHỜ QUYẾT. Các đường đưa bóng cuối vào vòng cấm ở bàn 2, bàn 3 đều giữ class file 61 = BLANK có chủ đích, không ép vào progression hay final-third. Đây là quyết định thuộc về ba, không phải của vòng chốt này.
+11. **Tỉ số chung cuộc, vị trí giờ nghỉ, phút trận, cánh trái/phải thật của sân, số áo hầu hết cầu thủ trong frame rộng:** tất cả BLANK / UNKNOWN, trừ các ca đọc số áo đã ghi rõ mức độ trong §4.
+12. **Dấu hiệu mệt mỏi cuối trận (tốc độ, walking share, hands-on-hips):** BLANK — dáng thẳng trong frame tĩnh không bằng tốc độ đo được, theo đúng cảnh báo của dossier § W8.
+13. **Mâu thuẫn 3720 (vòng 01 §6):** nhãn CYCLE giữ Liverpool BUILD-UP tại t=3720, một ghi chú giờ 1 trước đó đọc là PROGRESSION — switch và vị trí bóng chính xác vẫn BLANK, cần clip liên tục quanh 3676–3720 để phân xử, không chọn một bên ở đây.
+
+## 4. Điểm mâu thuẫn với thông số hiện có / với dossier — cần ba quyết (không tự quyết thay)
+
+1. **Scorer bàn 3 — dossier UNKNOWN vs frame ăn mừng số 42 SEMENYO (vòng 04, cần ba quyết).** Dossier/CYCLE.md ghi scorer UNKNOWN, "số áo không đọc được — KHÔNG phải dáng Haaland". Frame ăn mừng full-res đọc được số 42 trên quần (f0014) và trên lưng áo (f0017, f0027, f0033, f0035), tên sau lưng đọc được là SEMENYO ở f0027 (rõ nhất, tên + số 42 trong cùng một frame). Xử lý đã thống nhất trong vòng 04 và giữ nguyên ở đây: mức ĂN MỪNG = HIGH (cầu thủ số 42), mức NGƯỜI SÚT TRONG FRAME LIVE = BLANK, chưa frame-proven. Hệ quả: bàn 3 TÁCH KHỎI nhóm "3 bàn Haaland" của P2-1 (nhóm đó chỉ gồm bàn 1, 2, 4). Đề xuất cho ba: cập nhật CYCLE.md từ "scorer UNKNOWN" thành "scorer HIGH (celebration: #42 SEMENYO), chưa frame-proven" — hoặc giữ UNKNOWN nếu ba muốn chuẩn cao hơn (chỉ chấp nhận frame sút). Tới khi ba quyết, file này ghi cả hai mức, không xóa dòng UNKNOWN của dossier.
+2. **L15 bàn 3 — hệ thống đọc kiểm chứng một phần vs chiến thuật đọc THIẾU (vòng 04 §11, giữ nguyên tranh chấp).** Hệ thống đọc f0012 là bóng bay trước cầu môn + f0013 là bóng trong lưới, từ đó ghi L15 kiểm chứng một phần (0 cover ở frame bóng bay, presser tại thời điểm sút BLANK). Chiến thuật phóng to lại vùng cầu môn (check-vong04-f0012-goal.jpg, check-vong04-f0013-goal.jpg) không phân giải chắc được bóng ở cả hai frame, nên giữ L15 = THIẾU và ghi cách đọc hệ thống là "chưa được xác nhận", không phải đã bác bỏ. Hai bên đồng ý: tiếp xúc sút không phân giải chắc, presser tại thời điểm sút BLANK, không được gán số của frame bóng bay thành số tại thời điểm sút. Cần clip liên tục quanh 3151–3154 hoặc replay mới phân xử.
+3. **Cử chỉ giơ tay t≈5110, W7 — dossier ghi Liverpool vs frame cho thấy City (vòng 06 §8.1, hai bên độc lập cùng đọc ngược dossier).** Dossier ghi cầu thủ Liverpool giang tay ở t=5110. Frame b_f0011 (t≈5110) cho thấy cầu thủ giơ tay rõ nhất là cầu thủ City áo xanh nhạt ở phía phải frame, cùng dáng tay đã có ở b_f0010; cử chỉ đỏ ở b_f0003 là t≈5102, vị trí khác. Cả vòng chiến thuật và vòng hệ thống đều độc lập đọc ra màu áo xanh ở điểm này. Kết luận giữ nguyên: claim "Liverpool giang tay ở t=5110" = CHƯA ĐƯỢC XÁC NHẬN, có bằng chứng ngược ở mức màu áo. Cần ba / pass 2 quyết cách xử lý dossier (sửa thành City, giữ Liverpool kèm ghi chú "chưa phân xử", hay ghi cả hai cử chỉ).
+4. **Phạm vi nhãn W7 (vòng 06 §8.2).** Nhãn (PROBING, COMPACT BLOCK) chỉ đúng cho thời điểm mẫu t≈5100–5101; từ t≈5102 vùng bóng đã về giữa sân và block sát cầu môn của City ra ngoài frame. Giữ nhãn cho cả window 5100–5110 là mở rộng quá dữ liệu. Vòng chốt này giữ cách ghi hai lát cắt của vòng 06, không ghi một cặp state duy nhất cho cả window.
+5. **State đoạn B vòng 06 — hệ thống CHƯA PHÂN LOẠI ĐƯỢC vs chiến thuật POSSESSION RECYCLE (ứng viên, tranh chấp về ngưỡng).** Hai bên đồng ý dữ liệu gốc (bóng không phân giải chắc, không sút, không cầu môn hoàn chỉnh trong frame từ b_f0002 trở đi). Khác nhau ở ngưỡng suy luận: hệ thống dừng ở BLANK khi bóng không đọc được; chiến thuật cho phép ứng viên state ở mức tin cậy trung bình, suy từ việc các áo đỏ chiếm đa số visible quanh vùng bóng + hướng di chuyển của vùng bóng từ final-third về giữa sân + dossier. Vì vậy POSSESSION RECYCLE phải được đọc là ứng viên có tranh chấp về ngưỡng, không phải consensus hai bên. Điểm phụ: crop b01 cho thấy vạch vòng cấm + vòng cung ở góc phải-trên b_f0001 (không có cột gôn trong frame) — mép vòng cấm CÓ trong frame ở b_f0001, nên câu "chỉ thấy giữa sân" của hệ thống cho frame đó là chưa đủ.
+6. **Số áo carrier W4 — dossier #11 vs frame cận số hai chữ số đầu 2 (vòng 07 §8.1, cần ba quyết).** Dossier ghi carrier tóc vàng là Liverpool #11. Frame cận: quần ở b_f0004 đọc "22" (chiến thuật), lưng ở b_f0008 đọc "22" (chiến thuật) nhưng "23" (hệ thống, cùng frame). Điểm CHẮC: số có hai chữ số, bắt đầu bằng 2 — mâu thuẫn với #11 ở mức số chữ số + chữ số đầu, bất kể chữ số thứ hai là 2 hay 3. Điểm CHƯA GIẢI: chữ số thứ hai là 2 hay 3 — ở 360p là MƠ HỒ, không chọn một bên. Mọi chỗ dùng carrier này phải ghi "Liverpool carrier tóc vàng, số hai chữ số đầu 2 (2x, chữ số thứ hai chưa phân xử)", không ghi "#11", không ghi "22" hay "23" như số đã chốt. Learning L4/L9 dùng W4 (cơ chế back-pressure) KHÔNG bị ảnh hưởng — chỉ những chỗ dùng "#11" làm khóa nối (gộp với cầu thủ #11 khác, tra thông số #11) mới phải dừng lại.
+7. **Hậu vệ đoạn B vòng 07 — bổ sung 2fps, không phải mâu thuẫn dữ liệu (vòng 07 §8.2).** Hệ thống ở 1fps giữ hậu vệ ở mức "số áo không đọc được" và tách riêng card cutaway "KHUSANOV 45" — đúng ở mức 1fps. Chiến thuật bổ sung frame 2fps b2_007 (cùng thời điểm b_f0004): quần "45" ở hậu vệ bên trái carrier, khớp lưng áo "KHUSANOV 45" ở cutaway ngay sau (b_f0009). Vì vậy vòng chốt này ghi hậu vệ press chính = City #45, lưng áo KHUSANOV, độ tin cậy cao (không phải frame-proven tuyệt đối), và đề nghị vòng hệ thống sau ghi theo mức mới này thay vì giữ mức "không đọc được". Cầu thủ xanh thứ hai ở phía sau-phải f0004 vẫn là số áo không đọc được, không gộp vào #45.
+8. **W5 — dossier vs cửa sổ 3000–3005 (vòng 08).** Dossier ghi bóng ở biên phải, cầu thủ đỏ sprint từ phía sau-trái đuổi theo cầu thủ City mang bóng. Frame vòng 08 chỉ có khu vực vòng tròn giữa sân, không biên dọc hay cầu môn nào để xác nhận "biên phải"; bóng + carrier không phân giải chắc ở bất kỳ frame nào; tư thế giống chase chỉ ở 2/6 frame cuối. Vì vậy W5 ở cửa sổ này = KHÔNG KHỚP RÕ, chuyển pool kiểm chứng bằng clip liên tục — không kết luận dossier sai (dossier W5 vốn đã tự ghi "chưa rõ ai cầm bóng").
+9. **W3 — tinh chỉnh, không bác bỏ (vòng 07 §8.3).** Nhãn W3 ghi là "progression tới mép arc, dừng trước penetration, chuỗi bị cắt ở t≈1508", không phải "progression hoàn chỉnh tới final-third penetration". Hệ thống đã ghi đúng như vậy, chiến thuật khớp ở điểm này.
+10. **Các mâu thuẫn đã được gỡ TRONG vòng (không còn mở, ghi lại để khỏi đào lại):** (a) vòng 03: bản nháp chiến thuật đọc GK set thấp ở f0015–f0016 thành dive + dứt điểm cột xa — đã rút lại sau crop thủ môn, bản chính thức ghi bàn 2 là lỗ hổng dữ liệu; (b) vòng 03: bản nháp đọc #42/DOKU ở frame ăn mừng bàn 2 — đã rút lại vì không đủ chắc ở 360p, không áp dụng lại cho vòng 04 (vòng 04 đạt chuẩn đọc nhiều frame full-res); (c) vòng 06: hệ thống ghi hình áo xanh lá gần cầu môn đoạn A là "chưa xác nhận là GK" — chiến thuật sửa theo hướng hệ thống ở a_f0004 (cầu thủ thấp sát đất, nguyên nhân UNKNOWN) và giữ GK đoạn A ở mức vị trí + màu áo, chưa đọc số áo.
+
+## 5. Pass 2 — trạng thái cuối ngày
+
+| Hạng mục pass 2 | Trạng thái lúc 17:36 |
+|---|---|
+| P2-1: So sánh 3 bàn Haaland | ĐÃ XONG file (tactics-pass2-P2-1.md), ☐ Not done — kết quả ở §2.1; bàn 3 đã tách nhóm |
+| P2-2: Liverpool BUILD-UP sau khi thủng lưới | CHƯA LÀM — chỉ có dữ liệu bàn 4 (kickoff t≈3630 → BUILD-UP tới 3720, switch BLANK); bàn 1, 2, 3 = BLANK; cần mở rộng đoạn ra sau 2320 / 2830 / 3180 bằng clip liên tục |
+| P2-3: Rest defence của City qua cả 4 bàn + các chance (peak 1380, 2180, 4030) | CHƯA LÀM — chưa có ca xác nhận nào từ pass 1; peak 1380 / 2180 / 4030 chưa được mổ trong cycle này |
+| P2-4: Catalog pressing trigger | CHƯA LÀM thành catalog — chỉ có nguyên liệu: các điểm âm và tiền trạng thái ở §2.2 và §3.7; cần tổng hợp riêng, không gộp approach / tracking / back-pressure thành "press" |
+| P2-5: Set-piece routine + GK dive/save kiểm chứng lại bằng clip liên tục | CHƯA LÀM — vẫn giữ "chưa quan sát", không ghi "không tồn tại"; cần clip liên tục quanh các bàn và quanh 2260–2285 (câu hỏi set-piece vs bóng sống ở bàn 1) |
+
+- Các quyết định đang chờ ba (không vòng nào tự quyết thay): (1) scorer bàn 3 cập nhật CYCLE.md hay giữ UNKNOWN; (2) CROSS là chuyền hay action riêng; (3) cử chỉ t=5110 xử lý dossier ra sao; (4) số áo carrier W4 ghi 2x hay chờ clip phân xử; (5) POSSESSION RECYCLE và STATIC GOAL-SIDE HOLD có đưa vào catalog không; (6) nhãn W7 thu hẹp thành thời điểm mẫu hay tách hai lát cắt; (7) có mở clip liên tục cho bàn 2 (2805–2808), bàn 3 (3151–3154), W5, và đợt sau bàn 1/2/3 hay không.
+
+## 6. Cổng và trạng thái deliverable
+
+- ☐ Not done — toàn bộ phần chiến thuật của cycle này. Lý do đủ cả ba: chưa đủ LAP-10X (mỗi vòng mới 1 lần làm, chưa có vòng lặp đối chiếu ref nào được ghi thành file vòng lặp), chưa có audit theo vòng (không có cặp audit_N → fixReport_N nào), chưa có QC độc lập (người viết vòng cũng là người chốt, không có vai trò QC riêng ký duyệt). Không ghi green_bug_free ở bất kỳ đâu trong file này.
+- Không thanh toán, không đăng công khai, không gửi tin ra ngoài, không xóa vĩnh viễn, không deploy production trong lần chốt này. Không sửa engine, không sửa UI, không làm thay phần thông số của chat Hệ thống.
+- Không có vòng mới nào được làm sau 17:36 trong lần chạy này. Mọi việc còn mở ở §3, §4, §5 chuyển cho ba quyết hoặc cho một cycle / lần chạy mới do ba ra lệnh, không tự nối dài trong im lặng.
+- Lưu ý về cron (đọc từ danh sách cron lúc chốt, không tự tắt): cron giờ chiến thuật `soccer-city-liv-tactics-hourly` VẪN ĐANG BẬT (enabled=true), và cron tổng `soccer-city-liv-8h-hourly` cũng VẪN ĐANG BẬT (enabled=true). Lần chạy chốt này không tự tắt hai cron đó — cần ba tắt thủ công (hoặc ra lệnh rõ cho một lần chạy có quyền tắt) để không chạy thêm giờ nào nữa. Cron chốt lần này (`soccer-city-liv-tactics-final`) là runonce lúc 17:36 nên tự hết, không cần tắt.
+
+## 7. Bằng chứng và file tham chiếu
+
+- File chốt này: `~/workspace/SoccerAnalystAI/cycles/cycle-city-liv-8h-2026-11-03/tactics/tactics-closing-2026-11-03.md` (file mới, không ghi đè file cũ).
+- Kế hoạch cycle: `~/workspace/SoccerAnalystAI/cycles/cycle-city-liv-8h-2026-11-03/CYCLE.md` — lưu ý: CYCLE.md hiện vẫn ghi tiến trình tới vòng 03 và "Vòng 4–8 cron mỗi giờ + pass 2 tới ~17:36" chưa cập nhật, trong khi INDEX.md đã cập nhật tới vòng 08 + P2-1. CYCLE.md cần được cập nhật ở lần chạy sau (không phải việc của file chốt chiến thuật này, và file này không tự sửa CYCLE.md).
+- Index cycle: `~/workspace/SoccerAnalystAI/cycles/cycle-city-liv-8h-2026-11-03/INDEX.md` (đã cập nhật tới vòng 08 chiến thuật + P2-1; dòng tổng file 32 chỉ tính phía hệ thống, chưa tính 25 file chiến thuật).
+- Toàn bộ file chiến thuật: `tactics/tactics-vong-0{1..8}.md`, `tactics/tactics-vong-0{1..8}-players.md`, `tactics/tactics-vong-0{1..8}-events.md`, `tactics/tactics-pass2-P2-1.md` trong cùng thư mục cycle.
+- Frame và crop tham chiếu chính: `tactics/frames-vong01/` … `tactics/frames-vong08/`, `tactics/frames-vong07-hi/` (2fps kiểm chứng vòng 07), các sheet `tactics/sheet-*.jpg`, crop cầu môn/thủ môn vòng 03–04, crop cử chỉ vòng 06, crop carrier/hậu vệ vòng 07.

@@ -1,0 +1,60 @@
+{
+  "window": [
+    13000,
+    13500
+  ],
+  "frames": 201,
+  "ballNull": 136,
+  "moveBandPct": {
+    "stand": 0.068,
+    "low": 0.504,
+    "mid": 0.418,
+    "high": 0.01
+  },
+  "moveSamples": 4422,
+  "passes": [
+    {
+      "kickGSR": 13024,
+      "recvGSR": 13041,
+      "passer": "LEFT_16",
+      "recv": "LEFT_18",
+      "kickFrameIdx": 10,
+      "recvFrameIdx": 16,
+      "kickDist": 9.3,
+      "recvDisp": 0.7,
+      "flight": 0.68,
+      "recvSpeed": 1,
+      "nearOpp": 3.6,
+      "recvSpeedAtRecv": 1.3
+    },
+    {
+      "kickGSR": 13065,
+      "recvGSR": 13084,
+      "passer": "LEFT_18",
+      "recv": "LEFT_7",
+      "kickFrameIdx": 26,
+      "recvFrameIdx": 34,
+      "kickDist": 12.4,
+      "recvDisp": 2.1,
+      "flight": 0.76,
+      "recvSpeed": 2.76,
+      "nearOpp": 4,
+      "recvSpeedAtRecv": 1.3
+    },
+    {
+      "kickGSR": 13084,
+      "recvGSR": 13112,
+      "passer": "LEFT_7",
+      "recv": "LEFT_9",
+      "kickFrameIdx": 34,
+      "recvFrameIdx": 45,
+      "kickDist": 11,
+      "recvDisp": 4.4,
+      "flight": 1.12,
+      "recvSpeed": 3.94,
+      "nearOpp": 3.4,
+      "recvSpeedAtRecv": 2.61
+    }
+  ],
+  "excluded": []
+}

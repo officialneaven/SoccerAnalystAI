@@ -1,0 +1,92 @@
+{
+  "window": [
+    12000,
+    12500
+  ],
+  "frames": 201,
+  "ballNull": 0,
+  "moveBandPct": {
+    "stand": 0.069,
+    "low": 0.424,
+    "mid": 0.467,
+    "high": 0.04
+  },
+  "moveSamples": 4422,
+  "passes": [
+    {
+      "kickGSR": 12037,
+      "recvGSR": 12106,
+      "passer": "RIGHT_29",
+      "recv": "RIGHT_40",
+      "kickFrameIdx": 15,
+      "recvFrameIdx": 42,
+      "kickDist": 20.9,
+      "recvDisp": 5,
+      "flight": 2.76,
+      "recvSpeed": 1.81,
+      "nearOpp": 5.2,
+      "recvSpeedAtRecv": 1.79
+    },
+    {
+      "kickGSR": 12136,
+      "recvGSR": 12166,
+      "passer": "LEFT_27",
+      "recv": "LEFT_7",
+      "kickFrameIdx": 54,
+      "recvFrameIdx": 66,
+      "kickDist": 9.1,
+      "recvDisp": 3.6,
+      "flight": 1.2,
+      "recvSpeed": 2.97,
+      "nearOpp": 2.7,
+      "recvSpeedAtRecv": 2.83
+    },
+    {
+      "kickGSR": 12180,
+      "recvGSR": 12302,
+      "passer": "LEFT_7",
+      "recv": "LEFT_27",
+      "kickFrameIdx": 72,
+      "recvFrameIdx": 121,
+      "kickDist": 8.8,
+      "recvDisp": 17.9,
+      "flight": 4.88,
+      "recvSpeed": 3.66,
+      "nearOpp": 2.9,
+      "recvSpeedAtRecv": 2.19
+    },
+    {
+      "kickGSR": 12368,
+      "recvGSR": 12404,
+      "passer": "LEFT_49",
+      "recv": "LEFT_27",
+      "kickFrameIdx": 147,
+      "recvFrameIdx": 162,
+      "kickDist": 7.4,
+      "recvDisp": 1.7,
+      "flight": 1.44,
+      "recvSpeed": 1.19,
+      "nearOpp": 8.1,
+      "recvSpeedAtRecv": 1.09
+    },
+    {
+      "kickGSR": 12444,
+      "recvGSR": 12467,
+      "passer": "LEFT_27",
+      "recv": "LEFT_7",
+      "kickFrameIdx": 178,
+      "recvFrameIdx": 187,
+      "kickDist": 10,
+      "recvDisp": 1.3,
+      "flight": 0.92,
+      "recvSpeed": 1.36,
+      "nearOpp": 1.7,
+      "recvSpeedAtRecv": 4.39
+    }
+  ],
+  "excluded": [
+    "12019 CROSS LEFT_36 excluded: PASS label only",
+    "12106 PASS RIGHT_40 excluded: next BAS actor is opposite team (turnover), receiver not identified by method",
+    "12467 PASS LEFT_7 excluded: no next BAS event inside window"
+  ]
+}

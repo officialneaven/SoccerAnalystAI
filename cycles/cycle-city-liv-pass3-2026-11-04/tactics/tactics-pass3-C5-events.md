@@ -1,0 +1,25 @@
+# Chiến thuật pass 3 — C5: Events (3676–3720) — góc chiến thuật
+
+- ☐ Not done — chỉ hạng mục chiến thuật C5, chưa qua LAP-10X, chưa qua audit theo vòng, chưa qua QC độc lập, không ghi green_bug_free.
+- 1 dòng/event. Class chuyền (file 61) và flag (file 54) chỉ ghi khi có đủ căn cứ; thiếu kỳ vọng kèm theo hoặc thiếu start/end thì ghi BLANK kèm lý do, không tự gán. Thiếu = BLANK, không bịa, không 0/proxy.
+- Không có event bàn thắng, sút, hay chuyền hoàn chỉnh nào phân giải được trong cửa sổ này ở 360p. Mọi mốc là thời gian video, KHÔNG quy phút trận. Tỉ số chung cuộc UNKNOWN, phút trận UNKNOWN.
+- Cutaway khán đài và cắt broadcast KHÔNG phải event bóng đá — ghi riêng để khỏi nhầm thành switch hay event.
+
+| # | Thời gian video (danh nghĩa, ±1s) | Event chiến thuật (chỉ điều thấy) | Class / Flag / Đọc chiến thuật |
+|---|---|---|---|
+| E01 | 3676,0 | Cửa sổ mở ra trong pha final-third: vòng tròn giữa sân ở mép trái frame, vòng cấm phải ở mép phải; đỏ dàn cao, xanh nhạt goal-side | Class chuyền: BLANK (không có đường chuyền nào phân giải được start/end). Flag: BLANK (không có kỳ vọng kèm theo). Đọc chiến thuật: final-third presence, chưa phải progression event đã chứng minh (entry event nằm trước 3676, ngoài cửa sổ) |
+| E02 | 3679,5–3683,5 | Cầu môn phía phải vào frame (góc trên-phải); play vẫn ở final-third, đỏ tiếp tục dàn cao, xanh nhạt tiếp tục goal-side | Class: BLANK. Flag: BLANK. Vùng bóng: final-third / rìa vòng cấm phải (cầu môn phải) |
+| E03 | 3687,5 | **Bóng lỏng phân giải được**: chấm bóng trắng trong khoảng trống giữa một áo đỏ và một áo xanh nhạt ở khu vực arc, không ở chân cầu thủ nào; một áo xanh nhạt ở tư thế thấp gần bóng | Class: BLANK (không phân giải được đây là đường chuyền đang bay, bóng bật ra sau tranh chấp, hay bóng lỏng — không gán transition / escape / build-up / circulation / progression / final-third, và không gán CROSS). Flag: BLANK. Bóng: CÓ phân giải (vị trí: arc / rìa vòng cấm phải). Đọc chiến thuật: điểm tranh chấp bóng lỏng ở rìa vòng cấm, không phải đường chuyền cuối đã chứng minh |
+| E04 | 3690,5–3694,8 | Cụm cầu thủ hai đội trong/vanh vòng cấm phải; GK xanh lá ở vạch cầu môn phải; không thấy bóng trong lưới, không thấy ăn mừng trên sân, không thấy dive của GK | Class: BLANK. Flag: BLANK. Outcome cuối pha: BLANK (pha bị cắt trước khi outcome quan sát được). Đọc chiến thuật: shape tấn công vs shape phòng thủ cầu môn phải ở mức cao nhất của cửa sổ — nhưng không có sút, chuyền cuối, hay phá bóng nào phân giải được để chốt outcome |
+| E05 | 3694,8 → 3695,0 | **Cắt broadcast**: frame live cuối (`cutout_010`, 3694,8) → frame khán đài đầu (`cutout_011`, 3695,0) | Không phải event bóng đá, không gán class/flag, không phải switch state. Live state sau điểm này = BLANK |
+| E06 | 3695,0–3711,8 | Cutaway khán đài liên tục (~16,8s): khán đài đứng, từ ~3705 có CĐV áo xanh nhạt ôm nhau/giơ tay | Không phải event bóng đá, không gán class/flag, không suy ra bàn thắng, switch, hay lý do chuyển phase từ khán đài. Mọi live state trong khoảng này = BLANK |
+| E07 | 3711,8 → 3712,0 | **Trở lại live**: frame khán đài cuối (`cutin_010`, 3711,8) → frame live đầu (`cutin_011`, 3712,0), giữa sân, hai đội dàn đều | Không phải switch state quan sát được (chỉ là trở lại live sau cắt); class/flag: BLANK. Vùng bóng: giữa sân (bóng không phân giải chắc). Không ghi switch tại 3712,0 |
+| E08 | 3712,0–3722,0 | Live giữa sân liên tục: vòng tròn giữa sân đi từ mép phải sang mép trái frame theo pan camera; không cầu môn, không vòng cấm, không duel sát người, không pressing sprint quan sát được | Class: BLANK (không có đường chuyền nào phân giải được start/end). Flag: BLANK. Vùng bóng: giữa sân. Đọc chiến thuật: lát giữa sân ổn định, không switch nào quan sát được trong live này |
+| E09 | **3720,0** | **Mốc phân xử**: frame `end_006` — giữa sân, hai đội dàn đều, không pressing sprint, không duel sát người; bóng không phân giải chắc | Class tại 3720: BLANK. Flag: BLANK. Carrier tại 3720: BLANK. Nhãn phase tại 3720: không chốt trong file này — lãnh thổ/shape ủng hộ BUILD-UP hơn PROGRESSION, nhưng BUILD-UP vẫn phụ thuộc attribution dossier vì possession BLANK; quyết cuối thuộc về ba (xem `tactics-pass3-C5.md` §1/§6) |
+
+## Ghi chú về các event KHÔNG có trong cửa sổ (góc chiến thuật)
+
+- Không có kickoff, ném biên, phát bóng, phạt góc, sút, hay bàn thắng nào quan sát được trong 3676–3720 (kickoff ~3630 nằm trước cửa sổ; restart tiếp theo — nếu có trong lúc cắt — không quan sát được).
+- Không có event pressing nào đủ chuẩn ghi (không có presser lao ra + thu hẹp khoảng cách đo được trong frame; chỉ có "không pressing quan sát được" ở L4 và "không presser lao ra khỏi shape" ở L1–L3). Pressing count = BLANK, không phải 0 — ngoài frame có thể có.
+- Không có switch state nào quan sát được trong live (xem `tactics-pass3-C5.md` §3): thay đổi final-third → giữa sân duy nhất nằm trong khoảng cắt, nên giây switch + vị trí bóng lúc switch + lý do chuyển phase đều BLANK.
+- Không có đường chuyền nào đủ để gán class file 61, và không có event nào đủ để gán flag file 54 — xem `tactics-pass3-C5-params.md` §1.

@@ -1,0 +1,194 @@
+// Off-ball runs (cycle-offball-implement 2026-11-03, design M1–M4).
+// Pure helpers for the run-vector system: a run is a DIRECTION, not a
+// point. The movement target is re-issued ahead of the player every
+// tick (see runTarget), so a runner never arrives-and-stops at a
+// static point — the mechanism that produced engine stand 45.0% vs
+// real 7.5% (cycle-video-compare) and receiver-static 59.4% vs real
+// 17.1%. All constants below are PROVISIONAL per the design doc §6
+// (sources cited there); none is a measured real-football law.
+//
+// This module owns ONLY run geometry. Role assignment stays in
+// team-roles.ts, movement execution in sim.ts, pass scoring in
+// pass.ts. Nothing here reads sim state.
+
+export const RUN_CAP_M1_M = 10; // M1 run distance cap (design §6 PROVISIONAL)
+export const RUN_CAP_M2_M = 3; // M2 pre-pass run cap, inside the 2–5m band (design §6 PROVISIONAL, choice documented in CYCLE.md)
+export const RUN_HORIZON_M = 10; // movement target = position + dir × horizon, re-issued every tick
+export const LANE_RAY_M = 5; // lane-clear ray length (design: 5m corridor PROVISIONAL)
+export const LANE_HALF_WIDTH_M = 2.5; // lane-clear half width (design PROVISIONAL)
+export const EDGE_REFLECT_M = 2; // reflect a run direction component within 2m of a pitch edge
+export const M2_PRESS_DIST_M = 2; // M2 exclusion: pressed closer than this with no lane (design PROVISIONAL)
+export const M1_SPRINT_PACE = 14; // M1 sprint gate (design §6 PROVISIONAL)
+export const M2_TOP_K = 3; // anticipation store size (design §6 PROVISIONAL)
+
+export type RunRole = "Attack" | "Progress" | "BuildUp";
+
+/** Unit attack direction for a side: home attacks +x, away attacks −x. */
+export function attackDir(side: "home" | "away"): number {
+  return side === "home" ? 1 : -1;
+}
+
+/** Attack-frame coordinate (same convention as sim decide()). */
+export function attackCoord(side: "home" | "away", x: number, pitchLength: number): number {
+  return side === "home" ? x : pitchLength - x;
+}
+
+/**
+ * Vong-08 shift as a pure function (kept verbatim): target + 25% of the
+ * carrier-target vector, capped at 6 m from the anchor. Under the M3
+ * mapping this feeds BuildUp run direction + fallback drift only —
+ * Attack/Progress run directions never use it.
+ */
+export function shiftedReference(
+  ax: number,
+  ay: number,
+  tx: number,
+  ty: number,
+  carrierX: number,
+  carrierY: number,
+): [number, number] {
+  const sx = tx + 0.25 * (carrierX - tx);
+  const sy = ty + 0.25 * (carrierY - ty);
+  const sd = Math.hypot(sx - ax, sy - ay);
+  if (sd > 6) {
+    return [ax + ((sx - ax) * 6) / sd, ay + ((sy - ay) * 6) / sd];
+  }
+  return [sx, sy];
+}
+
+function norm(dx: number, dy: number): [number, number] {
+  const len = Math.hypot(dx, dy);
+  if (len < 1e-9) return [0, 0];
+  return [dx / len, dy / len];
+}
+
+/**
+ * M1 run direction by assigned team role.
+ * - Attack: straight toward the opponent goal (goal direction).
+ * - Progress: upfield + diagonal to the nearest touchline.
+ * - BuildUp: along the carrier→shifted-reference axis (support angle
+ *   that moves with the carrier via the M3 shift); if that axis is
+ *   degenerate (<1 m) or the player is already within 5 m of the
+ *   carrier, drift laterally to the nearest touchline instead so the
+ *   run never crowds the carrier (design: keep ≥5 m).
+ * Roles outside Attack/Progress/BuildUp return [0, 0] (no run).
+ */
+export function m1Direction(
+  role: string | null,
+  side: "home" | "away",
+  px: number,
+  py: number,
+  carrierX: number,
+  carrierY: number,
+  shiftedRefX: number,
+  shiftedRefY: number,
+  pitchWidth: number,
+): [number, number] {
+  const dir = attackDir(side);
+  const flank = py < pitchWidth / 2 ? -1 : 1;
+  if (role === "Attack") return [dir, 0];
+  if (role === "Progress") return norm(dir, flank);
+  if (role === "BuildUp") {
+    const vx = shiftedRefX - carrierX;
+    const vy = shiftedRefY - carrierY;
+    const distToCarrier = Math.hypot(px - carrierX, py - carrierY);
+    if (Math.hypot(vx, vy) < 1 || distToCarrier < 5) return [0, flank];
+    return norm(vx, vy);
+  }
+  return [0, 0];
+}
+
+/**
+ * M2 pre-pass run direction: away from the nearest defender + toward
+ * goal-side space. Returns [0, 0] when there is no meaningful
+ * direction (defender on top of the player).
+ */
+export function m2Direction(
+  side: "home" | "away",
+  px: number,
+  py: number,
+  nearestOppX: number | null,
+  nearestOppY: number | null,
+): [number, number] {
+  const dir = attackDir(side);
+  if (nearestOppX === null || nearestOppY === null) return [dir, 0];
+  const awayX = px - nearestOppX;
+  const awayY = py - nearestOppY;
+  // Blend: mostly away from the defender, partly goal-side.
+  return norm(awayX + dir * 0.5, awayY);
+}
+
+/**
+ * Second-last defender in the attacking side's frame, mirroring the
+ * decide() offside computation: the given players are ALREADY the
+ * opponents of `side` (callers filter first); their attack coords,
+ * sorted descending, second element (0 when fewer than two).
+ */
+export function secondLastAttackX(
+  opponents: { x: number }[],
+  side: "home" | "away",
+  pitchLength: number,
+): number {
+  const frames = opponents
+    .map((o) => attackCoord(side, o.x, pitchLength))
+    .sort((a, b) => b - a);
+  return frames[1] ?? 0;
+}
+
+/**
+ * Lane check (design PROVISIONAL corridor): true when no opponent
+ * sits within LANE_RAY_M ahead along the direction and within
+ * LANE_HALF_WIDTH_M perpendicular of it.
+ */
+export function laneClear(
+  opponents: { x: number; y: number }[],
+  px: number,
+  py: number,
+  dirX: number,
+  dirY: number,
+): boolean {
+  for (const o of opponents) {
+    const rx = o.x - px;
+    const ry = o.y - py;
+    const t = rx * dirX + ry * dirY; // projection along the run ray
+    if (t <= 0 || t >= LANE_RAY_M) continue;
+    const perp = Math.abs(rx * -dirY + ry * dirX);
+    if (perp < LANE_HALF_WIDTH_M) return false;
+  }
+  return true;
+}
+
+/**
+ * Edge reflection: flip a direction component that points out of the
+ * pitch while the player is within EDGE_REFLECT_M of that edge, so a
+ * run target never coincides with the player's position (which would
+ * read as standing still).
+ */
+export function reflectAtEdge(
+  px: number,
+  py: number,
+  dirX: number,
+  dirY: number,
+  pitchLength: number,
+  pitchWidth: number,
+): [number, number] {
+  let dx = dirX;
+  let dy = dirY;
+  if ((px + dx * EDGE_REFLECT_M < 0 || px + dx * EDGE_REFLECT_M > pitchLength) && dx !== 0) dx = -dx;
+  if ((py + dy * EDGE_REFLECT_M < 0 || py + dy * EDGE_REFLECT_M > pitchWidth) && dy !== 0) dy = -dy;
+  return [dx, dy];
+}
+
+/** Movement target for a run: position + direction × horizon, clamped to the pitch. */
+export function runTarget(
+  px: number,
+  py: number,
+  dirX: number,
+  dirY: number,
+  pitchLength: number,
+  pitchWidth: number,
+): [number, number] {
+  const tx = Math.min(Math.max(px + dirX * RUN_HORIZON_M, 0), pitchLength);
+  const ty = Math.min(Math.max(py + dirY * RUN_HORIZON_M, 0), pitchWidth);
+  return [tx, ty];
+}

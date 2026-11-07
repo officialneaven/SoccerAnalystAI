@@ -1,0 +1,67 @@
+{
+  "seeds": [
+    42,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "totalPass": 8248,
+  "totalPassFail": 2551,
+  "passesAnalyzed": 8248,
+  "kickDist": {
+    "n": 8248,
+    "mean": 25.63,
+    "median": 23.6,
+    "p10": 11.6,
+    "p90": 38.6
+  },
+  "passDist": {
+    "n": 8248,
+    "mean": 25.79,
+    "median": 23.6,
+    "p10": 10.2,
+    "p90": 39.5
+  },
+  "recvDisp": {
+    "n": 8248,
+    "mean": 1.19,
+    "median": 0,
+    "p10": 0,
+    "p90": 3.8
+  },
+  "recvSpeed": {
+    "n": 8248,
+    "mean": 0.96,
+    "median": 0,
+    "p10": 0,
+    "p90": 3.34
+  },
+  "nearOpp": {
+    "n": 8248,
+    "mean": 11.02,
+    "median": 12.2,
+    "p10": 3,
+    "p90": 18.7
+  },
+  "fracRecvStatic": 0.601,
+  "fracRecvTight": 0.1,
+  "moveBandPct": {
+    "stand": 0.459,
+    "low": 0.228,
+    "mid": 0.287,
+    "high": 0.025
+  },
+  "moveSamples": 1188000,
+  "phaseCount": {
+    "attacking_transition": 15567,
+    "organised_attack": 29877,
+    "progression": 7809,
+    "build_up": 767
+  }
+}
