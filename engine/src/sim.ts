@@ -1952,6 +1952,12 @@ export class Sim {
       if (this.carrier && p.side !== this.carrier.side && p.input.position !== "GK" &&
         !(this.restartRestriction && this.carrier === this.restartRestriction.taker)) {
         const d = dist(p.x, p.y, this.carrier.x, this.carrier.y);
+        // P1-HOLD §4(a): ball-following line shift — the line drops
+        // toward its own goal as the ball nears it, pushes up as the
+        // ball goes far. Applied to the Holding Line / Guarding /
+        // Covering anchor targets below (not to Jockeying/Pressing/
+        // Marking, which track a live man/ball).
+        const [lineSx, lineSy] = this.lineShift(p, ay);
         // Group 2: press radius grows with pressIntensity: 15-35 m.
         const pressRadius = 15 + this.instructions(p.side).pressIntensity * 20;
         // Holding Line (Stage D): the back line does NOT chase.
@@ -2011,18 +2017,20 @@ export class Sim {
               if (isBackLine && backLineEngaged[p.side]) {
                 // Covering: a fellow back-line defender presses,
                 // so drop 2 m toward own goal to cover the space
-                // behind the press.
-                tx = ax - dir * 2;
-                ty = ay;
+                // behind the press. P1-HOLD §4(a): the line shift
+                // adds on top of the covering offset, it does not
+                // replace it.
+                tx = ax + lineSx - dir * 2;
+                ty = ay + lineSy;
                 p.defState = "Covering";
               } else if (isBackLine) {
-                tx = ax;
-                ty = ay;
+                tx = ax + lineSx;
+                ty = ay + lineSy;
                 p.defState = "Holding Line";
               } else {
                 // DM guarding its zone (Stage E Guarding).
-                tx = ax;
-                ty = ay;
+                tx = ax + lineSx;
+                ty = ay + lineSy;
                 p.defState = "Guarding";
               }
               p.markTarget = null;
@@ -2036,8 +2044,9 @@ export class Sim {
           } else {
             // Defensive fallback (unreachable in 11v11 — the
             // opponent always fields attackers — but never crash).
-            tx = ax;
-            ty = ay;
+            // P1-HOLD §4(a): line shift applies here too.
+            tx = ax + lineSx;
+            ty = ay + lineSy;
             p.defState = isBackLine ? "Holding Line" : "Guarding";
             p.markTarget = null;
           }
@@ -2142,8 +2151,14 @@ export class Sim {
       if (p.input.position === "GK") {
         const dangerSide: TeamSide = p.side === "home" ? "away" : "home";
         const dangerAttack = this.attackX(dangerSide, this.ballX);
+        // P1-HOLD §4(b): set-position depth — the GK comes off the
+        // line to cut the shooting angle as danger grows (0 m at
+        // dangerAttack <= 73, 1.5 m at 110), capped at 3.0 m so the
+        // mouth stays covered (reach ~3.3 m).
+        const gkDepth = 1.5 * clamp((dangerAttack - 73) / 37, 0, 1);
+        const gkLineX = p.side === "home" ? 1.5 + gkDepth : PITCH_LENGTH - 1.5 - gkDepth;
         if (dangerAttack > 73) {
-          tx = p.side === "home" ? 1.5 : PITCH_LENGTH - 1.5;
+          tx = gkLineX;
           ty = clamp(this.ballY, 30, 38);
         }
         const f = this.flight;
@@ -2186,13 +2201,14 @@ export class Sim {
         }
         // AMEND-D §3.4 sweep drift (fallthrough): no danger, no
         // shot — the GK shuffles sideways with the ball instead of
-        // standing dead-centre at the anchor. tx stays at the
-        // adjusted anchor x (never pulled off the line); ty moves
+        // standing dead-centre at the anchor. P1-HOLD §4(b): tx is
+        // now the set position 1.5 m off the line (gkDepth = 0 here,
+        // dangerAttack <= 73), not the formation anchor x; ty moves
         // only inside [30, 38] (±4 m around the goal centre).
         // Placed inside the GK block, before the loose-ball /
         // restart / corner overrides below, so those still win.
         if (dangerAttack <= 73 && !gkShotHandled) {
-          tx = ax;
+          tx = gkLineX;
           ty = clamp(this.ballY, 30, 38);
           this.gkSweepTicks += 1;
         }

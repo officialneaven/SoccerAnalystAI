@@ -349,10 +349,19 @@ test("amend-D T7: CB Progress run is wall-clamped at secondLast", () => {
 // ---------------------------------------------------------------- T8
 // AMEND-D §3.6: GK sweep drift. Sweep scenario: own team has the
 // ball at a flank (ballY = 20), no danger — the home GK shuffles
-// sideways (ty = clamp(20, 30, 38) = 30) while tx stays at the
-// anchor x. Calibrated: y 34 → 30.00, x unchanged at 7.00.
+// sideways (ty = clamp(20, 30, 38) = 30). P1-HOLD §4(b): tx is now
+// the set position 1.5 m off the line (depth = 0, dangerAttack = 50),
+// NOT the formation anchor x — the GK sets on the line even in
+// build-up. Calibrated: y 34 → 30.00, x → 1.50.
 // On L5b the GK stands at its anchor (y stays 34) — FAIL.
-test("amend-D T8: GK sweeps sideways with the ball (ty = clamp(ballY, 30, 38), tx = anchor x)", () => {
+// P1 step 5 recalibration: under §4(b) the GK starts at (7, 34) and
+// must travel 6.8 m to the new target (1.5, 30) — not the old 4 m
+// (y-only) move. Independently reproduced (probe-step5-gk.ts):
+// tick 30 (5.85, 33.17) → 60 (4.44, 32.14) → 90 (3.03, 31.12) →
+// 120 (1.50, 30.00) → 150/180 held. Window 150 ticks = arrival
+// (tick 120) + 30 tick margin; the old 90-tick window measured the
+// old 4 m travel time, not wrong behaviour. Assertions unchanged.
+test("amend-D T8: GK sweeps sideways with the ball (ty = clamp(ballY, 30, 38), tx = 1.5 + depth)", () => {
   const sim: any = new Sim(fixture.home, fixture.away, config(42));
   sim.kickoff(0, "home");
   sim.refreshTeamRoles(0);
@@ -367,15 +376,18 @@ test("amend-D T8: GK sweeps sideways with the ball (ty = clamp(ballY, 30, 38), t
   const y0 = gk.y;
   const x0 = gk.x;
   const sweep0 = sim.gkSweepTicks ?? 0;
-  for (let tick = 1; tick <= 90; tick++) sim.step(tick);
+  for (let tick = 1; tick <= 150; tick++) sim.step(tick);
   assert.ok(Math.abs(gk.y - 30) < 1, `GK must shuffle to ty=30, y=${gk.y.toFixed(2)} (started ${y0.toFixed(2)})`);
-  assert.ok(Math.abs(gk.x - x0) < 0.5, `GK tx must stay at the anchor x, x=${gk.x.toFixed(2)} (started ${x0.toFixed(2)})`);
+  assert.ok(Math.abs(gk.x - 1.5) < 0.5, `GK tx must be the set position 1.5 + depth (depth 0 here), x=${gk.x.toFixed(2)} (started ${x0.toFixed(2)})`);
   assert.ok((sim.gkSweepTicks ?? 0) - sweep0 > 0, "gkSweepTicks must count sweep ticks");
 });
 
 // Danger case (guard, passes on L5b too — line positioning predates
-// §3): ball deep in the home third → line positioning (1.5 m off
-// the line) still wins over the sweep. Calibrated: x 7.00 → 1.50.
+// §3): ball deep in the home third → line positioning still wins
+// over the sweep. P1-HOLD §4(b): tx is now 1.5 + depth, depth =
+// 1.5 x clamp((dangerAttack − 73)/37, 0, 1); ball at x = 10 →
+// dangerAttack = attackX(away, 10) = 100 → depth ≈ 1.09 → tx ≈ 2.59.
+// Calibrated: x 7.00 → 2.59 (was 1.50 before §4(b)).
 test("amend-D T8 danger: line positioning beats sweep when dangerAttack > 73", () => {
   const sim: any = new Sim(fixture.home, fixture.away, config(42));
   sim.kickoff(0, "home");
@@ -389,7 +401,7 @@ test("amend-D T8 danger: line positioning beats sweep when dangerAttack > 73", (
   sim.ballX = 10;
   sim.ballY = 20;
   for (let tick = 1; tick <= 90; tick++) sim.step(tick);
-  assert.ok(Math.abs(gk.x - 1.5) < 0.5, `GK must take the line position x=1.5, x=${gk.x.toFixed(2)}`);
+  assert.ok(Math.abs(gk.x - 2.59) < 0.5, `GK must take the line position x=1.5+depth≈2.59, x=${gk.x.toFixed(2)}`);
 });
 
 // Shot case (guard, passes on L5b too — shot-tracking predates §3):
