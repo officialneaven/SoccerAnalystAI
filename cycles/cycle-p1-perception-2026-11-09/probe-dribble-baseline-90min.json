@@ -1,0 +1,293 @@
+{
+  "1": {
+    "durationSeconds": 5400,
+    "snapshots": 5402,
+    "checkedPairs": 497,
+    "skippedPairs": 938,
+    "flaggedSegments": 0,
+    "worstFlaggedDrop": null,
+    "flagged": [],
+    "skippedWindowSegments": 18,
+    "worstSkippedDrop": -4.47911188182438,
+    "skippedSegs": [
+      {
+        "carrier": "Declan Rice",
+        "tickStart": 54420,
+        "tickEnd": 54450,
+        "drop": -1.0285914498030593
+      },
+      {
+        "carrier": "Carlos Baleba",
+        "tickStart": 59250,
+        "tickEnd": 59280,
+        "drop": -1.2629327063399387
+      },
+      {
+        "carrier": "Leny Yoro",
+        "tickStart": 65700,
+        "tickEnd": 65730,
+        "drop": -2.1695885684513794
+      },
+      {
+        "carrier": "Kai Havertz",
+        "tickStart": 71100,
+        "tickEnd": 71130,
+        "drop": -1.9690490488012244
+      },
+      {
+        "carrier": "Kobbie Mainoo",
+        "tickStart": 75900,
+        "tickEnd": 75930,
+        "drop": -0.11082853990663466
+      },
+      {
+        "carrier": "Amad",
+        "tickStart": 77160,
+        "tickEnd": 77190,
+        "drop": -1.6250314809713728
+      },
+      {
+        "carrier": "Ebere Eze",
+        "tickStart": 79050,
+        "tickEnd": 79080,
+        "drop": -0.015475340999273612
+      },
+      {
+        "carrier": "Carlos Baleba",
+        "tickStart": 84600,
+        "tickEnd": 84630,
+        "drop": -1.3839705612979785
+      },
+      {
+        "carrier": "Kai Havertz",
+        "tickStart": 86400,
+        "tickEnd": 86430,
+        "drop": -0.8845632601524756
+      },
+      {
+        "carrier": "Kai Havertz",
+        "tickStart": 93600,
+        "tickEnd": 93630,
+        "drop": -2.1068266538120497
+      },
+      {
+        "carrier": "Noussair Mazraoui",
+        "tickStart": 93720,
+        "tickEnd": 93750,
+        "drop": -2.4073947317530227
+      },
+      {
+        "carrier": "Bukayo Saka",
+        "tickStart": 98070,
+        "tickEnd": 98100,
+        "drop": -4.47911188182438
+      },
+      {
+        "carrier": "Gabriel",
+        "tickStart": 101700,
+        "tickEnd": 101730,
+        "drop": -1.880734691594725
+      },
+      {
+        "carrier": "Kai Havertz",
+        "tickStart": 112710,
+        "tickEnd": 112740,
+        "drop": -4.041601318083153
+      },
+      {
+        "carrier": "Kai Havertz",
+        "tickStart": 121170,
+        "tickEnd": 121200,
+        "drop": -3.0429380431035327
+      },
+      {
+        "carrier": "Amad",
+        "tickStart": 152130,
+        "tickEnd": 152160,
+        "drop": -0.31083913600339486
+      },
+      {
+        "carrier": "Bukayo Saka",
+        "tickStart": 154470,
+        "tickEnd": 154500,
+        "drop": -2.736340019746038
+      },
+      {
+        "carrier": "William Saliba",
+        "tickStart": 158400,
+        "tickEnd": 158430,
+        "drop": -1.4360978846695929
+      }
+    ]
+  },
+  "2": {
+    "durationSeconds": 5400,
+    "snapshots": 5402,
+    "checkedPairs": 489,
+    "skippedPairs": 889,
+    "flaggedSegments": 0,
+    "worstFlaggedDrop": null,
+    "flagged": [],
+    "skippedWindowSegments": 13,
+    "worstSkippedDrop": -4.5453055001562745,
+    "skippedSegs": [
+      {
+        "carrier": "Gabriel",
+        "tickStart": 9000,
+        "tickEnd": 9030,
+        "drop": -1.9910069989634849
+      },
+      {
+        "carrier": "Carlos Baleba",
+        "tickStart": 10800,
+        "tickEnd": 10830,
+        "drop": -1.2364978110370046
+      },
+      {
+        "carrier": "Bruno Fernandes",
+        "tickStart": 11190,
+        "tickEnd": 11220,
+        "drop": -0.40478045488872283
+      },
+      {
+        "carrier": "Declan Rice",
+        "tickStart": 17760,
+        "tickEnd": 17790,
+        "drop": -3.2449846995078104
+      },
+      {
+        "carrier": "Bukayo Saka",
+        "tickStart": 24690,
+        "tickEnd": 24720,
+        "drop": -4.2007515228355885
+      },
+      {
+        "carrier": "Benjamin Šeško",
+        "tickStart": 26400,
+        "tickEnd": 26430,
+        "drop": -4.5453055001562745
+      },
+      {
+        "carrier": "Leny Yoro",
+        "tickStart": 33300,
+        "tickEnd": 33330,
+        "drop": -1.4278879694698112
+      },
+      {
+        "carrier": "Carlos Baleba",
+        "tickStart": 96300,
+        "tickEnd": 96330,
+        "drop": -1.0354208353532712
+      },
+      {
+        "carrier": "Bukayo Saka",
+        "tickStart": 124950,
+        "tickEnd": 124980,
+        "drop": -0.22255702156355994
+      },
+      {
+        "carrier": "Matthijs de Ligt",
+        "tickStart": 126000,
+        "tickEnd": 126030,
+        "drop": -1.4342340315286073
+      },
+      {
+        "carrier": "Ebere Eze",
+        "tickStart": 144930,
+        "tickEnd": 144960,
+        "drop": -0.07870856493266842
+      },
+      {
+        "carrier": "Benjamin Šeško",
+        "tickStart": 145830,
+        "tickEnd": 145860,
+        "drop": -0.041180260928015855
+      },
+      {
+        "carrier": "Matthijs de Ligt",
+        "tickStart": 161100,
+        "tickEnd": 161130,
+        "drop": -1.2667832799506336
+      }
+    ]
+  },
+  "42": {
+    "durationSeconds": 5400,
+    "snapshots": 5402,
+    "checkedPairs": 480,
+    "skippedPairs": 853,
+    "flaggedSegments": 0,
+    "worstFlaggedDrop": null,
+    "flagged": [],
+    "skippedWindowSegments": 11,
+    "worstSkippedDrop": -2.584979526297559,
+    "skippedSegs": [
+      {
+        "carrier": "Kai Havertz",
+        "tickStart": 13800,
+        "tickEnd": 13830,
+        "drop": -0.46879705031180663
+      },
+      {
+        "carrier": "Benjamin Šeško",
+        "tickStart": 22500,
+        "tickEnd": 22530,
+        "drop": -2.584979526297559
+      },
+      {
+        "carrier": "Bruno Fernandes",
+        "tickStart": 75600,
+        "tickEnd": 75630,
+        "drop": -2.3767353967236744
+      },
+      {
+        "carrier": "Carlos Baleba",
+        "tickStart": 84180,
+        "tickEnd": 84210,
+        "drop": -0.13993572696577417
+      },
+      {
+        "carrier": "Benjamin Šeško",
+        "tickStart": 101640,
+        "tickEnd": 101670,
+        "drop": -0.6560958242074406
+      },
+      {
+        "carrier": "Carlos Baleba",
+        "tickStart": 102600,
+        "tickEnd": 102630,
+        "drop": -0.9838486317260404
+      },
+      {
+        "carrier": "Martín Zubimendi",
+        "tickStart": 115200,
+        "tickEnd": 115230,
+        "drop": -1.1537975023625364
+      },
+      {
+        "carrier": "Declan Rice",
+        "tickStart": 119640,
+        "tickEnd": 119670,
+        "drop": -2.5260034706905543
+      },
+      {
+        "carrier": "Kai Havertz",
+        "tickStart": 130080,
+        "tickEnd": 130110,
+        "drop": -0.09855826944107093
+      },
+      {
+        "carrier": "Kai Havertz",
+        "tickStart": 151590,
+        "tickEnd": 151620,
+        "drop": -1.2077126431248217
+      },
+      {
+        "carrier": "Marcus Rashford",
+        "tickStart": 153000,
+        "tickEnd": 153030,
+        "drop": -1.563862052654784
+      }
+    ]
+  }
+}

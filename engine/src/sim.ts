@@ -70,8 +70,10 @@ import {
   angleDiffDeg,
   classifyVisibility,
   confidenceAt,
+  estimatedPosition,
   facingAngleRad,
   halfLifeSeconds,
+  isBlank,
   newPlayerPerception,
   PERIPHERAL_C0,
   PERIPHERAL_CHECK_PERIOD_TICKS,
@@ -253,7 +255,29 @@ interface OffBallIntent {
   ty: number;
   issuedTick: number;
   untilTick: number;
+  // Bookkeeping for the end reasons (§3(e)): the possession + carrier
+  // the intent was issued under (a mismatch ends it as
+  // possession-change / carrier-change at the next micro tick).
+  issuedPoss: TeamSide;
+  issuedCarrier: SimPlayer | null;
+  // True when the intent was issued by the anti-freeze guard (§3(f)),
+  // not by micro-decide: the guard intent runs at jog effort and is
+  // counted separately (guardActiveTicks / guardStandTicks).
+  guard: boolean;
 }
+
+// P1 (DESIGN-P1 §3(e)): why an intent ended — Sim-level counter map
+// (intentEndCounts), not a per-player field.
+type IntentEndReason =
+  | "carrier-change"
+  | "possession-change"
+  | "target-reached"
+  | "event-kick"
+  | "event-turnover"
+  | "superseded-by-run"
+  | "superseded-by-defend"
+  | "superseded-by-flight"
+  | "expired";
 
 interface SimPlayer {
   input: PlayerInput;
@@ -326,6 +350,10 @@ interface SimPlayer {
   m2EntryY: number | null;
   m2EntryPoss: TeamSide | null;
   m2EntryCarrier: SimPlayer | null;
+  // P1-CLK guard (§3(f)): consecutive ticks with no intent/run/
+  // defending state while within 0.5 m of the movement target.
+  // At 90 (3 s) the anti-freeze guard fires.
+  stillTicks: number;
   pressCloseEmitted: boolean; // close-press event already fired this episode
   markTarget: SimPlayer | null; // marking stickiness: kept mark (Stage E)
   saves: number; savesCaught: number; savesParried: number;
@@ -503,12 +531,12 @@ export class Sim {
       // ghi "ST", "CDM", "goalkeeper".
       const input: PlayerInput = { ...p, position: resolvePosition(p.position) };
       const [x, y] = anchorForPlayer(input, "home");
-      this.players.push({ input, side: "home", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0, vCurr: 0, headingCurr: null, prevDist: 0, prevEpisodeKey: null, episodeKind: "anchor", approachDist: 0, episodeStartVCurr: 0, perception: newPlayerPerception(this.players.length, x, y), offBallIntent: null, m2EntryX: null, m2EntryY: null, m2EntryPoss: null, m2EntryCarrier: null });
+      this.players.push({ input, side: "home", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0, vCurr: 0, headingCurr: null, prevDist: 0, prevEpisodeKey: null, episodeKind: "anchor", approachDist: 0, episodeStartVCurr: 0, perception: newPlayerPerception(this.players.length, x, y), offBallIntent: null, m2EntryX: null, m2EntryY: null, m2EntryPoss: null, m2EntryCarrier: null, stillTicks: 0 });
     }
     for (const p of away.players) {
       const input: PlayerInput = { ...p, position: resolvePosition(p.position) };
       const [x, y] = anchorForPlayer(input, "away");
-      this.players.push({ input, side: "away", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0, vCurr: 0, headingCurr: null, prevDist: 0, prevEpisodeKey: null, episodeKind: "anchor", approachDist: 0, episodeStartVCurr: 0, perception: newPlayerPerception(this.players.length, x, y), offBallIntent: null, m2EntryX: null, m2EntryY: null, m2EntryPoss: null, m2EntryCarrier: null });
+      this.players.push({ input, side: "away", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0, vCurr: 0, headingCurr: null, prevDist: 0, prevEpisodeKey: null, episodeKind: "anchor", approachDist: 0, episodeStartVCurr: 0, perception: newPlayerPerception(this.players.length, x, y), offBallIntent: null, m2EntryX: null, m2EntryY: null, m2EntryPoss: null, m2EntryCarrier: null, stillTicks: 0 });
     }
   }
 
@@ -900,6 +928,15 @@ export class Sim {
         key: `run:${p.runKind}:${runCarrierIdx}:${p.runPossSide}:${p.runStartX}:${p.runStartY}`,
         kind: "run",
       };
+    }
+    // P1-CLK (§3(g)): successor intent — after run, before anchor.
+    // Fires whenever an intent exists; the higher branches above
+    // (GK / flight / defend / run) already claimed the player in
+    // the cases where the loop did not read the intent, so reaching
+    // here means the intent is what drives this tick. A capped run
+    // with NO intent still keys 'anchor' (the T-L8-01a assertion).
+    if (p.offBallIntent !== null) {
+      return { key: `intent:${p.offBallIntent.kind}`, kind: "intent" };
     }
     // Default: anchor drift (target is static all match; a teamRole
     // change does NOT split the episode — the key stays 'anchor').
@@ -1436,6 +1473,25 @@ export class Sim {
   // NOT a SimPlayer field.
   private anticipationContext: { possession: TeamSide; carrier: SimPlayer | null } | null = null;
 
+  // P1-CLK (DESIGN-P1 §3(e)/(f)) diagnostics (public, read by the A/B
+  // measure script after run() — never part of the match result):
+  // - intentEndCounts: intent ends by reason (9 reasons, §3(e)).
+  // - guardAdjustCount: anti-freeze guard activations (§3(f)).
+  // - guardActiveTicks: player-ticks a guard intent drives movement.
+  // - guardStandTicks: subset of guardActiveTicks where the player
+  //   still stands (vCurr < 0.1) — separates "stand% fell thanks to
+  //   intent" from "thanks to the guard" (standPctExGuard).
+  intentEndCounts: Record<string, number> = {};
+  guardAdjustCount = 0;
+  guardActiveTicks = 0;
+  guardStandTicks = 0;
+
+  // P1-CLK (DESIGN-P1 §3(c)): ball-flank tracking for RECOVER
+  // issuance — the flank the ball was on at the last micro-decide,
+  // and the tick it last switched. 0 = unknown (before the first tick).
+  private lastBallFlank = 0;
+  private ballFlankTick = -100000;
+
   // AMEND-B §5.3 diagnostics (public, read by the A/B measure script
   // after run() — never part of the match result itself):
   // - reachDiscountCount: scored pass candidates discounted by rule
@@ -1629,6 +1685,109 @@ export class Sim {
     }
   }
 
+  // P1-CLK (DESIGN-P1 §3(e)): end a live intent with its reason.
+  // No-op when the player holds no intent.
+  private endIntent(p: SimPlayer, reason: IntentEndReason): void {
+    if (p.offBallIntent === null) return;
+    this.intentEndCounts[reason] = (this.intentEndCounts[reason] ?? 0) + 1;
+    p.offBallIntent = null;
+  }
+
+  // P1-HOLD §4(a) ball-following shift, shared by the defend branch
+  // (step 5) and the intent targets below: the line drops when the
+  // ball nears the player's own goal and pushes up when it is far.
+  // ballAttackX is in the player's OWN side's attack frame (the
+  // defending side's frame for a defender); sx flips sign by side
+  // so both sides drop toward their own goal.
+  private lineShift(p: SimPlayer, ay: number): [number, number] {
+    const dir = p.side === "home" ? 1 : -1;
+    const ballAttackX = this.attackX(p.side, this.ballX);
+    const sxAttack = clamp(ballAttackX - 55, -10, 10) * 0.3;
+    const sx = dir * sxAttack;
+    const sy = clamp(this.ballY - ay, -5, 5) * 0.3;
+    return [sx, sy];
+  }
+
+  // P1-CLK (DESIGN-P1 §3(c)): intent target from the adjusted anchor.
+  // SUPPORT = anchor + 25% toward the ESTIMATED ball position (ball
+  // track, not true ball — in the carrier-null window the ball is the
+  // only trustworthy reference), capped at 6 m. A BLANK ball track
+  // means no shift (role prior = anchor, never true coordinates).
+  // RECOVER / HOLD_SHAPE = anchor + §4(a) ball-following shift.
+  private intentTarget(p: SimPlayer, kind: OffBallIntentKind, tick: number): [number, number] {
+    const [ax, ay] = this.adjustedAnchor(p);
+    if (kind === "SUPPORT") {
+      const bt = p.perception.ball;
+      if (isBlank(bt, tick, halfLifeSeconds("ball", true, this.flight !== null))) {
+        return [ax, ay];
+      }
+      const est = estimatedPosition(bt, tick);
+      const dx = est.x - ax;
+      const dy = est.y - ay;
+      const d = Math.hypot(dx, dy);
+      if (d < 1e-9) return [ax, ay];
+      const shift = Math.min(0.25 * d, 6);
+      return [ax + (dx / d) * shift, ay + (dy / d) * shift];
+    }
+    const [sx, sy] = this.lineShift(p, ay);
+    return [ax + sx, ay + sy];
+  }
+
+  // P1-CLK (DESIGN-P1 §3(a)-(c)): async micro-decide, 5 Hz staggered.
+  // Runs in step() after the scan and before the movement loop, so
+  // the intent is effective the same tick. Predicate: the player's
+  // micro tick is `tick % 6 === microPhase` with microPhase computed
+  // in place as `playerIndex % 6` (NOT stored as a field). Only
+  // re-evaluates intent — it does not run the full decision tree and
+  // does not score mates (the carrier store refresh of §5 lives in
+  // step 6, not here).
+  // Issuance is BROAD (every non-injured, non-restart-taker player at
+  // their micro tick); the movement loop reads NARROWLY (§3(d)).
+  // Kind: the possession side SUPPORTs toward the ball; the defending
+  // side RECOVERs for 6 s after a turnover or a ball flank-switch,
+  // otherwise HOLD_SHAPEs. HOLD is issued by P1-REC (step 6), not here.
+  private microDecide(tick: number): void {
+    for (let i = 0; i < this.players.length; i++) {
+      const p = this.players[i];
+      if (tick % 6 !== i % 6) continue;
+      if (p.injured) continue;
+      const restr = this.restartPending ?? this.restartRestriction;
+      if (restr && p === restr.taker) continue;
+      // End the old intent first, with its reason (a still-live old
+      // intent is refreshed below, not ended).
+      const old = p.offBallIntent;
+      if (old) {
+        if (old.issuedPoss !== this.possession) {
+          this.endIntent(p, "possession-change");
+        } else if (old.issuedCarrier !== this.carrier) {
+          this.endIntent(p, "carrier-change");
+        } else if (tick > old.untilTick) {
+          this.endIntent(p, "expired");
+        } else if (old.kind === "RECOVER" && dist(p.x, p.y, old.tx, old.ty) < 0.5) {
+          this.endIntent(p, "target-reached");
+        }
+      }
+      const kind: OffBallIntentKind =
+        this.possession === p.side
+          ? "SUPPORT"
+          : tick - this.lastPossessionTick <= 180 || tick - this.ballFlankTick <= 180
+            ? "RECOVER"
+            : "HOLD_SHAPE";
+      const [tx, ty] = this.intentTarget(p, kind, tick);
+      const untilTick = tick + (kind === "RECOVER" ? 180 : 90);
+      p.offBallIntent = {
+        kind,
+        tx,
+        ty,
+        issuedTick: tick,
+        untilTick,
+        issuedPoss: this.possession,
+        issuedCarrier: this.carrier,
+        guard: false,
+      };
+    }
+  }
+
   private step(tick: number): void {
     this.tick = tick;
     this.assignEffort();
@@ -1656,6 +1815,14 @@ export class Sim {
     // P1-SUB (DESIGN-P1 §3(a)): perception scan runs after roles and
     // before the movement loop, so micro-decide reads fresh perception.
     this.scanPerception(tick);
+    // P1-CLK (DESIGN-P1 §3(a)): ball-flank switch tracking for
+    // RECOVER issuance, then micro-decide before the movement loop.
+    const flank = this.ballY < PITCH_WIDTH / 2 ? -1 : 1;
+    if (this.lastBallFlank !== 0 && flank !== this.lastBallFlank) {
+      this.ballFlankTick = tick;
+    }
+    this.lastBallFlank = flank;
+    this.microDecide(tick);
     // AMEND-B §2.1: the wall line per side, computed ONCE per tick
     // (same sort as decide()'s second-last — opponents only, in the
     // runner's frame; < 2 opponents = no wall, so the run gate and
@@ -1700,6 +1867,14 @@ export class Sim {
       let runAttackComp = 0;
       let flightFired = false;
       let retreatHeld = false;
+      // P1-CLK (§3(d)): pointBased = the player was claimed by the
+      // point-based path (GK/WBL/WBR) this tick — intent never
+      // overrides a designed-static role. intentRead / intentGuardRead
+      // mark that the loop read an intent (a guard-issued one) this
+      // tick, for the anti-freeze guard (§3(f)) below.
+      let pointBased = false;
+      let intentRead = false;
+      let intentGuardRead = false;
       const dir = p.side === "home" ? 1 : -1;
       // No defensive state without a ball holder (flight, loose
       // ball) or while their own team attacks: defState is set
@@ -1732,6 +1907,9 @@ export class Sim {
           p.input.position === "GK" ||
           ["WBL", "WBR"].includes(p.input.position)
         ) {
+          // P1-CLK (§3(d)(3)): point-based claims the player — intent
+          // never overrides this designed-static role.
+          pointBased = true;
           const runM = p.teamRole === "Attack" ? 8 : p.teamRole === "Progress" ? 4 : 0;
           if (runM > 0) {
             tx = ax + dir * ((p.input.attributes.off_the_ball ?? 10) / 20) * runM;
@@ -1752,6 +1930,8 @@ export class Sim {
               tx = clamped;
             }
             runDecided = true;
+            // P1-CLK (§3(e)): a live run supersedes a live intent.
+            if (p.offBallIntent !== null) this.endIntent(p, "superseded-by-run");
           }
         }
       }
@@ -1866,12 +2046,56 @@ export class Sim {
           p.markTarget = null;
         }
       }
+      // P1-CLK (§3(e)): a live defend claim supersedes a live intent.
+      // Same guard as episodeKey's defend branch (incl. the
+      // restriction disjunct for a stale defState); non-defenders
+      // press with a null defState, so the carrier-position check
+      // covers them too.
+      const defended =
+        !!this.carrier &&
+        p.side !== this.carrier.side &&
+        p.input.position !== "GK" &&
+        !(this.restartRestriction && this.carrier === this.restartRestriction.taker) &&
+        (p.defState !== null || (tx === this.carrier.x && ty === this.carrier.y));
+      if (defended && p.offBallIntent !== null) {
+        this.endIntent(p, "superseded-by-defend");
+      }
+      // P1-CLK (§3(d)): successor intent — read NARROWLY, by STATE
+      // not by tx/ty values. A defend branch that targets the anchor
+      // looks identical in tx/ty but must win over intent, so the
+      // discriminator is defState (null = no defend branch claimed
+      // the player this tick), not the target value. Inserted after
+      // the carrier-side/defend branches and BEFORE the flight
+      // branch, so flight / GK / loose-ball / restart / corner /
+      // wall (all below) still override intent by last-wins order.
+      // A stale intent from before a possession change is never
+      // read (issuedPoss must match); an expired intent ends here.
+      if (
+        !runDecided &&
+        !pointBased &&
+        p.offBallIntent !== null &&
+        tick <= p.offBallIntent.untilTick &&
+        p.offBallIntent.issuedPoss === this.possession &&
+        (p.defState === null ||
+          (this.restartRestriction && this.carrier === this.restartRestriction.taker))
+      ) {
+        tx = p.offBallIntent.tx;
+        ty = p.offBallIntent.ty;
+        intentRead = true;
+        intentGuardRead = p.offBallIntent.guard;
+        // Guard-issued intent runs at jog effort (§3(f)).
+        if (p.offBallIntent.guard) p.effort = "jog";
+      } else if (p.offBallIntent !== null && tick > p.offBallIntent.untilTick) {
+        this.endIntent(p, "expired");
+      }
       // Flight: the intended receiver runs onto the lead point
       // instead of drifting to anchor, so arrival control is a real
       // contest rather than a coin flip about drift.
       if (this.flight?.kind === "pass" && this.flight.targetPlayer === p) {
         tx = this.flight.targetX;
         ty = this.flight.targetY;
+        // P1-CLK (§3(e)): the flight branch supersedes a live intent.
+        if (p.offBallIntent !== null) this.endIntent(p, "superseded-by-flight");
         // AMEND-D §2.3(b): a RETREATING receiver's flight target is
         // clamped at the line — the flight branch no longer exempts
         // retreat from the wall. The run state is frozen at kick
@@ -2106,6 +2330,60 @@ export class Sim {
             else this.wallBackstopCount += 1;
           }
         }
+      }
+      // P1-CLK (§3(f)): anti-freeze guard — last-resort, NOT tactical
+      // behaviour (round-02 §8: never force fake movement to pass a
+      // gate). Fires only when the player has NO intent, NO run and
+      // NO defending state AND sat within 0.5 m of the movement
+      // target for 90 consecutive ticks (3 s). The target then
+      // becomes the current position + 2 m toward the CURRENT ball
+      // position (a vector, not the y axis — a y-only form is a
+      // no-op when ballY ≈ playerY), at jog effort for 30 ticks,
+      // issued as a HOLD_SHAPE intent so the player does not drift
+      // back to the anchor (no yo-yo). Fallback: if the player is
+      // within 0.5 m of the ball the direction vector degenerates
+      // (normalising 0 → NaN) — the guard does not fire that tick.
+      if (intentGuardRead) {
+        this.guardActiveTicks += 1;
+        if (p.vCurr < 0.1) this.guardStandTicks += 1;
+      }
+      const guardExcluded =
+        p.injured ||
+        (this.restartPending ?? this.restartRestriction)?.taker === p ||
+        (p.input.position === "GK" && p.gkState === "Holding Ball");
+      if (
+        !intentRead &&
+        !runDecided &&
+        p.defState === null &&
+        p.offBallIntent === null &&
+        !guardExcluded
+      ) {
+        if (dist(p.x, p.y, tx, ty) < 0.5) {
+          p.stillTicks += 1;
+        } else {
+          p.stillTicks = 0;
+        }
+        if (p.stillTicks >= 90) {
+          const bdx = this.ballX - p.x;
+          const bdy = this.ballY - p.y;
+          const bd = Math.hypot(bdx, bdy);
+          if (bd >= 0.5) {
+            p.offBallIntent = {
+              kind: "HOLD_SHAPE",
+              tx: p.x + (bdx / bd) * 2,
+              ty: p.y + (bdy / bd) * 2,
+              issuedTick: tick,
+              untilTick: tick + 30,
+              issuedPoss: this.possession,
+              issuedCarrier: this.carrier,
+              guard: true,
+            };
+            this.guardAdjustCount += 1;
+          }
+          p.stillTicks = 0;
+        }
+      } else {
+        p.stillTicks = 0;
       }
       // Individual error (positioning): non-carrier, not pressing,
       // far from anchor = out of shape. Overlap/press triggers are
@@ -3094,6 +3372,13 @@ export class Sim {
     const bvy = f.dirY * speed * cosEl;
     for (const p of this.players) {
       this.observeTrack(p.perception.ball, startX, startY, bvx, bvy, tick, "DIRECT");
+    }
+    // P1-CLK (§3(e)): a kick ends live intents — the ball (and the
+    // ball track every intent target is built on) has just moved.
+    // Micro-decide re-issues fresh intents within 6 ticks, so the
+    // carrier-null flight window is covered almost immediately.
+    for (const p of this.players) {
+      if (p.offBallIntent !== null) this.endIntent(p, "event-kick");
     }
     // Slice 2: the restart taker's delivery pass ends the
     // restriction (ball in play) and clears the delivery flags.
@@ -4337,6 +4622,11 @@ export class Sim {
     );
     this.carrier = candidates[0] ?? null;
     this.possession = newSide;
+    // P1-CLK (§3(e)): a turnover ends live intents (the possession
+    // they were issued under is gone); micro-decide re-issues.
+    for (const p of this.players) {
+      if (p.offBallIntent !== null) this.endIntent(p, "event-turnover");
+    }
     // P1-SUB event-driven (DESIGN-P1 §2): turnover — the new carrier
     // and the 2 nearest opponents scan at once.
     if (this.carrier) {

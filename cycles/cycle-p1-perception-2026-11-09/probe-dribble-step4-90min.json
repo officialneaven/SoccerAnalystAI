@@ -1,0 +1,75 @@
+{
+  "42": {
+    "durationSeconds": 5400,
+    "snapshots": 5402,
+    "checkedPairs": 685,
+    "skippedPairs": 1265,
+    "flaggedSegments": 0,
+    "worstFlaggedDrop": null,
+    "flagged": [],
+    "skippedWindowSegments": 10,
+    "worstSkippedDrop": -4.1645417531532445,
+    "skippedSegs": [
+      {
+        "carrier": "Amad",
+        "tickStart": 2010,
+        "tickEnd": 2040,
+        "drop": -2.5191027535131383
+      },
+      {
+        "carrier": "Luke Shaw",
+        "tickStart": 9000,
+        "tickEnd": 9030,
+        "drop": -0.3716116483262297
+      },
+      {
+        "carrier": "Matthijs de Ligt",
+        "tickStart": 54900,
+        "tickEnd": 54930,
+        "drop": -0.7878470619841726
+      },
+      {
+        "carrier": "Kobbie Mainoo",
+        "tickStart": 60510,
+        "tickEnd": 60540,
+        "drop": -0.68647614389549
+      },
+      {
+        "carrier": "Matthijs de Ligt",
+        "tickStart": 87300,
+        "tickEnd": 87330,
+        "drop": -0.20288258226999267
+      },
+      {
+        "carrier": "Kai Havertz",
+        "tickStart": 96870,
+        "tickEnd": 96930,
+        "drop": -4.1645417531532445
+      },
+      {
+        "carrier": "Marcus Rashford",
+        "tickStart": 99480,
+        "tickEnd": 99510,
+        "drop": -2.417235286321045
+      },
+      {
+        "carrier": "Bruno Fernandes",
+        "tickStart": 106200,
+        "tickEnd": 106230,
+        "drop": -1.809839957635944
+      },
+      {
+        "carrier": "Declan Rice",
+        "tickStart": 114420,
+        "tickEnd": 114450,
+        "drop": -0.7016873969752311
+      },
+      {
+        "carrier": "Bukayo Saka",
+        "tickStart": 155700,
+        "tickEnd": 155730,
+        "drop": -0.8252750962400626
+      }
+    ]
+  }
+}

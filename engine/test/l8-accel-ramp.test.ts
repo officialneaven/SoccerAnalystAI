@@ -93,6 +93,39 @@ test("T-L8-01a: episodeKey changes when runSig changes or the run caps out", () 
   assert.equal(k3.kind, "anchor");
 });
 
+// P1-CLK (DESIGN-P1 §3(g) / QC-3 R12): the episodeKey intent branch.
+// A live intent keys 'intent:<kind>' (after run, before anchor);
+// with NO intent set, a capped run still keys 'anchor' (the
+// assertion above — this test only ADDS the intent case, it does
+// not change the anchor case).
+test("P1-CLK: episodeKey keys intent:HOLD_SHAPE when a live intent exists", () => {
+  const sim = newSim();
+  const carrier = player(sim, MAINOO);
+  sim.carrier = carrier;
+  sim.possession = "home";
+  const p = player(sim, AMAD);
+  p.x = 50; p.y = 34;
+  // No run, no defend state, no flight: without an intent this is anchor.
+  p.runKind = null; p.runBranch = null;
+  p.defState = null; p.markTarget = null;
+  p.offBallIntent = null;
+  assert.equal(sim.episodeKey(p, 50, 34).key, "anchor");
+  // Set a live HOLD_SHAPE intent directly (as micro-decide would).
+  p.offBallIntent = {
+    kind: "HOLD_SHAPE",
+    tx: 52,
+    ty: 34,
+    issuedTick: 0,
+    untilTick: 90,
+    issuedPoss: "home",
+    issuedCarrier: carrier,
+    guard: false,
+  };
+  const k = sim.episodeKey(p, 52, 34);
+  assert.equal(k.key, "intent:HOLD_SHAPE", `expected intent:HOLD_SHAPE, got ${k.key}`);
+  assert.equal(k.kind, "intent");
+});
+
 test("T-L8-01a: anchor -> defend transition follows defState, not stale state", () => {
   const sim = newSim();
   assert.equal(typeof sim.episodeKey, "function", "episodeKey helper missing (L8 not implemented)");

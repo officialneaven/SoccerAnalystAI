@@ -1,0 +1,21 @@
+{
+  "42": {
+    "durationSeconds": 180,
+    "snapshots": 182,
+    "checkedPairs": 29,
+    "skippedPairs": 45,
+    "flaggedSegments": 0,
+    "worstFlaggedDrop": null,
+    "flagged": [],
+    "skippedWindowSegments": 1,
+    "worstSkippedDrop": -2.5191027535131383,
+    "skippedSegs": [
+      {
+        "carrier": "Amad",
+        "tickStart": 2010,
+        "tickEnd": 2040,
+        "drop": -2.5191027535131383
+      }
+    ]
+  }
+}
