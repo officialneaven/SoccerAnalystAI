@@ -175,6 +175,6 @@ hoặc tối thiểu không để target trùng điểm bóng).
   rebase `feat/p1-perception` lên đó (parent quyết).
 - `IMPLEMENT-P1.md` sẽ ghi stall + fix (khi vòng orbit xong) vào hồ sơ P1.
 - Stall làm nhiễu trực tiếp metric chính của P1 (stand%): trong lúc kẹt, bóng chết
-  và cầu thủ đứng yên — trận kẹt 69% thời gian thì stand% ≥ ~69% bất kể perception;
+  và cầu thủ đứng yên — trận kẹt 69% thời gian (v10 seed 1: 69,07%; bước 5 seed 1 là 91,5%) thì stand% ≥ ~69% bất kể perception;
   so sánh A/B trên nền kẹt sẽ đo vận may stall, không đo perception. Đó là lý do
   P1 dừng thay vì đi tiếp với stall như fail đã biết.

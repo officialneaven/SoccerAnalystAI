@@ -27,7 +27,7 @@ Test chỉ xét các cặp snapshot liên tiếp cùng carrier, không có pass/
 
 - Amad nhận bóng lúc heading ≈ 158°–174° (đang chạy về phía −x/+y: trước đó chạy dưới **intent** — run M1 goalward đã stale vì carrier đổi — rồi chạy tới flight target).
 - Sau khi thành carrier, dribble target là (110, 34), hướng −33°, nhưng **turn-cap L8 chỉ xoay ~3°/tick** nên cầu thủ tiếp tục trôi theo heading cũ (lùi theo attackX) trong lúc xoay; vCurr còn TĂNG 4.29 → 7.26 trong lúc xoay.
-- Toàn trận 90 phút (code bước 4, seed 42): 11 đoạn lùi, đoạn Amad chỉ là đoạn đầu tiên trong cửa sổ 180 s.
+- Toàn trận 90 phút (code bước 4, seed 42): 10 đoạn lùi, đoạn Amad chỉ là đoạn đầu tiên trong cửa sổ 180 s.
 
 ## 3. Code bước 4 KHÔNG di chuyển carrier — bằng chứng
 

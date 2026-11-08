@@ -356,7 +356,8 @@ test("amend-D T7: CB Progress run is wall-clamped at secondLast", () => {
 // On L5b the GK stands at its anchor (y stays 34) — FAIL.
 // P1 step 5 recalibration: under §4(b) the GK starts at (7, 34) and
 // must travel 6.8 m to the new target (1.5, 30) — not the old 4 m
-// (y-only) move. Independently reproduced (probe-step5-gk.ts):
+// (y-only) move. Independently reproduced (probe-step5-gk.ts, ticks 30-90;
+// tick 120 value from extended re-run):
 // tick 30 (5.85, 33.17) → 60 (4.44, 32.14) → 90 (3.03, 31.12) →
 // 120 (1.50, 30.00) → 150/180 held. Window 150 ticks = arrival
 // (tick 120) + 30 tick margin; the old 90-tick window measured the

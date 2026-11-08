@@ -1,6 +1,7 @@
 # DIAG-STEP5-STALL — fail mới ở bước 5: restart kẹt + T8 sweep
 
 - Ngày: 2026-11-09. Vòng: P1 Perception, bước 5 (P1-HOLD) — **CHƯA commit, DỪNG ở bước 5 theo luật vòng** (fail mới → chẩn đoán, báo parent, không đi tiếp bước 6–7, không commit bước 5).
+- **Cập nhật sau commit (QC-R-02): bước 5 ĐÃ commit (`6b6f354`); T8 đã hiệu chuẩn (cửa sổ 90→150 tick) trong cùng commit; trạng thái mới nhất xem `ORBIT-BRIEF.md`.**
 - Trạng thái suite bước 5: **181 tests, 177 pass, 4 fail** = 2 d3-gk (đã biết) + **2 fail MỚI** dưới đây. Log: `cycles/cycle-p1-perception-2026-11-09/suite-step5.log`.
 - Branch: `feat/p1-perception`, HEAD `c42e37e` (bước 4). Thay đổi bước 5 chưa commit: `engine/src/sim.ts` (§4(a) line shift + §4(b) GK depth, 42 dòng) + `engine/test/amend-d.test.ts` (2 assertion T8, 19 dòng).
 
@@ -24,7 +25,7 @@ Probe `probe-step5-seed7.ts` (1800 s, seeds 7/42/1/2, bước 5 vs bước 4):
 | 1 | 19+8 = **27** | 1 | **94%** | 266+65 = 331 | 8 |
 | 2 | 275+63 = 338 | 10 | 35% | 114+44 = 158 | 1 |
 
-Probe `probe-step5-stall.ts` (seed 1, bước 5): bóng đứng yên ở (13.9, 30.3), carrier null, từ ~t=180 s tới hết 1800 s. Đếm tick theo trạng thái: `restartPending 49.498 / 54.000 tick`.
+Probe `probe-step5-stall.ts` (seed 1, bước 5): bóng đứng yên ở (13.9, 30.3), carrier null, từ ~t=180 s tới hết 1800 s. Đếm tick theo trạng thái: `restartPending 49.498 / 54.000 tick`. Chú thích (QC-B-02): 49.498 là TỔNG tick restartPending (49.411 cửa sổ dài nhất + 66 + 21 hai cửa sổ ngắn hơn); bảng §3 ghi cửa sổ dài nhất 49.411 — hai số đều đúng, đo hai thứ khác nhau.
 
 Probe `probe-step5-stall3.ts` (cửa sổ restartPending dài nhất, 1800 s):
 
