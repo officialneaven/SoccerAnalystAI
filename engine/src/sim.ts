@@ -67,6 +67,21 @@ import {
   type BallState,
 } from "./ball-physics.ts";
 import {
+  angleDiffDeg,
+  classifyVisibility,
+  confidenceAt,
+  facingAngleRad,
+  halfLifeSeconds,
+  newPlayerPerception,
+  PERIPHERAL_C0,
+  PERIPHERAL_CHECK_PERIOD_TICKS,
+  PERIPHERAL_RADIUS_M,
+  scanPeriodTicks,
+  type PerceivedTrack,
+  type PlayerPerception,
+  type Visibility,
+} from "./perception.ts";
+import {
   computeLeadPoint,
   scorePassTarget,
   gkTargetPenalty,
@@ -227,6 +242,19 @@ export function shotQualityEst(
 
 type Effort = "sprint" | "jog" | "walk";
 
+// P1 (DESIGN-P1 §3): successor intent issued by micro-decide.
+// kind: SUPPORT / RECOVER / HOLD_SHAPE / HOLD; tx,ty = intent target;
+// issuedTick/untilTick = lifetime (HOLD_SHAPE/SUPPORT 90 ticks,
+// RECOVER 180, HOLD to next kick/store refresh, max 90).
+type OffBallIntentKind = "SUPPORT" | "RECOVER" | "HOLD_SHAPE" | "HOLD";
+interface OffBallIntent {
+  kind: OffBallIntentKind;
+  tx: number;
+  ty: number;
+  issuedTick: number;
+  untilTick: number;
+}
+
 interface SimPlayer {
   input: PlayerInput;
   side: TeamSide;
@@ -287,6 +315,17 @@ interface SimPlayer {
   runSpeed: Effort; // 'jog' | 'sprint' for this run
   runCarrier: SimPlayer | null; // carrier at issue; run ends if carrier changes
   runPossSide: TeamSide | null; // possession side at issue; run ends if it changes
+  // P1 (DESIGN-P1 §2/§3/§5): perception substrate + successor intent
+  // + M2 anticipation entry. perception = the player's mental map
+  // (what they know, not world truth); offBallIntent = successor
+  // intent issued by micro-decide; m2Entry* = position + context
+  // stamp at first entry into the M2 anticipation store.
+  perception: PlayerPerception;
+  offBallIntent: OffBallIntent | null;
+  m2EntryX: number | null;
+  m2EntryY: number | null;
+  m2EntryPoss: TeamSide | null;
+  m2EntryCarrier: SimPlayer | null;
   pressCloseEmitted: boolean; // close-press event already fired this episode
   markTarget: SimPlayer | null; // marking stickiness: kept mark (Stage E)
   saves: number; savesCaught: number; savesParried: number;
@@ -464,12 +503,12 @@ export class Sim {
       // ghi "ST", "CDM", "goalkeeper".
       const input: PlayerInput = { ...p, position: resolvePosition(p.position) };
       const [x, y] = anchorForPlayer(input, "home");
-      this.players.push({ input, side: "home", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0, vCurr: 0, headingCurr: null, prevDist: 0, prevEpisodeKey: null, episodeKind: "anchor", approachDist: 0, episodeStartVCurr: 0 });
+      this.players.push({ input, side: "home", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0, vCurr: 0, headingCurr: null, prevDist: 0, prevEpisodeKey: null, episodeKind: "anchor", approachDist: 0, episodeStartVCurr: 0, perception: newPlayerPerception(this.players.length, x, y), offBallIntent: null, m2EntryX: null, m2EntryY: null, m2EntryPoss: null, m2EntryCarrier: null });
     }
     for (const p of away.players) {
       const input: PlayerInput = { ...p, position: resolvePosition(p.position) };
       const [x, y] = anchorForPlayer(input, "away");
-      this.players.push({ input, side: "away", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0, vCurr: 0, headingCurr: null, prevDist: 0, prevEpisodeKey: null, episodeKind: "anchor", approachDist: 0, episodeStartVCurr: 0 });
+      this.players.push({ input, side: "away", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0, vCurr: 0, headingCurr: null, prevDist: 0, prevEpisodeKey: null, episodeKind: "anchor", approachDist: 0, episodeStartVCurr: 0, perception: newPlayerPerception(this.players.length, x, y), offBallIntent: null, m2EntryX: null, m2EntryY: null, m2EntryPoss: null, m2EntryCarrier: null });
     }
   }
 
@@ -1391,6 +1430,11 @@ export class Sim {
   // comes from the previous tick's displacement). Invalidated on
   // possession change (checked in the movement loop).
   private anticipation: { players: SimPlayer[]; side: TeamSide } | null = null;
+  // P1 (DESIGN-P1 §5.0): context stamp of the current anticipation
+  // store — the possession + carrier under which it was built.
+  // updateAnticipation (step 6) owns this field; it is Sim-level,
+  // NOT a SimPlayer field.
+  private anticipationContext: { possession: TeamSide; carrier: SimPlayer | null } | null = null;
 
   // AMEND-B §5.3 diagnostics (public, read by the A/B measure script
   // after run() — never part of the match result itself):
@@ -1443,6 +1487,148 @@ export class Sim {
   //   reset in resetL8State, which is per-player state).
   snapTicks: Array<{ tick: number; kind: "pivot" | "run" }> = [];
 
+  // P1-SUB (DESIGN-P1 §2/§3(a)): perception scan tick. Runs in
+  // step() after refreshTeamRoles and before the movement loop, so
+  // micro-decide (step 4) reads fresh perception. Deterministic, no
+  // RNG (R6): every schedule is a function of tick + player index.
+  // Full scan when due (position-banded interval + stagger); the
+  // 10 Hz peripheral check runs on its own stagger (tick % 3 ===
+  // playerIndex % 3) and only refreshes a track when the fresh
+  // PERIPHERAL confidence (C0 = 0.5) beats the track's current
+  // confidence — it never downgrades a fresh DIRECT track.
+  private scanPerception(tick: number): void {
+    for (let i = 0; i < this.players.length; i++) {
+      const p = this.players[i];
+      if (tick % PERIPHERAL_CHECK_PERIOD_TICKS === i % PERIPHERAL_CHECK_PERIOD_TICKS) {
+        this.peripheralScan(p, i, tick);
+      }
+      if (tick < p.perception.nextScanTick) continue;
+      this.fullScan(p, i, tick);
+    }
+  }
+
+  // Event-driven (DESIGN-P1 §2): kick / turnover / reception / duel
+  // — the involved players scan at once (nextScanTick = tick).
+  private triggerScanNow(p: SimPlayer, tick: number): void {
+    p.perception.nextScanTick = tick;
+  }
+
+  private ballVelocity(): [number, number] {
+    const f = this.flight;
+    if (f) {
+      // flight.ball: u = along-track speed, w = lateral; map to pitch.
+      return [
+        f.dirX * f.ball.vx + f.perpX * f.ball.vz,
+        f.dirY * f.ball.vx + f.perpY * f.ball.vz,
+      ];
+    }
+    if (this.carrier) return [this.carrier.vx, this.carrier.vy];
+    return [0, 0];
+  }
+
+  private trackFor(p: SimPlayer, idx: number): PerceivedTrack {
+    const q = this.players[idx];
+    const map = q.side === p.side ? p.perception.mates : p.perception.opps;
+    let t = map.get(idx);
+    if (!t) {
+      t = { lastX: q.x, lastY: q.y, vx: 0, vy: 0, lastSeenTick: -100000, visibility: "MEMORY" };
+      map.set(idx, t);
+    }
+    return t;
+  }
+
+  private observeTrack(
+    track: PerceivedTrack,
+    x: number,
+    y: number,
+    vx: number,
+    vy: number,
+    tick: number,
+    visibility: Visibility,
+  ): void {
+    track.lastX = x;
+    track.lastY = y;
+    track.vx = vx;
+    track.vy = vy;
+    track.lastSeenTick = tick;
+    track.visibility = visibility;
+  }
+
+  private trackKindFor(p: SimPlayer, idx: number): "mate" | "opp" | "oppGk" {
+    const q = this.players[idx];
+    if (q.side === p.side) return "mate";
+    return q.input.position === "GK" ? "oppGk" : "opp";
+  }
+
+  private fullScan(p: SimPlayer, idx: number, tick: number): void {
+    // Facing (PROVISIONAL R1, QC-1 C4): headingCurr when non-null AND
+    // the player is currently moving (vCurr proxy for "moved in the
+    // last 30 ticks" — no last-move tick is stored); otherwise the
+    // direction to the ball. headingCurr is a movement-direction
+    // proxy, NOT true facing.
+    const facing = facingAngleRad(p.x, p.y, p.headingCurr, p.vCurr > 0.05, this.ballX, this.ballY);
+    const facingDeg = (facing * 180) / Math.PI;
+    const [bvx, bvy] = this.ballVelocity();
+    const ballAngle = angleDiffDeg(
+      facingDeg,
+      (Math.atan2(this.ballY - p.y, this.ballX - p.x) * 180) / Math.PI,
+    );
+    const ballDist = dist(p.x, p.y, this.ballX, this.ballY);
+    const ballLayer = classifyVisibility(ballAngle, ballDist);
+    if (ballLayer !== "MEMORY") {
+      this.observeTrack(p.perception.ball, this.ballX, this.ballY, bvx, bvy, tick, ballLayer);
+    }
+    for (let j = 0; j < this.players.length; j++) {
+      if (j === idx) continue;
+      const q = this.players[j];
+      const angle = angleDiffDeg(
+        facingDeg,
+        (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI,
+      );
+      const d = dist(p.x, p.y, q.x, q.y);
+      const layer = classifyVisibility(angle, d);
+      if (layer === "MEMORY") continue;
+      this.observeTrack(this.trackFor(p, j), q.x, q.y, q.vx, q.vy, tick, layer);
+    }
+    // GK scan rate follows the phase of the ball (dangerAttack > 73:
+    // ball in the GK's own third → 1.0 s; otherwise 2.5 s).
+    const gkDanger =
+      p.input.position === "GK"
+        ? this.attackX(p.side === "home" ? "away" : "home", this.ballX) > 73
+        : undefined;
+    p.perception.nextScanTick = tick + scanPeriodTicks(p.input.position, idx, gkDanger);
+    p.perception.scanCount += 1;
+  }
+
+  private peripheralScan(p: SimPlayer, idx: number, tick: number): void {
+    const [bvx, bvy] = this.ballVelocity();
+    const ballFlying = this.flight !== null;
+    const tryPeripheral = (
+      track: PerceivedTrack,
+      x: number,
+      y: number,
+      vx: number,
+      vy: number,
+      kind: "ball" | "mate" | "opp" | "oppGk",
+    ): void => {
+      // Only refresh when the fresh PERIPHERAL confidence beats what
+      // the track already has (never downgrade a fresh DIRECT track).
+      const hl = halfLifeSeconds(kind, true, ballFlying);
+      if (confidenceAt(track, tick, hl) < PERIPHERAL_C0) {
+        this.observeTrack(track, x, y, vx, vy, tick, "PERIPHERAL");
+      }
+    };
+    if (dist(p.x, p.y, this.ballX, this.ballY) <= PERIPHERAL_RADIUS_M) {
+      tryPeripheral(p.perception.ball, this.ballX, this.ballY, bvx, bvy, "ball");
+    }
+    for (let j = 0; j < this.players.length; j++) {
+      if (j === idx) continue;
+      const q = this.players[j];
+      if (dist(p.x, p.y, q.x, q.y) > PERIPHERAL_RADIUS_M) continue;
+      tryPeripheral(this.trackFor(p, j), q.x, q.y, q.vx, q.vy, this.trackKindFor(p, j));
+    }
+  }
+
   private step(tick: number): void {
     this.tick = tick;
     this.assignEffort();
@@ -1467,6 +1653,9 @@ export class Sim {
     // changes, which is what makes this a team layer rather than
     // a per-player derivation).
     this.refreshTeamRoles(tick);
+    // P1-SUB (DESIGN-P1 §3(a)): perception scan runs after roles and
+    // before the movement loop, so micro-decide reads fresh perception.
+    this.scanPerception(tick);
     // AMEND-B §2.1: the wall line per side, computed ONCE per tick
     // (same sort as decide()'s second-last — opponents only, in the
     // runner's frame; < 2 opponents = no wall, so the run gate and
@@ -2896,6 +3085,16 @@ export class Sim {
     this.carrier = null;
     this.ballX = startX;
     this.ballY = startY;
+    // P1-SUB event-driven (DESIGN-P1 §2): a kick is seen by everyone —
+    // every player's ball track becomes DIRECT at the kick point with
+    // the ball's launch velocity (pitch frame; elevation shrinks the
+    // horizontal component).
+    const cosEl = Math.cos((elevationDeg * Math.PI) / 180);
+    const bvx = f.dirX * speed * cosEl;
+    const bvy = f.dirY * speed * cosEl;
+    for (const p of this.players) {
+      this.observeTrack(p.perception.ball, startX, startY, bvx, bvy, tick, "DIRECT");
+    }
     // Slice 2: the restart taker's delivery pass ends the
     // restriction (ball in play) and clears the delivery flags.
     if (kind === "pass" && extra.passer && this.restartDelivery?.taker === extra.passer) {
@@ -3106,6 +3305,13 @@ export class Sim {
     }
     // Controlled: apply the kick-time classification + counters.
     this.carrier = target;
+    // P1-SUB event-driven (DESIGN-P1 §2): reception — the receiver
+    // and the 2 nearest opponents scan at once.
+    this.triggerScanNow(target, tick);
+    const recvOpps = this.players
+      .filter((o) => o.side !== target.side)
+      .sort((a, b) => dist(a.x, a.y, target.x, target.y) - dist(b.x, b.y, target.x, target.y));
+    for (const o of recvOpps.slice(0, 2)) this.triggerScanNow(o, tick);
     this.ballX = target.x;
     this.ballY = target.y;
     this.chainTick = tick;
@@ -4131,6 +4337,19 @@ export class Sim {
     );
     this.carrier = candidates[0] ?? null;
     this.possession = newSide;
+    // P1-SUB event-driven (DESIGN-P1 §2): turnover — the new carrier
+    // and the 2 nearest opponents scan at once.
+    if (this.carrier) {
+      this.triggerScanNow(this.carrier, tick);
+      const opps = this.players
+        .filter((o) => o.side !== this.carrier!.side)
+        .sort(
+          (a, b) =>
+            dist(a.x, a.y, this.ballX, this.ballY) -
+            dist(b.x, b.y, this.ballX, this.ballY),
+        );
+      for (const o of opps.slice(0, 2)) this.triggerScanNow(o, tick);
+    }
     if (this.carrier) {
       this.ballX = this.carrier.x;
       this.ballY = this.carrier.y;
