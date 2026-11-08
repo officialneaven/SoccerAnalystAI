@@ -1,0 +1,13 @@
+import { Sim } from '/home/hatch/workspace/SoccerAnalystAI/engine/src/sim.ts';
+import { loadFixture } from '/home/hatch/workspace/SoccerAnalystAI/engine/src/fixtures.ts';
+const f = loadFixture('/home/hatch/workspace/SoccerAnalystAI/engine/fixtures-mu-vs-arsenal.json');
+const sim = new Sim(f.home, f.away, { seed: 42, matchDurationSeconds: 5400, ticksPerSecond: 30, engineVersion: '0.7.0', datasetVersion: 'fm84-2026-07-03', tacticVersion: '4-2-3-1-placeholder' });
+const r = sim.run();
+const cnt: Record<string, number> = {};
+for (const e of r.events) cnt[e.type] = (cnt[e.type] || 0) + 1;
+console.log('events:', JSON.stringify(cnt));
+console.log('through:', r.playerMetrics.reduce((a: number, p: any) => a + p.passThrough, 0));
+console.log('carryProg:', r.playerMetrics.reduce((a: number, p: any) => a + p.carryProg, 0));
+console.log('wallBackstop:', (sim as any).wallBackstopCount, 'retreat:', (sim as any).retreatBackstopCount);
+console.log('arrivalRecords:', (sim as any).arrivalRecords.length);
+console.log('goals:', cnt['goal'], 'shots:', cnt['shot']);

@@ -1,0 +1,515 @@
+{
+  "meta": {
+    "date": "2026-11-07",
+    "cycle": "cycle-l8-accel-ramp-2026-11-07",
+    "phase": "GIAI ĐOẠN 1 baseline v2",
+    "fixture": "MU–Arsenal 4-2-3-1, 5400s, seeds 42/1/2",
+    "ticksPerSecond": 30,
+    "simMd5": {
+      "sim": "d91d11b6b410e4e96d8c7f3628b3dd67",
+      "offball": "20d90a4bd13684d5a411aa0c7a9dd1ef",
+      "pass": "cdc8186cb1447c8ecf10c2709905f153",
+      "throwin": "3bf96fbb125b01a047ccf7a1117da685"
+    },
+    "method": "speed from per-tick DISPLACEMENT (positions before/after step); snap tick = disp > 0.35 m/tick, counted separately and excluded from all other stats; heading from displacement direction when speed>0.5; turn counted only when speed>2 both ticks; (v10 re-scope §4.7.6) G-L8-5/6 turn populations ALSO exclude per-player heading-snap ticks (|ΔheadingCurr| > turn cap, pivot §4.7 / run-boundary §4.8.1) with 0.5 s window history cleared; sim.snapTicks log totals reported per seed for cross-check",
+    "rescopeNote": "Un-rescoped run saved as measure-l8-ab-v2-unrescoped.json (turn p99 149.6, turn05 p99 357.2) for before/after comparison.",
+    "supersedes": "measure-l8-baseline.json (v1, vx-based, snap-polluted: peakInstant median 40-43 m/s, dv max 576 m/s — DO NOT USE for peak/dv/turn)"
+  },
+  "perSeed": [
+    {
+      "seed": 42,
+      "snapTicks": 149,
+      "headSnapPlayerTicks": 26539,
+      "snapLog": {
+        "total": 398017,
+        "pivot": 380906,
+        "run": 17111,
+        "distinctTicks": 107245,
+        "pivotPerPlayerTick": 0.1069,
+        "distinctTickShare": 0.662
+      },
+      "wallBackstopCount": 8507,
+      "retreatBackstopCount": 367,
+      "wallTargetClampCount": 96809,
+      "retreatFlightClampCount": 468,
+      "effortSwitches": 17420,
+      "dvPerTick": {
+        "n": 3563851,
+        "mean": 0.017,
+        "p50": 0,
+        "p90": 0.061,
+        "p99": 0.189,
+        "max": 7.432
+      },
+      "dvAtSwitch": {
+        "n": 17420,
+        "mean": 0.201,
+        "p50": 0.154,
+        "p90": 0.294,
+        "p99": 2.157,
+        "max": 4.742
+      },
+      "turnTickDegPerSec": {
+        "n": 1447131,
+        "mean": 25.151,
+        "p50": 0,
+        "p90": 99.173,
+        "p99": 133.101,
+        "max": 1598.296
+      },
+      "turn05DegPerSec": {
+        "n": 1240496,
+        "mean": 24.155,
+        "p50": 0,
+        "p90": 90.208,
+        "p99": 109.428,
+        "max": 194.782
+      },
+      "accelEpisodes": {
+        "tToJog_s": {
+          "n": 671,
+          "mean": 2.28,
+          "p50": 1.267,
+          "p90": 5.433,
+          "p99": 11.833,
+          "max": 47.4
+        },
+        "tToSprint_s": {
+          "n": 114,
+          "mean": 3.946,
+          "p50": 3.1,
+          "p90": 7.533,
+          "p99": 9.267,
+          "max": 10.067
+        },
+        "peak_m_s": {
+          "n": 671,
+          "mean": 5.963,
+          "p50": 5.842,
+          "p90": 7.442,
+          "p99": 8.673,
+          "max": 9.553
+        },
+        "duration_s": {
+          "n": 671,
+          "mean": 8.891,
+          "p50": 8.767,
+          "p90": 13.7,
+          "p99": 15,
+          "max": 47.433
+        }
+      },
+      "decelSprint_s": {
+        "n": 318,
+        "mean": 16.653,
+        "p50": 9.367,
+        "p90": 24.7,
+        "p99": 56.667,
+        "max": 1577.033
+      },
+      "decelJog_s": {
+        "n": 1456,
+        "mean": 7.394,
+        "p50": 4.967,
+        "p90": 17.767,
+        "p99": 37.333,
+        "max": 59.033
+      },
+      "snapMagnitude_m_s": {
+        "n": 149,
+        "mean": 349.917,
+        "p50": 231.937,
+        "p90": 833.266,
+        "p99": 1718.032,
+        "max": 2181.863
+      },
+      "peakClean_m_s": {
+        "max": 10.32,
+        "median": 8.63
+      },
+      "peakRaw_m_s": {
+        "max": 2181.86,
+        "median": 715.38
+      },
+      "sprintTickShare": 0.085
+    },
+    {
+      "seed": 1,
+      "snapTicks": 65,
+      "headSnapPlayerTicks": 28799,
+      "snapLog": {
+        "total": 432221,
+        "pivot": 413756,
+        "run": 18465,
+        "distinctTicks": 116418,
+        "pivotPerPlayerTick": 0.1161,
+        "distinctTickShare": 0.719
+      },
+      "wallBackstopCount": 7840,
+      "retreatBackstopCount": 247,
+      "wallTargetClampCount": 101130,
+      "retreatFlightClampCount": 235,
+      "effortSwitches": 19529,
+      "dvPerTick": {
+        "n": 3563935,
+        "mean": 0.019,
+        "p50": 0,
+        "p90": 0.07,
+        "p99": 0.196,
+        "max": 7.947
+      },
+      "dvAtSwitch": {
+        "n": 19529,
+        "mean": 0.201,
+        "p50": 0.154,
+        "p90": 0.292,
+        "p99": 2.239,
+        "max": 6.666
+      },
+      "turnTickDegPerSec": {
+        "n": 1555939,
+        "mean": 25.422,
+        "p50": 0,
+        "p90": 100.078,
+        "p99": 138.601,
+        "max": 1838.747
+      },
+      "turn05DegPerSec": {
+        "n": 1329634,
+        "mean": 24.406,
+        "p50": 0,
+        "p90": 90.84,
+        "p99": 114.383,
+        "max": 200.314
+      },
+      "accelEpisodes": {
+        "tToJog_s": {
+          "n": 745,
+          "mean": 2.682,
+          "p50": 1.333,
+          "p90": 6.167,
+          "p99": 17.067,
+          "max": 94.267
+        },
+        "tToSprint_s": {
+          "n": 130,
+          "mean": 5.387,
+          "p50": 3.3,
+          "p90": 9.367,
+          "p99": 34.067,
+          "max": 94.267
+        },
+        "peak_m_s": {
+          "n": 745,
+          "mean": 5.971,
+          "p50": 5.846,
+          "p90": 7.428,
+          "p99": 8.607,
+          "max": 9.183
+        },
+        "duration_s": {
+          "n": 745,
+          "mean": 9.187,
+          "p50": 8.933,
+          "p90": 13.9,
+          "p99": 17.1,
+          "max": 94.3
+        }
+      },
+      "decelSprint_s": {
+        "n": 328,
+        "mean": 11.369,
+        "p50": 7.333,
+        "p90": 26.333,
+        "p99": 59.9,
+        "max": 119.467
+      },
+      "decelJog_s": {
+        "n": 1585,
+        "mean": 7.252,
+        "p50": 5.1,
+        "p90": 16.7,
+        "p99": 36.767,
+        "max": 100.233
+      },
+      "snapMagnitude_m_s": {
+        "n": 65,
+        "mean": 171.87,
+        "p50": 117.24,
+        "p90": 314.112,
+        "p99": 924.187,
+        "max": 924.187
+      },
+      "peakClean_m_s": {
+        "max": 10.08,
+        "median": 8.82
+      },
+      "peakRaw_m_s": {
+        "max": 924.19,
+        "median": 267.26
+      },
+      "sprintTickShare": 0.087
+    },
+    {
+      "seed": 2,
+      "snapTicks": 123,
+      "headSnapPlayerTicks": 25905,
+      "snapLog": {
+        "total": 406121,
+        "pivot": 388796,
+        "run": 17325,
+        "distinctTicks": 110370,
+        "pivotPerPlayerTick": 0.1091,
+        "distinctTickShare": 0.681
+      },
+      "wallBackstopCount": 7584,
+      "retreatBackstopCount": 86,
+      "wallTargetClampCount": 95161,
+      "retreatFlightClampCount": 153,
+      "effortSwitches": 17708,
+      "dvPerTick": {
+        "n": 3563877,
+        "mean": 0.017,
+        "p50": 0,
+        "p90": 0.062,
+        "p99": 0.189,
+        "max": 6.302
+      },
+      "dvAtSwitch": {
+        "n": 17708,
+        "mean": 0.204,
+        "p50": 0.155,
+        "p90": 0.292,
+        "p99": 2.344,
+        "max": 5.311
+      },
+      "turnTickDegPerSec": {
+        "n": 1474262,
+        "mean": 25.18,
+        "p50": 0,
+        "p90": 99.486,
+        "p99": 131.842,
+        "max": 1767.139
+      },
+      "turn05DegPerSec": {
+        "n": 1262558,
+        "mean": 24.212,
+        "p50": 0,
+        "p90": 90.507,
+        "p99": 111.587,
+        "max": 180
+      },
+      "accelEpisodes": {
+        "tToJog_s": {
+          "n": 692,
+          "mean": 2.437,
+          "p50": 1.333,
+          "p90": 5.4,
+          "p99": 11.733,
+          "max": 65.6
+        },
+        "tToSprint_s": {
+          "n": 107,
+          "mean": 4.048,
+          "p50": 3.2,
+          "p90": 7.9,
+          "p99": 10.5,
+          "max": 12.833
+        },
+        "peak_m_s": {
+          "n": 692,
+          "mean": 5.958,
+          "p50": 5.869,
+          "p90": 7.315,
+          "p99": 8.693,
+          "max": 10.051
+        },
+        "duration_s": {
+          "n": 692,
+          "mean": 8.732,
+          "p50": 8.667,
+          "p90": 13.633,
+          "p99": 15,
+          "max": 65.633
+        }
+      },
+      "decelSprint_s": {
+        "n": 284,
+        "mean": 16.417,
+        "p50": 7.933,
+        "p90": 28.767,
+        "p99": 58.333,
+        "max": 1455.933
+      },
+      "decelJog_s": {
+        "n": 1447,
+        "mean": 7.034,
+        "p50": 4.833,
+        "p90": 16.367,
+        "p99": 40.833,
+        "max": 90.067
+      },
+      "snapMagnitude_m_s": {
+        "n": 123,
+        "mean": 372.017,
+        "p50": 149.502,
+        "p90": 1410.718,
+        "p99": 1821.949,
+        "max": 2148.812
+      },
+      "peakClean_m_s": {
+        "max": 10.2,
+        "median": 8.67
+      },
+      "peakRaw_m_s": {
+        "max": 2148.81,
+        "median": 1061.51
+      },
+      "sprintTickShare": 0.085
+    }
+  ],
+  "aggregate": {
+    "totalPlayerTicks": 10692000,
+    "snapTicks": 337,
+    "snapFrac": 0.00003,
+    "headSnapPlayerTicks": 81243,
+    "headSnapFrac": 0.0076,
+    "snapLogPerMatch": {
+      "total": 412119.7,
+      "pivot": 394486,
+      "run": 17633.7,
+      "distinctTicks": 111344.3
+    },
+    "effortSwitches": 54657,
+    "effortSwitchesPerPlayerPerMatch": 828.1,
+    "dvPerTick_m_s": {
+      "n": 10691663,
+      "mean": 0.018,
+      "p50": 0,
+      "p90": 0.064,
+      "p99": 0.191,
+      "max": 7.947
+    },
+    "dvAtEffortSwitch_m_s": {
+      "n": 54657,
+      "mean": 0.202,
+      "p50": 0.154,
+      "p90": 0.292,
+      "p99": 2.265,
+      "max": 6.666
+    },
+    "dvGt": {
+      "fracGt0_5": 0.0027,
+      "fracGt1": 0.0015,
+      "fracGt2": 0.0003,
+      "fracGt4": 0.0001
+    },
+    "turnTick_degPerSec": {
+      "n": 4477332,
+      "mean": 25.255,
+      "p50": 0,
+      "p90": 99.596,
+      "p99": 133.82,
+      "max": 1838.747
+    },
+    "turn05s_degPerSec": {
+      "n": 3832688,
+      "mean": 24.261,
+      "p50": 0,
+      "p90": 90.507,
+      "p99": 111.698,
+      "max": 200.314
+    },
+    "turnFrac": {
+      "countedTicks": 4477332,
+      "fracGt90": 0.192,
+      "fracGt180": 0.0002,
+      "fracGt360": 0.0001
+    },
+    "accelEpisodes": {
+      "tToJog_s": {
+        "n": 2108,
+        "mean": 2.473,
+        "p50": 1.3,
+        "p90": 5.7,
+        "p99": 11.933,
+        "max": 94.267
+      },
+      "tToSprint_s": {
+        "n": 351,
+        "mean": 4.511,
+        "p50": 3.2,
+        "p90": 8.3,
+        "p99": 12.833,
+        "max": 94.267
+      },
+      "peak_m_s": {
+        "n": 2108,
+        "mean": 5.964,
+        "p50": 5.857,
+        "p90": 7.399,
+        "p99": 8.672,
+        "max": 10.051
+      },
+      "duration_s": {
+        "n": 2108,
+        "mean": 8.943,
+        "p50": 8.767,
+        "p90": 13.767,
+        "p99": 15.033,
+        "max": 94.3
+      }
+    },
+    "decelSprint_s": {
+      "n": 930,
+      "mean": 14.717,
+      "p50": 8.167,
+      "p90": 26.467,
+      "p99": 58.333,
+      "max": 1577.033
+    },
+    "decelJog_s": {
+      "n": 4488,
+      "mean": 7.228,
+      "p50": 5,
+      "p90": 16.967,
+      "p99": 37.9,
+      "max": 100.233
+    },
+    "snapMagnitude_m_s": {
+      "n": 337,
+      "mean": 323.642,
+      "p50": 185.593,
+      "p90": 816.088,
+      "p99": 1818.963,
+      "max": 2181.863
+    },
+    "sustained1s_m_s": {
+      "n": 356026,
+      "mean": 1.703,
+      "p50": 1.149,
+      "p90": 4.17,
+      "p99": 6.071,
+      "max": 8.551
+    },
+    "sustained1sExcludedSeconds": 337,
+    "sustained1sTotalSeconds": 356363,
+    "peakClean_m_s": {
+      "n": 66,
+      "mean": 8.461,
+      "p50": 8.627,
+      "p90": 9.694,
+      "p99": 10.318,
+      "max": 10.318
+    },
+    "peakRaw_m_s": {
+      "n": 66,
+      "mean": 739.583,
+      "p50": 514.553,
+      "p90": 1718.032,
+      "p99": 2181.863,
+      "max": 2181.863
+    },
+    "sprintTickShare": 0.086
+  }
+}

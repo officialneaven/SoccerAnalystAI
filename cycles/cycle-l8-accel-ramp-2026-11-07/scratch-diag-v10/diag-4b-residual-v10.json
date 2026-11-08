@@ -1,0 +1,751 @@
+{
+  "meta": {
+    "engine": "v10 real (read-only)",
+    "seeds": [
+      42,
+      1,
+      2
+    ],
+    "model": "sim-g-l8-4b-v4.py doc A, table constants (VTOP 8.07, TAU_ACC 1.35, TAU_DEC 0.25, ABRAKE 4.0)",
+    "note": "residual = measured - 1D prediction; per-player pace/acc variation adds ~+/-0.1 noise per record"
+  },
+  "totals": {
+    "records": 21131,
+    "withPrediction": 21033,
+    "noPredictionApproachLt1": 98
+  },
+  "overall": {
+    "resid": {
+      "n": 21033,
+      "mean": -0.166,
+      "median": -0.15,
+      "p10": -0.397,
+      "p90": 0.016
+    },
+    "measMedian": 1.987,
+    "predMedian": 2.041
+  },
+  "byCellEffortBucketStart": {
+    "sprint | [0,3] | standing": {
+      "n": 65,
+      "residMean": -0.134,
+      "residMedian": -0.128,
+      "measMedian": 2.755,
+      "predMedian": 2.978,
+      "approachMean": 2.15,
+      "fracResidNeg": 0.631
+    },
+    "sprint | (3,5] | running": {
+      "n": 314,
+      "residMean": 0.093,
+      "residMedian": 0.047,
+      "measMedian": 3.857,
+      "predMedian": 3.788,
+      "approachMean": 3.96,
+      "fracResidNeg": 0.217
+    },
+    "walk | (5,10] | standing": {
+      "n": 777,
+      "residMean": -0.229,
+      "residMedian": -0.257,
+      "measMedian": 1.743,
+      "predMedian": 2,
+      "approachMean": 6.05,
+      "fracResidNeg": 0.925
+    },
+    "jog | (3,5] | running": {
+      "n": 58,
+      "residMean": 0.37,
+      "residMedian": -0.005,
+      "measMedian": 3.643,
+      "predMedian": 3.674,
+      "approachMean": 3.96,
+      "fracResidNeg": 0.397
+    },
+    "walk | [0,3] | jogging": {
+      "n": 3971,
+      "residMean": -0.208,
+      "residMedian": -0.156,
+      "measMedian": 1.933,
+      "predMedian": 2.091,
+      "approachMean": 1.97,
+      "fracResidNeg": 0.813
+    },
+    "jog | (5,10] | jogging": {
+      "n": 1208,
+      "residMean": -0.174,
+      "residMedian": -0.186,
+      "measMedian": 3.433,
+      "predMedian": 3.62,
+      "approachMean": 7.12,
+      "fracResidNeg": 0.791
+    },
+    "walk | (3,5] | standing": {
+      "n": 952,
+      "residMean": -0.335,
+      "residMedian": -0.326,
+      "measMedian": 1.674,
+      "predMedian": 2,
+      "approachMean": 3.53,
+      "fracResidNeg": 0.992
+    },
+    "walk | (5,10] | running": {
+      "n": 228,
+      "residMean": -0.143,
+      "residMedian": -0.135,
+      "measMedian": 1.866,
+      "predMedian": 2,
+      "approachMean": 7.35,
+      "fracResidNeg": 0.675
+    },
+    "sprint | (5,10] | running": {
+      "n": 219,
+      "residMean": 0.01,
+      "residMedian": 0.001,
+      "measMedian": 3.872,
+      "predMedian": 3.869,
+      "approachMean": 7.7,
+      "fracResidNeg": 0.32
+    },
+    "jog | (3,5] | standing": {
+      "n": 147,
+      "residMean": -0.489,
+      "residMedian": -0.33,
+      "measMedian": 3.006,
+      "predMedian": 3.32,
+      "approachMean": 3.63,
+      "fracResidNeg": 0.789
+    },
+    "walk | (10,20] | running": {
+      "n": 259,
+      "residMean": -0.13,
+      "residMedian": -0.121,
+      "measMedian": 1.879,
+      "predMedian": 2,
+      "approachMean": 13.81,
+      "fracResidNeg": 0.676
+    },
+    "sprint | (10,20] | jogging": {
+      "n": 216,
+      "residMean": -0.124,
+      "residMedian": -0.069,
+      "measMedian": 3.84,
+      "predMedian": 3.902,
+      "approachMean": 13.32,
+      "fracResidNeg": 0.546
+    },
+    "walk | (3,5] | jogging": {
+      "n": 2006,
+      "residMean": -0.225,
+      "residMedian": -0.225,
+      "measMedian": 1.786,
+      "predMedian": 2,
+      "approachMean": 3.89,
+      "fracResidNeg": 0.859
+    },
+    "sprint | (10,20] | running": {
+      "n": 167,
+      "residMean": -0.016,
+      "residMedian": -0.029,
+      "measMedian": 3.902,
+      "predMedian": 3.917,
+      "approachMean": 13.88,
+      "fracResidNeg": 0.383
+    },
+    "walk | (5,10] | jogging": {
+      "n": 2064,
+      "residMean": -0.204,
+      "residMedian": -0.185,
+      "measMedian": 1.815,
+      "predMedian": 2,
+      "approachMean": 6.92,
+      "fracResidNeg": 0.842
+    },
+    "jog | (3,5] | jogging": {
+      "n": 725,
+      "residMean": -0.108,
+      "residMedian": -0.152,
+      "measMedian": 3.41,
+      "predMedian": 3.586,
+      "approachMean": 3.94,
+      "fracResidNeg": 0.749
+    },
+    "sprint | (3,5] | standing": {
+      "n": 139,
+      "residMean": -0.167,
+      "residMedian": -0.159,
+      "measMedian": 3.286,
+      "predMedian": 3.473,
+      "approachMean": 3.95,
+      "fracResidNeg": 0.763
+    },
+    "jog | [0,3] | standing": {
+      "n": 444,
+      "residMean": -0.068,
+      "residMedian": -0.043,
+      "measMedian": 2.827,
+      "predMedian": 2.869,
+      "approachMean": 2.01,
+      "fracResidNeg": 0.385
+    },
+    "walk | [0,3] | running": {
+      "n": 170,
+      "residMean": -0.083,
+      "residMedian": -0.056,
+      "measMedian": 2.713,
+      "predMedian": 2.829,
+      "approachMean": 2.07,
+      "fracResidNeg": 0.518
+    },
+    "sprint | [0,3] | jogging": {
+      "n": 734,
+      "residMean": -0.041,
+      "residMedian": -0.029,
+      "measMedian": 3.403,
+      "predMedian": 3.466,
+      "approachMean": 1.77,
+      "fracResidNeg": 0.416
+    },
+    "jog | [0,3] | jogging": {
+      "n": 1134,
+      "residMean": -0.001,
+      "residMedian": -0.035,
+      "measMedian": 3.312,
+      "predMedian": 3.392,
+      "approachMean": 1.84,
+      "fracResidNeg": 0.438
+    },
+    "walk | [0,3] | standing": {
+      "n": 771,
+      "residMean": -0.146,
+      "residMedian": -0.113,
+      "measMedian": 1.887,
+      "predMedian": 2,
+      "approachMean": 2,
+      "fracResidNeg": 0.822
+    },
+    "walk | (10,20] | jogging": {
+      "n": 866,
+      "residMean": -0.211,
+      "residMedian": -0.189,
+      "measMedian": 1.811,
+      "predMedian": 2,
+      "approachMean": 13.9,
+      "fracResidNeg": 0.851
+    },
+    "sprint | (5,10] | standing": {
+      "n": 173,
+      "residMean": -0.191,
+      "residMedian": -0.163,
+      "measMedian": 3.493,
+      "predMedian": 3.649,
+      "approachMean": 6.44,
+      "fracResidNeg": 0.867
+    },
+    "walk | (20,inf) | jogging": {
+      "n": 620,
+      "residMean": -0.202,
+      "residMedian": -0.194,
+      "measMedian": 1.806,
+      "predMedian": 2,
+      "approachMean": 30.83,
+      "fracResidNeg": 0.85
+    },
+    "jog | (5,10] | standing": {
+      "n": 475,
+      "residMean": -0.343,
+      "residMedian": -0.249,
+      "measMedian": 3.361,
+      "predMedian": 3.61,
+      "approachMean": 6.11,
+      "fracResidNeg": 0.933
+    },
+    "sprint | (20,inf) | running": {
+      "n": 58,
+      "residMean": 0.003,
+      "residMedian": -0.006,
+      "measMedian": 3.947,
+      "predMedian": 3.934,
+      "approachMean": 27.84,
+      "fracResidNeg": 0.259
+    },
+    "sprint | [0,3] | running": {
+      "n": 228,
+      "residMean": -0.013,
+      "residMedian": 0,
+      "measMedian": 3.799,
+      "predMedian": 3.831,
+      "approachMean": 2.13,
+      "fracResidNeg": 0.333
+    },
+    "sprint | (5,10] | jogging": {
+      "n": 439,
+      "residMean": -0.073,
+      "residMedian": -0.048,
+      "measMedian": 3.733,
+      "predMedian": 3.782,
+      "approachMean": 7.2,
+      "fracResidNeg": 0.487
+    },
+    "jog | (10,20] | running": {
+      "n": 19,
+      "residMean": -0.113,
+      "residMedian": -0.055,
+      "measMedian": 3.577,
+      "predMedian": 3.617,
+      "approachMean": 12.48,
+      "fracResidNeg": 0.579
+    },
+    "walk | (20,inf) | running": {
+      "n": 168,
+      "residMean": -0.129,
+      "residMedian": -0.132,
+      "measMedian": 1.868,
+      "predMedian": 2,
+      "approachMean": 30.93,
+      "fracResidNeg": 0.667
+    },
+    "walk | (3,5] | running": {
+      "n": 86,
+      "residMean": -0.127,
+      "residMedian": -0.096,
+      "measMedian": 1.929,
+      "predMedian": 2.037,
+      "approachMean": 3.97,
+      "fracResidNeg": 0.64
+    },
+    "jog | (10,20] | jogging": {
+      "n": 232,
+      "residMean": -0.242,
+      "residMedian": -0.139,
+      "measMedian": 3.484,
+      "predMedian": 3.62,
+      "approachMean": 14.14,
+      "fracResidNeg": 0.797
+    },
+    "sprint | (20,inf) | jogging": {
+      "n": 77,
+      "residMean": -0.158,
+      "residMedian": -0.094,
+      "measMedian": 3.816,
+      "predMedian": 3.927,
+      "approachMean": 24.68,
+      "fracResidNeg": 0.571
+    },
+    "jog | (20,inf) | standing": {
+      "n": 56,
+      "residMean": -0.125,
+      "residMedian": -0.083,
+      "measMedian": 3.535,
+      "predMedian": 3.61,
+      "approachMean": 29.46,
+      "fracResidNeg": 0.714
+    },
+    "jog | (5,10] | running": {
+      "n": 76,
+      "residMean": 0.07,
+      "residMedian": -0.023,
+      "measMedian": 3.615,
+      "predMedian": 3.634,
+      "approachMean": 7.44,
+      "fracResidNeg": 0.408
+    },
+    "sprint | (3,5] | jogging": {
+      "n": 338,
+      "residMean": -0.095,
+      "residMedian": -0.048,
+      "measMedian": 3.543,
+      "predMedian": 3.625,
+      "approachMean": 3.95,
+      "fracResidNeg": 0.497
+    },
+    "jog | [0,3] | running": {
+      "n": 82,
+      "residMean": 0.293,
+      "residMedian": 0,
+      "measMedian": 3.817,
+      "predMedian": 3.827,
+      "approachMean": 2.09,
+      "fracResidNeg": 0.305
+    },
+    "jog | (20,inf) | jogging": {
+      "n": 116,
+      "residMean": -0.116,
+      "residMedian": -0.091,
+      "measMedian": 3.517,
+      "predMedian": 3.613,
+      "approachMean": 26.42,
+      "fracResidNeg": 0.655
+    },
+    "walk | (20,inf) | standing": {
+      "n": 33,
+      "residMean": -0.192,
+      "residMedian": -0.205,
+      "measMedian": 1.795,
+      "predMedian": 2,
+      "approachMean": 37.02,
+      "fracResidNeg": 0.818
+    },
+    "walk | (10,20] | standing": {
+      "n": 31,
+      "residMean": -0.062,
+      "residMedian": -0.091,
+      "measMedian": 1.909,
+      "predMedian": 2,
+      "approachMean": 11.81,
+      "fracResidNeg": 0.71
+    },
+    "jog | (10,20] | standing": {
+      "n": 41,
+      "residMean": -0.174,
+      "residMedian": -0.1,
+      "measMedian": 3.518,
+      "predMedian": 3.623,
+      "approachMean": 13.01,
+      "fracResidNeg": 0.634
+    },
+    "sprint | (20,inf) | standing": {
+      "n": 30,
+      "residMean": 0.12,
+      "residMedian": 0.137,
+      "measMedian": 4.006,
+      "predMedian": 3.933,
+      "approachMean": 25.42,
+      "fracResidNeg": 0.2
+    },
+    "sprint | (10,20] | standing": {
+      "n": 18,
+      "residMean": 0.01,
+      "residMedian": -0.001,
+      "measMedian": 3.858,
+      "predMedian": 3.866,
+      "approachMean": 14.52,
+      "fracResidNeg": 0.389
+    },
+    "jog | (20,inf) | running": {
+      "n": 3,
+      "residMean": -0.347,
+      "residMedian": -0.29,
+      "measMedian": 3.338,
+      "predMedian": 3.628,
+      "approachMean": 20.99,
+      "fracResidNeg": 0.667
+    }
+  },
+  "byEpisodeKind": {
+    "defend": {
+      "n": 3371,
+      "residMean": -0.126,
+      "residMedian": -0.082,
+      "measMedian": 2.837,
+      "predMedian": 2.869,
+      "approachMean": 5.45,
+      "fracResidNeg": 0.588
+    },
+    "run": {
+      "n": 2715,
+      "residMean": 0.074,
+      "residMedian": -0.052,
+      "measMedian": 3.51,
+      "predMedian": 3.603,
+      "approachMean": 3.9,
+      "fracResidNeg": 0.503
+    },
+    "anchor": {
+      "n": 9153,
+      "residMean": -0.196,
+      "residMedian": -0.153,
+      "measMedian": 1.885,
+      "predMedian": 2,
+      "approachMean": 7.35,
+      "fracResidNeg": 0.808
+    },
+    "flight": {
+      "n": 1830,
+      "residMean": -0.151,
+      "residMedian": -0.073,
+      "measMedian": 3.532,
+      "predMedian": 3.639,
+      "approachMean": 7.58,
+      "fracResidNeg": 0.555
+    },
+    "gk": {
+      "n": 3744,
+      "residMean": -0.312,
+      "residMedian": -0.324,
+      "measMedian": 1.742,
+      "predMedian": 2,
+      "approachMean": 4.42,
+      "fracResidNeg": 0.951
+    },
+    "carrier": {
+      "n": 209,
+      "residMean": -0.153,
+      "residMedian": -0.12,
+      "measMedian": 3.499,
+      "predMedian": 3.614,
+      "approachMean": 23.64,
+      "fracResidNeg": 0.756
+    },
+    "override": {
+      "n": 11,
+      "residMean": -0.088,
+      "residMedian": -0.059,
+      "measMedian": 3.858,
+      "predMedian": 3.892,
+      "approachMean": 20.58,
+      "fracResidNeg": 0.545
+    }
+  },
+  "byEffort": {
+    "sprint": {
+      "n": 3215,
+      "residMean": -0.052,
+      "residMedian": -0.031,
+      "measMedian": 3.671,
+      "predMedian": 3.732,
+      "approachMean": 6.45,
+      "fracResidNeg": 0.452
+    },
+    "walk": {
+      "n": 13002,
+      "residMean": -0.21,
+      "residMedian": -0.197,
+      "measMedian": 1.832,
+      "predMedian": 2,
+      "approachMean": 6.41,
+      "fracResidNeg": 0.837
+    },
+    "jog": {
+      "n": 4816,
+      "residMean": -0.122,
+      "residMedian": -0.118,
+      "measMedian": 3.383,
+      "predMedian": 3.585,
+      "approachMean": 5.75,
+      "fracResidNeg": 0.653
+    }
+  },
+  "byBucket": {
+    "[0,3]": {
+      "n": 7599,
+      "residMean": -0.132,
+      "residMedian": -0.101,
+      "measMedian": 2.158,
+      "predMedian": 2.31,
+      "approachMean": 1.95,
+      "fracResidNeg": 0.667
+    },
+    "(3,5]": {
+      "n": 4765,
+      "residMean": -0.196,
+      "residMedian": -0.242,
+      "measMedian": 1.888,
+      "predMedian": 2.003,
+      "approachMean": 3.83,
+      "fracResidNeg": 0.786
+    },
+    "(5,10]": {
+      "n": 5659,
+      "residMean": -0.188,
+      "residMedian": -0.197,
+      "measMedian": 1.987,
+      "predMedian": 2.001,
+      "approachMean": 6.84,
+      "fracResidNeg": 0.791
+    },
+    "(10,20]": {
+      "n": 1849,
+      "residMean": -0.169,
+      "residMedian": -0.131,
+      "measMedian": 1.945,
+      "predMedian": 2,
+      "approachMean": 13.79,
+      "fracResidNeg": 0.727
+    },
+    "(20,inf)": {
+      "n": 1161,
+      "residMean": -0.158,
+      "residMedian": -0.146,
+      "measMedian": 1.909,
+      "predMedian": 2,
+      "approachMean": 29.79,
+      "fracResidNeg": 0.731
+    }
+  },
+  "byStart": {
+    "standing": {
+      "n": 4152,
+      "residMean": -0.231,
+      "residMedian": -0.241,
+      "measMedian": 1.887,
+      "predMedian": 2,
+      "approachMean": 4.94,
+      "fracResidNeg": 0.831
+    },
+    "running": {
+      "n": 2135,
+      "residMean": -0.018,
+      "residMedian": -0.025,
+      "measMedian": 3.633,
+      "predMedian": 3.678,
+      "approachMean": 9.25,
+      "fracResidNeg": 0.454
+    },
+    "jogging": {
+      "n": 14746,
+      "residMean": -0.169,
+      "residMedian": -0.147,
+      "measMedian": 1.978,
+      "predMedian": 2.066,
+      "approachMean": 6.21,
+      "fracResidNeg": 0.75
+    }
+  },
+  "byKindEffort": {
+    "defend | sprint": {
+      "n": 832,
+      "residMean": -0.069,
+      "residMedian": -0.04,
+      "measMedian": 3.743,
+      "predMedian": 3.799,
+      "approachMean": 8.68,
+      "fracResidNeg": 0.483
+    },
+    "defend | walk": {
+      "n": 1272,
+      "residMean": -0.161,
+      "residMedian": -0.111,
+      "measMedian": 1.889,
+      "predMedian": 2,
+      "approachMean": 4.36,
+      "fracResidNeg": 0.753
+    },
+    "run | jog": {
+      "n": 1292,
+      "residMean": 0.197,
+      "residMedian": -0.062,
+      "measMedian": 3.462,
+      "predMedian": 3.587,
+      "approachMean": 4.3,
+      "fracResidNeg": 0.531
+    },
+    "anchor | walk": {
+      "n": 9111,
+      "residMean": -0.194,
+      "residMedian": -0.153,
+      "measMedian": 1.884,
+      "predMedian": 2,
+      "approachMean": 7.32,
+      "fracResidNeg": 0.807
+    },
+    "flight | jog": {
+      "n": 1057,
+      "residMean": -0.244,
+      "residMedian": -0.14,
+      "measMedian": 3.435,
+      "predMedian": 3.599,
+      "approachMean": 6.08,
+      "fracResidNeg": 0.731
+    },
+    "gk | walk": {
+      "n": 2619,
+      "residMean": -0.29,
+      "residMedian": -0.326,
+      "measMedian": 1.674,
+      "predMedian": 2,
+      "approachMean": 4.27,
+      "fracResidNeg": 0.982
+    },
+    "flight | sprint": {
+      "n": 773,
+      "residMean": -0.024,
+      "residMedian": -0.01,
+      "measMedian": 3.823,
+      "predMedian": 3.843,
+      "approachMean": 9.63,
+      "fracResidNeg": 0.313
+    },
+    "gk | jog": {
+      "n": 947,
+      "residMean": -0.389,
+      "residMedian": -0.248,
+      "measMedian": 3.359,
+      "predMedian": 3.61,
+      "approachMean": 4.82,
+      "fracResidNeg": 0.911
+    },
+    "run | sprint": {
+      "n": 1423,
+      "residMean": -0.037,
+      "residMedian": -0.041,
+      "measMedian": 3.573,
+      "predMedian": 3.643,
+      "approachMean": 3.54,
+      "fracResidNeg": 0.477
+    },
+    "defend | jog": {
+      "n": 1267,
+      "residMean": -0.128,
+      "residMedian": -0.049,
+      "measMedian": 3.098,
+      "predMedian": 3.38,
+      "approachMean": 4.42,
+      "fracResidNeg": 0.492
+    },
+    "gk | sprint": {
+      "n": 178,
+      "residMean": -0.22,
+      "residMedian": -0.206,
+      "measMedian": 3.329,
+      "predMedian": 3.58,
+      "approachMean": 4.51,
+      "fracResidNeg": 0.702
+    },
+    "carrier | jog": {
+      "n": 209,
+      "residMean": -0.153,
+      "residMedian": -0.12,
+      "measMedian": 3.499,
+      "predMedian": 3.614,
+      "approachMean": 23.64,
+      "fracResidNeg": 0.756
+    },
+    "anchor | jog": {
+      "n": 41,
+      "residMean": -0.528,
+      "residMedian": -0.459,
+      "measMedian": 3.17,
+      "predMedian": 3.606,
+      "approachMean": 14.01,
+      "fracResidNeg": 0.951
+    },
+    "override | jog": {
+      "n": 3,
+      "residMean": -0.269,
+      "residMedian": -0.301,
+      "measMedian": 3.282,
+      "predMedian": 3.428,
+      "approachMean": 2.74,
+      "fracResidNeg": 1
+    },
+    "anchor | sprint": {
+      "n": 1,
+      "residMean": -0.555,
+      "residMedian": -0.555,
+      "measMedian": 3.385,
+      "predMedian": 3.941,
+      "approachMean": 20.05,
+      "fracResidNeg": 1
+    },
+    "override | sprint": {
+      "n": 8,
+      "residMean": -0.02,
+      "residMedian": -0.001,
+      "measMedian": 3.888,
+      "predMedian": 3.918,
+      "approachMean": 27.27,
+      "fracResidNeg": 0.375
+    }
+  }
+}

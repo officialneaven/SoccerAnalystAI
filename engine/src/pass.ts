@@ -58,6 +58,52 @@ export function sprintSpeedMS(pace: number, energy: number, injured: boolean): n
   return jogSpeedMS(pace, energy, injured) * 1.8;
 }
 
+// ---------------------------------------------------------------- L8 (2026-11-07, DRAFT-L8 v8 §5/§6)
+// Accel ramp, calibrated on SoccerTrack GSR (PROVISIONAL): the ramp
+// time constant is a continuous function of FM acceleration — no
+// tiers. tau_acc = 2.2 - 0.06*acc (acc 12 -> 1.48 s, 17 -> 1.18 s).
+export function accelTau(acceleration: number): number {
+  return 2.2 - 0.06 * acceleration;
+}
+
+// Deceleration time constant (s), calibrated directly on the
+// mid-flight metric (real 4.5 -> 2.5 m/s in 0.40 s = 1.609*tau).
+// Independent of acceleration in v1 (BLANK — GSR cannot link an
+// episode to one FM player).
+export const TAU_DEC = 0.25;
+
+// Average speed over [0, T] of an exponential approach from v0
+// toward asymptote vA with time constant tau:
+//   v(t) = vA - (vA - v0)*e^(-t/tau)
+//   vAvg = vA - (vA - v0)*(tau/T)*(1 - e^(-T/tau))
+// (T -> 0: vAvg -> v0; v0 = vA: vAvg = vA; works for accel and decel.)
+export function rampedAvgSpeed(v0: number, vAsymptote: number, tau: number, T: number): number {
+  if (T <= 0) return v0;
+  return vAsymptote - (vAsymptote - v0) * (tau / T) * (1 - Math.exp(-T / tau));
+}
+
+// Average speed over [0, T] of the ramp toward vTop, CLIPPED at
+// vCap (the curve rises toward vTop then holds at vCap):
+//   t_x = tau*ln((vTop - v0)/(vTop - vCap)) (time the cap is hit)
+//   T <= t_x -> rampedAvgSpeed(v0, vTop, tau, T)
+//   T >  t_x -> (rampedAvgSpeed(v0, vTop, tau, t_x)*t_x + vCap*(T - t_x)) / T
+// Guards (M-new-01), in this order — the pure formula's precondition
+// v0 <= vCap is NOT assumed:
+//   1. T <= 0 -> v0 (the phase-2 call starts with T2 = 0).
+//   2. vCap >= vTop -> unclipped average (the cap never binds; with
+//      v0 = vTop, t_x would be tau*ln(0/0) = NaN).
+//   3. v0 >= vCap -> decel toward the cap with TAU_DEC (t_x would be
+//      negative; the unguarded formula silently returns ~2.11 m/s
+//      where the true decel average is ~5.11 m/s).
+export function rampedAvgSpeedClipped(v0: number, vTop: number, vCap: number, tau: number, T: number): number {
+  if (T <= 0) return v0;
+  if (vCap >= vTop) return rampedAvgSpeed(v0, vTop, tau, T);
+  if (v0 >= vCap) return rampedAvgSpeed(v0, vCap, TAU_DEC, T);
+  const tX = tau * Math.log((vTop - v0) / (vTop - vCap));
+  if (T <= tX) return rampedAvgSpeed(v0, vTop, tau, T);
+  return (rampedAvgSpeed(v0, vTop, tau, tX) * tX + vCap * (T - tX)) / T;
+}
+
 /** AMEND-B §1.4: discount for a lead the receiver cannot reach even at
  * a sprint. D_REACH = 0.50 PROVISIONAL (target scores span only ~0.5,
  * so 0.50 flips a normal choice without forbidding: when every

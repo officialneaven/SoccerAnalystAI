@@ -393,14 +393,17 @@ test("amend-D T8 shot: shot-tracking beats sweep (gkShotHandled)", () => {
   sim.launchFlight("shot", 65, 48, 2, 20, 25, 0, 0, { shooter, shotOnTarget: true, shotComingOut: false });
   const y0 = gk.y;
   const sweep0 = sim.gkSweepTicks ?? 0;
-  for (let tick = 1; tick <= 20; tick++) sim.step(tick);
+  for (let tick = 1; tick <= 30; tick++) sim.step(tick);
   assert.ok(
     gk.gkState === "Diving" || gk.gkState === "Preparing for Save",
     `GK must be in a shot-tracking state, gkState=${gk.gkState}`,
   );
-  assert.ok(y0 - gk.y >= 1, `GK must move toward the shot target (y=20), y ${y0.toFixed(2)} -> ${gk.y.toFixed(2)}`);
+  // (v10 §4.8.2, D9-03) Ramp-aware threshold: ramp predicts 1.85 m
+  // @30 ticks (measured 1.85), so 1.5 m leaves a 0.35 m margin;
+  // the old 1.0 m / 20 tick bar was written for instant speed.
+  assert.ok(y0 - gk.y >= 1.5, `GK must move toward the shot target (y=20), y ${y0.toFixed(2)} -> ${gk.y.toFixed(2)}`);
   assert.ok(
-    (sim.gkSweepTicks ?? 0) - sweep0 <= 20,
-    `sweep must not run for the shot-facing GK (counter +${(sim.gkSweepTicks ?? 0) - sweep0} over 20 ticks, at most the other GK's 20)`,
+    (sim.gkSweepTicks ?? 0) - sweep0 <= 30,
+    `sweep must not run for the shot-facing GK (counter +${(sim.gkSweepTicks ?? 0) - sweep0} over 30 ticks, at most the other GK's 30)`,
   );
 });

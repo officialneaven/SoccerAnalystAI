@@ -76,6 +76,10 @@ import {
   jogSpeedMS,
   sprintSpeedMS,
   unreachableLeadDiscount,
+  rampedAvgSpeed,
+  rampedAvgSpeedClipped,
+  accelTau,
+  TAU_DEC,
   PASS_SPEED_M_S,
   SHOT_SPEED_M_S,
   ARRIVAL_RADIUS_M,
@@ -140,6 +144,29 @@ import {
 
 export const PITCH_LENGTH = 110;
 export const PITCH_WIDTH = 68;
+
+// L8 (2026-11-07, DRAFT-L8 v8 §5) — PROVISIONAL constants.
+// ABRAKE: arrival-braking deceleration (m/s^2); vAllow = sqrt(2*ABRAKE*dist).
+// TURN_MAX/TURN_K: turn-rate cap TURN_RATE(v) = TURN_MAX/(1+v/TURN_K)
+//   (300 deg/s at 0 m/s, 150 at 2, 92 at 4.5, 67 at 7, 57 at 8.5).
+// SNAP_M: per-tick displacement above the physical cap (0.315 m) that
+//   marks a snap, not locomotion (baseline v2 threshold).
+// DEADBAND_REL: relative deadband — snap vCurr to vTop inside 5% of
+//   vTop (sprint only), so the exponential asymptote is reached in
+//   finite time.
+const ABRAKE = 4.0;
+const TURN_MAX = 300; // deg/s
+const TURN_K = 2.0; // m/s
+const SNAP_M = 0.35; // m/tick
+const DEADBAND_REL = 0.05;
+const D_PIVOT = 3.0; // m (v10 §4.7, D9-01): close-range pivot —
+//   inside D_PIVOT the player plants and cuts (heading snaps to the
+//   target in one tick), like the free pivot below 0.5 m/s, extended
+//   to a distance rule. PROVISIONAL (arithmetic, §4.7.3).
+
+function turnRateDegPerSec(v: number): number {
+  return TURN_MAX / (1 + v / TURN_K);
+}
 
 const ANCHORS: Record<string, [number, number]> = {
   GK: [5, 34],
@@ -264,6 +291,20 @@ interface SimPlayer {
   blocks: number; takeBallWins: number;
   holdUntil: number; // distribution hold: carrier holds ball until this tick
   peakSpeedInstant: number; // max per-tick speed (m/s) this match (Stage K)
+  // L8 (2026-11-07, DRAFT-L8 v8 §4.1): velocity state with memory.
+  // vCurr = current scalar speed (m/s); headingCurr = current running
+  // direction (rad, null before the first tick after a reset).
+  vCurr: number;
+  headingCurr: number | null;
+  // Debug-only episode state for the G-L8-4b arrival hook (does NOT
+  // affect play): prevDist = dist at the START of the previous tick;
+  // prevEpisodeKey/episodeKind/approachDist/episodeStartVCurr describe
+  // the open episode (see episodeKey()).
+  prevDist: number;
+  prevEpisodeKey: string | null;
+  episodeKind: string;
+  approachDist: number;
+  episodeStartVCurr: number;
 }
 
 interface NearestDefender {
@@ -421,12 +462,12 @@ export class Sim {
       // ghi "ST", "CDM", "goalkeeper".
       const input: PlayerInput = { ...p, position: resolvePosition(p.position) };
       const [x, y] = anchorForPlayer(input, "home");
-      this.players.push({ input, side: "home", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0 });
+      this.players.push({ input, side: "home", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0, vCurr: 0, headingCurr: null, prevDist: 0, prevEpisodeKey: null, episodeKind: "anchor", approachDist: 0, episodeStartVCurr: 0 });
     }
     for (const p of away.players) {
       const input: PlayerInput = { ...p, position: resolvePosition(p.position) };
       const [x, y] = anchorForPlayer(input, "away");
-      this.players.push({ input, side: "away", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0 });
+      this.players.push({ input, side: "away", x, y, vx: 0, vy: 0, runDirX: 0, runDirY: 0, runStartX: x, runStartY: y, runCapM: 0, runKind: null, runBranch: null, runSpeed: "jog", runCarrier: null, runPossSide: null, energy: 100, distanceCovered: 0, effort: "jog", injured: false, yellows: 0, sentOff: false, receiptTick: -100000, receiptX: x, receiptY: y, distSprint: 0, distJog: 0, distWalk: 0, sprintTicks: 0, jogTicks: 0, walkTicks: 0, distH1: 0, distH2: 0, pressDist: 0, pressDistHigh: 0, pressDistMid: 0, pressDistLow: 0, pressing: false, pressEpisodes: 0, pressEpisodeDist: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, unforcedErrors: 0, outOfShapeTicks: 0, pressEffective: 0, pressBypassed: 0, pressSoloEpisodes: 0, pressCoordinatedEpisodes: 0, pressEpisodeDist: 0, sprintToStealDist: 0, sprintToStealCount: 0, tacklesAttempted: 0, tacklesWon: 0, foulCounter: 0, foulDangerous: 0, foulBuildup: 0, foulOther: 0, foulThirdLow: 0, foulThirdMid: 0, foulThirdHigh: 0, passThrough: 0, passOneTouch: 0, passShort: 0, passLong: 0, passCross: 0, passNormal: 0, progPass: 0, lineBreakPass: 0, keyPass: 0, pressEscape: 0, finalThirdPass: 0, intoBoxPass: 0, cutbackPass: 0, wideTackle: 0, widePass: 0, carryProg: 0, carryProgCount: 0, gkState: "Standing", defState: null, teamRole: null, pressCloseEmitted: false, markTarget: null, saves: 0, savesCaught: 0, savesParried: 0, blocks: 0, takeBallWins: 0, holdUntil: -1, peakSpeedInstant: 0, vCurr: 0, headingCurr: null, prevDist: 0, prevEpisodeKey: null, episodeKind: "anchor", approachDist: 0, episodeStartVCurr: 0 });
     }
   }
 
@@ -576,6 +617,17 @@ export class Sim {
       const [rx, ry] = reflectAtEdge(p.x, p.y, dirX, dirY, PITCH_LENGTH, PITCH_WIDTH);
       p.runDirX = rx;
       p.runDirY = ry;
+      // (v9 §4.8.1, R-new-03) Run boundary is a decision point, not
+      // continuous locomotion: the player plants and cuts to the new run
+      // direction. Without this, the L8 turn cap makes a re-issued
+      // reversed run overshoot its 10 m cap by ~+2.7 m (T6: 10.89).
+      // vCurr is NOT reset — speed is kept, only direction snaps.
+      // (v10 §4.7.6, M9-05) log the run-boundary snap, same condition
+      // as the heading snap line.
+      if (p.headingCurr !== null) {
+        p.headingCurr = Math.atan2(ry, rx);
+        this.snapTicks.push({ tick: this.tick, kind: "run" });
+      }
       // AMEND-D §2.3(b): branch from the REFLECTED direction, so it
       // matches real movement (including corner reflections).
       p.runBranch = runBranchFromDir(rx, ry, attackDir(p.side));
@@ -693,41 +745,269 @@ export class Sim {
     return null;
   }
 
+  // L8 (DRAFT-L8 v8 §4.1, M5-01): a placement teleports the player,
+  // so the velocity state AND the debug episode state reset together
+  // to their construction values. Called at kickoff, penalty setup
+  // and free-kick wall setup — every place that also resets vx = 0.
+  // The backstop does NOT reset the episode (teleport inside a live
+  // episode); it has its own reset in the caller (§4.5).
+  private resetL8State(p: SimPlayer): void {
+    p.vCurr = 0;
+    p.headingCurr = null;
+    p.prevDist = 0;
+    p.prevEpisodeKey = null;
+    p.episodeKind = "anchor";
+    p.approachDist = 0;
+    p.episodeStartVCurr = 0;
+  }
+
+  // L8 (DRAFT-L8 v8 §4.2 step 2, M4-01/M5-04/M6-01): episode identity
+  // for one movePlayer call. Pure except for reading sim state
+  // (carrier/flight/looseBall/restart state + p.defState/markTarget/
+  // gkState set by the movement loop this tick). First-match-wins in
+  // the table order below, which is the movement loop's LAST-wins
+  // order (wall > corner > restart > loose-ball > GK > flight >
+  // defend > run > anchor). The approach distance of the open
+  // episode is dist(player, target) at the episode's first tick.
+  private episodeKey(p: SimPlayer, tx: number, ty: number): { key: string; kind: string } {
+    const carrier = this.carrier;
+    // Carrier: dribbles in its own loop toward (gx, 34). (Hold-still
+    // carriers — GK or restart taker — never call movePlayer, so no
+    // key is computed for them on hold ticks; N6-02.)
+    if (p === carrier) return { key: "carrier", kind: "carrier" };
+    // Override: free-kick wall hold.
+    if (this.flight?.fkWall?.players.includes(p)) return { key: "override:wall", kind: "override" };
+    // Override: corner run to the delivery zone.
+    {
+      const zone = this.flight?.kind === "corner"
+        ? { x: this.flight.targetX, y: this.flight.targetY }
+        : this.restartPending?.kind === "corner"
+          ? this.restartPending.cornerZone
+          : undefined;
+      if (zone && p !== this.restartPending?.taker) {
+        const cornerSide = this.flight?.cornerSide ?? this.restartPending?.side;
+        const reach = p.input.position === "GK"
+          ? CORNER_GK_RUN_M
+          : p.side === cornerSide ? CORNER_ATTACKER_RUN_M : CORNER_DEFENDER_RUN_M;
+        if (dist(p.x, p.y, zone.x, zone.y) < reach) {
+          return { key: `override:corner:${zone.x}:${zone.y}`, kind: "override" };
+        }
+      }
+    }
+    // Override: restart taker walk / retreat out of the zone.
+    {
+      const restr = this.restartPending ?? this.restartRestriction;
+      if (restr) {
+        if (p === restr.taker) return { key: "override:restart:taker", kind: "override" };
+        if (p.side !== restr.side && this.inRestartZone(p, restr.kind, restr.side, restr.x, restr.y)) {
+          return { key: "override:restart:retreat", kind: "override" };
+        }
+      }
+    }
+    // Override: loose-ball chase.
+    if (this.looseBall && dist(p.x, p.y, this.ballX, this.ballY) < 15) {
+      return { key: "override:loose-ball", kind: "override" };
+    }
+    // GK: mode from the winning branch of the GK block — shot
+    // (penalty dive or shot tracking) > line (danger > 73) > sweep.
+    if (p.input.position === "GK") {
+      const f = this.flight;
+      const myGoalX = p.side === "home" ? 0 : PITCH_LENGTH;
+      const shotAtMe = f?.kind === "shot" && Math.abs(f.targetX - myGoalX) < 20;
+      const penaltyDive = f?.kind === "shot" && !!f.penalty && p === f.penaltyGk;
+      const dangerSide: TeamSide = p.side === "home" ? "away" : "home";
+      const dangerAttack = this.attackX(dangerSide, this.ballX);
+      const gkMode = penaltyDive || shotAtMe ? "shot" : dangerAttack > 73 ? "line" : "sweep";
+      return { key: `gk:${p.gkState}:${gkMode}`, kind: "gk" };
+    }
+    // Flight: the intended receiver runs onto the lead point.
+    if (this.flight?.kind === "pass" && this.flight.targetPlayer === p) {
+      return { key: `flight:${this.flight.targetX}:${this.flight.targetY}`, kind: "flight" };
+    }
+    // Defend: ONLY when the defend guard holds this tick (M6-01).
+    // During a restart restriction whose carrier IS the taker, the
+    // defend branch does not run and nothing clears defState (only
+    // :1212/:1214 clear it), so a stale defState must be ignored —
+    // otherwise the opponent keys 'defend' through the whole
+    // ~90-tick restriction window. The guard is:
+    // carrier exists, opponent, not GK, and NOT (restriction whose
+    // carrier is the taker).
+    const defendGuard = !!carrier && p.side !== carrier.side && p.input.position !== "GK" &&
+      !(this.restartRestriction && carrier === this.restartRestriction.taker);
+    if (defendGuard) {
+      if (p.defState !== null) {
+        const markIdx = p.markTarget ? this.players.indexOf(p.markTarget) : -1;
+        return { key: `defend:${p.defState}:${markIdx < 0 ? "-" : markIdx}`, kind: "defend" };
+      }
+      // Pressing behaviour with a null defState (non-defenders press
+      // without a state: isDefender is only DC/DL/DR/DM): the target
+      // is exactly the carrier's position.
+      if (tx === carrier!.x && ty === carrier!.y) {
+        return { key: "defend:Pressing:-", kind: "defend" };
+      }
+    }
+    // Run: the live-run predicate from currentRun (:556-564) — the
+    // signature is only meaningful while the run is alive.
+    if (
+      p.runKind !== null &&
+      p.runPossSide === this.possession &&
+      p.runCarrier === carrier &&
+      dist(p.x, p.y, p.runStartX, p.runStartY) < p.runCapM
+    ) {
+      const runCarrierIdx = p.runCarrier ? this.players.indexOf(p.runCarrier) : -1;
+      return {
+        key: `run:${p.runKind}:${runCarrierIdx}:${p.runPossSide}:${p.runStartX}:${p.runStartY}`,
+        kind: "run",
+      };
+    }
+    // Default: anchor drift (target is static all match; a teamRole
+    // change does NOT split the episode — the key stays 'anchor').
+    return { key: "anchor", kind: "anchor" };
+  }
+
   private movePlayer(p: SimPlayer, tx: number, ty: number): void {
-    // v0.8 (2026-11-01, cycle-real-speed D1): speed is pace x effort
-    // x fatigue, recalibrated to real locomotion bands (PROVISIONAL,
+    // L8 (2026-11-07, DRAFT-L8 v8 §4.2): speed is pace x effort x
+    // fatigue, recalibrated to real locomotion bands (PROVISIONAL,
     // validate vs SoccerTrack GSR speeds): jog ~4.5 m/s at pace 15
     // (~5.25 at pace 20), sprint ~8.1 at pace 15 (~9.45 at pace 20),
     // walk ~2.0 at pace 15. Sprint is 1.8x jog, walk 0.45x jog.
-    // Displacement is capped by VECTOR magnitude, not per-axis:
-    // the old per-axis clamp let diagonal speed hit sqrt(2)x axial
-    // (~6.1 m/s at the old sprint max) — unphysical, removed.
-    // energyFactor (fatigue 0.55-1.00, injured halved) unchanged.
+    // The CAPS are unchanged (vWant below is the old formula verbatim);
+    // what L8 changes is HOW the speed is reached: a velocity state
+    // (vCurr/headingCurr) ramps exponentially toward the SPRINT cap
+    // (vTop) and is clipped at the effort cap, instead of jumping to
+    // the cap in one tick. Displacement is capped by VECTOR magnitude,
+    // not per-axis: the old per-axis clamp let diagonal speed hit
+    // sqrt(2)x axial (~6.1 m/s at the old sprint max) — unphysical,
+    // removed. energyFactor (fatigue 0.55-1.00, injured halved)
+    // unchanged.
+    const dt = 1 / this.config.ticksPerSecond;
     const effortMult = p.effort === "sprint" ? 1.8 : p.effort === "walk" ? 0.45 : 1;
-    const speed =
+    const baseSpeed =
       (0.073 + (p.input.attributes.pace / 20) * 0.102) *
-      this.energyFactor(p) *
-      effortMult;
-    const rawDx = tx - p.x;
-    const rawDy = ty - p.y;
-    const rawLen = Math.hypot(rawDx, rawDy);
-    const scale = rawLen > speed && rawLen > 0 ? speed / rawLen : 1;
-    const dx = rawDx * scale;
-    const dy = rawDy * scale;
+      this.energyFactor(p);
+    // vWant (m/s): the effort cap — the old per-tick speed formula x 30.
+    const vWant = baseSpeed * effortMult * this.config.ticksPerSecond;
+    // vTop (m/s): the sprint cap — the ramp ASYMPTOTE, independent of
+    // the current effort (C-01: an asymptote at the effort cap can
+    // never reach the jog threshold in finite time).
+    const vTop = baseSpeed * 1.8 * this.config.ticksPerSecond;
+    const distToTarget = Math.hypot(tx - p.x, ty - p.y);
+    // --- Episode gating (M4-01, debug-only): at the start of the
+    // tick, before the ramp. A new episode opens when the key
+    // changes (or on the player's first tick / first tick after a
+    // placement, where prevEpisodeKey is null): no hook is recorded
+    // on the opening tick, and approachDist / episodeStartVCurr are
+    // taken from this tick.
+    const { key: epKey, kind: epKind } = this.episodeKey(p, tx, ty);
+    const episodeChanged = p.prevEpisodeKey === null || p.prevEpisodeKey !== epKey;
+    if (episodeChanged) {
+      p.prevEpisodeKey = epKey;
+      p.episodeKind = epKind;
+      p.approachDist = distToTarget;
+      p.episodeStartVCurr = p.vCurr;
+      p.prevDist = distToTarget;
+    }
+    // --- Arrival braking: vAllow caps the speed by distance to the
+    // target, so the player arrives at the target slow, not at full
+    // speed (ABRAKE = 4.0 m/s^2 PROVISIONAL; vAllow = sqrt(2*a*d)).
+    const vAllow = Math.sqrt(2 * ABRAKE * distToTarget);
+    const vWantEff = this.disableVAllow ? vWant : Math.min(vWant, vAllow);
+    // --- Exponential ramp toward vTop, clipped at vWantEff.
+    // tau_acc = 2.2 - 0.06*acceleration (FM attribute, §5); the
+    // decel constant is TAU_DEC = 0.25 s (§5, calibrated directly
+    // on the mid-flight metric — NOT DECEL_MULT = 1.9, removed).
+    const tauAcc = accelTau(p.input.attributes.acceleration ?? 10);
+    if (vWantEff > p.vCurr) {
+      p.vCurr += (vTop - p.vCurr) * (1 - Math.exp(-dt / tauAcc));
+      // Relative deadband, sprint only: snap to vTop inside 5% of
+      // vTop so the asymptote is reached in finite time. The sprint
+      // condition is effort + vAllow >= vWant — never a float
+      // equality vWantEff === vTop.
+      if (p.effort === "sprint" && vAllow >= vWant && Math.abs(p.vCurr - vTop) < DEADBAND_REL * vTop) {
+        p.vCurr = vTop;
+      }
+      if (p.vCurr > vWantEff) p.vCurr = vWantEff;
+    } else if (vWantEff < p.vCurr) {
+      p.vCurr += (vWantEff - p.vCurr) * (1 - Math.exp(-dt / TAU_DEC));
+    }
+    // --- G-L8-4b hook (M-new-05/M3-01/M4-01): on the first tick the
+    // START-of-tick dist drops below 1.0 m, having been >= 1.0 m the
+    // tick before, in an UNCHANGED episode — record vCurr AFTER the
+    // ramp, BEFORE displacement. prevDist is the START-of-tick dist
+    // (never recomputed after displacement: the post-displacement
+    // reading would never fire).
+    if (!episodeChanged && p.prevDist >= 1.0 && distToTarget < 1.0) {
+      this.arrivalRecords.push({
+        vCurr: p.vCurr,
+        effort: p.effort,
+        approachDist: p.approachDist,
+        episodeKind: p.episodeKind,
+        episodeStartVCurr: p.episodeStartVCurr,
+      });
+    }
+    // --- Turn (R-02 order: ramp -> rotate on the NEW vCurr ->
+    // displacement). hWant is the direction to the target; a null
+    // heading (first tick after a reset) takes hWant directly; below
+    // 0.5 m/s the player pivots freely; otherwise headingCurr rotates
+    // toward hWant by at most TURN_RATE(vCurr) per tick.
+    let hWant: number | null = null;
+    if (distToTarget > 1e-9) hWant = Math.atan2(ty - p.y, tx - p.x);
+    if (p.headingCurr === null) {
+      if (hWant !== null) p.headingCurr = hWant;
+    } else if (hWant !== null) {
+      // (v9 §4.7) Close-range pivot: inside D_PIVOT the player plants and
+      // cuts — heading snaps to the target in one tick, like the existing
+      // free pivot below 0.5 m/s, extended to a distance rule. Speed is
+      // NOT capped here (vCurr/vAllow/ramp unchanged).
+      if (p.vCurr < 0.5 || distToTarget <= D_PIVOT) {
+        p.headingCurr = hWant;
+        // (v10 §4.7.6, M9-05) log a distance-triggered pivot snap.
+        // Per code block §4.7.2 (QC10 M10-01): push on every tick the
+        // pivot branch runs, even when heading is already straight
+        // (conservative tick-based count); the headingCurr === null
+        // branch above is NOT a snap and does not push.
+        if (distToTarget <= D_PIVOT) this.snapTicks.push({ tick: this.tick, kind: "pivot" });
+      } else {
+        const maxTurn = (turnRateDegPerSec(p.vCurr) * Math.PI / 180) * dt;
+        let d = hWant - p.headingCurr;
+        while (d > Math.PI) d -= 2 * Math.PI;
+        while (d < -Math.PI) d += 2 * Math.PI;
+        p.headingCurr += Math.max(-maxTurn, Math.min(maxTurn, d));
+      }
+    }
+    // --- Displacement along headingCurr (not straight at the target:
+    // a player whose heading has not caught up yet runs a curve),
+    // capped by dist so the target is never overshot.
+    const x0 = p.x;
+    const y0 = p.y;
+    let dx = 0;
+    let dy = 0;
+    if (p.headingCurr !== null) {
+      const stepLen = Math.min(p.vCurr * dt, distToTarget);
+      dx = Math.cos(p.headingCurr) * stepLen;
+      dy = Math.sin(p.headingCurr) * stepLen;
+    }
     p.x = clamp(p.x + dx, 0, PITCH_LENGTH);
     p.y = clamp(p.y + dy, 0, PITCH_WIDTH);
+    // vCurr is the TRUE displacement / dt (post pitch-clamp, C-04) —
+    // the pre-clamp dx,dy overstate speed on a pitch-edge tick, and
+    // the backstop caller corrects this again for its own clamp (§4.5).
     // Velocity for lead points / turn proxy: displacement per tick
     // converted to m/s at the fixed timestep.
-    p.vx = dx * this.config.ticksPerSecond;
-    p.vy = dy * this.config.ticksPerSecond;
+    const trueDx = p.x - x0;
+    const trueDy = p.y - y0;
+    const trueDisp = Math.hypot(trueDx, trueDy);
+    p.vx = trueDx * this.config.ticksPerSecond;
+    p.vy = trueDy * this.config.ticksPerSecond;
+    p.vCurr = trueDisp * this.config.ticksPerSecond;
     // Stage K: instantaneous peak speed = max per-tick displacement
     // rate (NOT the 1-second window average the measure script
-    // reports). Diagonal movement can exceed the axis speed because
-    // dx and dy are clamped independently — that is the sim's own
-    // movement model, reported as-is, not corrected here.
-    const instSpeed = Math.hypot(dx, dy) * this.config.ticksPerSecond;
+    // reports). The field is already snap-clean (it is written here,
+    // from the in-movePlayer displacement, before any backstop clamp
+    // can touch it — DRAFT-L8 §7, REQ-L8-07: no change to this field).
+    const instSpeed = trueDisp * this.config.ticksPerSecond;
     if (instSpeed > p.peakSpeedInstant) p.peakSpeedInstant = instSpeed;
-    const moved = Math.hypot(dx, dy);
+    const moved = trueDisp;
     p.distanceCovered += moved;
     if (p.effort === "sprint") p.distSprint += moved;
     else if (p.effort === "jog") p.distJog += moved;
@@ -811,6 +1091,10 @@ export class Sim {
     } else {
       p.energy = Math.min(100, p.energy + 0.0001);
     }
+    // L8 (M3-01): prevDist stores this tick's START-of-tick dist for
+    // the G-L8-4b hook next tick. (On an episode-change tick the same
+    // value was already stored when the episode opened.)
+    p.prevDist = distToTarget;
   }
 
   // v0.7: effort assignment, run once per tick before movement.
@@ -1075,6 +1359,7 @@ export class Sim {
       p.y = ny;
       p.vx = 0;
       p.vy = 0;
+      this.resetL8State(p); // L8 §4.1: kickoff is a placement, not motion
       p.markTarget = null;
       if (p.input.position === "GK") p.gkState = "Standing";
     }
@@ -1134,6 +1419,27 @@ export class Sim {
   backLineRunM1Count = 0;
   backLineRunM2Count = 0;
   gkSweepTicks = 0;
+
+  // L8 (2026-11-07, DRAFT-L8 v8 §4.2/§9.1) — debug-only, read by the
+  // A/B measure script after run(), never part of the match result:
+  // - arrivalRecords: one record per G-L8-4b hook firing (first tick
+  //   dist to target drops below 1.0 m in an unchanged episode):
+  //   vCurr (after ramp, before displacement) + effort +
+  //   approachDist + episodeKind + episodeStartVCurr.
+  // - disableVAllow: test-only ablation switch for T-L8-02b (when
+  //   true, arrival braking is skipped: vWantEff = vWant). Always
+  //   false in real matches.
+  arrivalRecords: Array<{ vCurr: number; effort: Effort; approachDist: number; episodeKind: string; episodeStartVCurr: number }> = [];
+  disableVAllow = false;
+
+  // L8 v10 (DRAFT-L8 v10 §4.7.6, M9-05) — debug-only, read by the
+  // A/B measure script after run(), never part of the match result:
+  // - snapTicks: one record per heading snap (pivot §4.7 or
+  //   run-boundary §4.8.1), so the G-L8-5/6 measure scripts can
+  //   exclude snap ticks/windows from the turn population.
+  //   Init is the initializer `= []` only (one Sim per match; NOT
+  //   reset in resetL8State, which is per-player state).
+  snapTicks: Array<{ tick: number; kind: "pivot" | "run" }> = [];
 
   private step(tick: number): void {
     this.tick = tick;
@@ -1567,17 +1873,44 @@ export class Sim {
       // already onside, so opening it is harmless. A retreat snap
       // counts in retreatBackstopCount (not wallBackstopCount) so
       // the A/B attributes it to the right mechanism.
-      // vx,vy are recomputed from the CLAMPED displacement, so the
-      // next tick's lead projection sees the position the player
-      // actually reached.
+      // L8 §4.5 (R3-02): on a backstop clamp the POSITION stays
+      // clamped, but vx/vy do NOT always follow the clamped
+      // displacement. On a SNAP tick (true displacement > SNAP_M)
+      // vx/vy are restored to the pre-backstop locomotion values
+      // movePlayer just wrote — the clamped displacement is a
+      // teleport, not motion, and decide() in the same tick reads
+      // (vx, vy) for the lead direction. On a small clamp the
+      // recomputed vx/vy ARE the true displacement and are kept.
+      // (The old comment claimed vx/vy always come from the clamped
+      // displacement; that is only true on the small-clamp branch.)
       if ((runDecided && !flightFired && runAttackComp > 0) || retreatHeld) {
         const sl = wallSecondLast[p.side];
         if (sl !== null) {
           const clampedX = wallBackstopX(p.side, p.x, sl, PITCH_LENGTH);
           if (clampedX !== p.x) {
+            const preVx = p.vx;
+            const preVy = p.vy;
             p.x = clampedX;
             p.vx = (p.x - preX) * this.config.ticksPerSecond;
             p.vy = (p.y - preY) * this.config.ticksPerSecond;
+            const trueDisp = Math.hypot(p.x - preX, p.y - preY);
+            if (trueDisp > SNAP_M) {
+              // Snap, not motion: reset the velocity state (the
+              // player re-accelerates from 0 next tick) and restore
+              // the locomotion velocity for this tick's decide().
+              // Cause-blind (R-new-02): this fires for ANY large
+              // displacement in this caller, including the unknown
+              // Q-OPEN-1 mover — the impact is bounded (~28
+              // receiver re-accelerations per match).
+              p.vCurr = 0;
+              p.headingCurr = null;
+              p.vx = preVx;
+              p.vy = preVy;
+            } else {
+              // Small clamp: the state follows the true displacement.
+              p.vCurr = trueDisp * this.config.ticksPerSecond;
+              if (trueDisp > 1e-9) p.headingCurr = Math.atan2(p.y - preY, p.x - preX);
+            }
             if (retreatHeld) this.retreatBackstopCount += 1;
             else this.wallBackstopCount += 1;
           }
@@ -2117,8 +2450,36 @@ export class Sim {
         mLiveRun && m.runSpeed === "sprint"
           ? sprintSpeedMS(mPace, m.energy, m.injured)
           : jogSpeedMS(mPace, m.energy, m.injured);
+      // L8 (§6): the lead must be projected with the speed the
+      // receiver WILL execute under the ramp, not the exec cap.
+      // v0 is the receiver's velocity STATE (m.vCurr) — never the
+      // magnitude of (m.vx, m.vy), which the backstop recomputes
+      // from a clamped displacement (up to 593 m/s, M-01).
+      const mV0 = m.vCurr;
+      const mVTop = sprintSpeedMS(mPace, m.energy, m.injured);
+      const mTau = accelTau(m.input.attributes.acceleration ?? 10);
+      const mT0 = dist(c.x, c.y, m.x, m.y) / PASS_SPEED_M_S;
+      const mVAvg1 = rampedAvgSpeedClipped(mV0, mVTop, mExecSpeedMS, mTau, mT0);
+      // Phase 2: the speed at the end of phase 1, then the average
+      // over the extra travel time. The extra time comes from a
+      // first pass with the jog cap (the fixed-point travel time);
+      // T2 = t - t0, 0 when the lead sits on the receiver — the
+      // T <= 0 guard in rampedAvgSpeed is what keeps vAvg2 finite
+      // there. The second pass then uses the ramped phase-2 average
+      // in the jogSpeedMS field (whose meaning is now "phase-2
+      // average speed", not the jog cap).
+      const mJog = jogSpeedMS(mPace, m.energy, m.injured);
+      const mLeadFirst = computeLeadPoint(c.x, c.y, m.x, m.y, m.vx, m.vy, {
+        execSpeedMS: mVAvg1,
+        jogSpeedMS: mJog,
+        runDirX: mLiveRun ? m.runDirX : undefined,
+        runDirY: mLiveRun ? m.runDirY : undefined,
+      });
+      const mV1 = Math.min(mVTop - (mVTop - mV0) * Math.exp(-mT0 / mTau), mExecSpeedMS);
+      const mTau2 = mJog >= mV1 ? mTau : TAU_DEC;
+      const mVAvg2 = rampedAvgSpeed(mV1, mJog, mTau2, Math.max(0, mLeadFirst.travelTime - mT0));
       const mLead = computeLeadPoint(c.x, c.y, m.x, m.y, m.vx, m.vy, {
-        execSpeedMS: mExecSpeedMS,
+        execSpeedMS: mVAvg1,
         // AMEND-D §1.2 (DEVIATION D1 from the draft's "decide() KHÔNG
         // ĐỔI chữ nào": the two-phase formula needs jog =
         // jogSpeedMS(pace, energy, injured), and computeLeadPoint
@@ -2126,7 +2487,7 @@ export class Sim {
         // but a jog exec IS jog, so no derivation inside the pure
         // function is possible. One pass-through line + one opt
         // field; scoring/discount logic untouched.
-        jogSpeedMS: jogSpeedMS(mPace, m.energy, m.injured),
+        jogSpeedMS: mVAvg2,
         runDirX: mLiveRun ? m.runDirX : undefined,
         runDirY: mLiveRun ? m.runDirY : undefined,
       });
@@ -2162,6 +2523,10 @@ export class Sim {
       // best of a bad lot, but a reachable target wins over it. The
       // counter feeds the A/B NOT_REACHED-by-runSpeed breakdown (§5.3):
       // it counts discounted CANDIDATES, not kicked passes.
+      // L8 (§6 step 4): reachability is judged at the RAMPED average
+      // sprint speed over the flight (tFlight computed here at the
+      // call site — it only exists inside unreachableLeadDiscount),
+      // not at the sprint cap.
       const reachDiscount = unreachableLeadDiscount(
         m.x,
         m.y,
@@ -2169,7 +2534,13 @@ export class Sim {
         mLead.y,
         c.x,
         c.y,
-        sprintSpeedMS(mPace, m.energy, m.injured),
+        rampedAvgSpeedClipped(
+          mV0,
+          mVTop,
+          sprintSpeedMS(mPace, m.energy, m.injured),
+          mTau,
+          Math.hypot(mLead.x - c.x, mLead.y - c.y) / PASS_SPEED_M_S,
+        ),
       );
       if (reachDiscount > 0) this.reachDiscountCount += 1;
       const score = scorePassTarget({
@@ -2979,10 +3350,12 @@ export class Sim {
     taker.y = spotY;
     taker.vx = 0;
     taker.vy = 0;
+    this.resetL8State(taker); // L8 §4.1: penalty setup is a placement
     gk.x = gx;
     gk.y = 34;
     gk.vx = 0;
     gk.vy = 0;
+    this.resetL8State(gk); // L8 §4.1: penalty setup is a placement
     gk.gkState = "Standing";
     const boxEdgeX = side === "home" ? 93.5 : 16.5;
     const inward = side === "home" ? -1 : 1; // toward midfield
@@ -3003,6 +3376,7 @@ export class Sim {
       }
       p.vx = 0;
       p.vy = 0;
+      this.resetL8State(p); // L8 §4.1: penalty setup is a placement
     }
     // Kick-time rolls from REAL attributes (penalty.ts).
     const pOnTarget = penaltyPOnTarget(taker.input.attributes.penalty_taking ?? 10);
@@ -3157,6 +3531,7 @@ export class Sim {
     taker.y = fy;
     taker.vx = 0;
     taker.vy = 0;
+    this.resetL8State(taker); // L8 §4.1: free-kick setup is a placement
     const gx = this.goalX(side);
     const fkDist = dist(fx, fy, gx, PITCH_WIDTH / 2);
     const angle = (2 * Math.atan(3.66 / Math.max(fkDist, 1)) * 180) / Math.PI;
@@ -3192,6 +3567,7 @@ export class Sim {
       p.y = clamp(wcy + wpy * off, 0, PITCH_WIDTH);
       p.vx = 0;
       p.vy = 0;
+      this.resetL8State(p); // L8 §4.1: wall setup is a placement
     });
     // Solid-wall simplification (documented): the wall counts
     // as a barrier of half-span (n-1)/2 + 0.5 (players + gaps) —

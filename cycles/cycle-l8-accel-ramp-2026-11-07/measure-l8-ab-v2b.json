@@ -1,0 +1,403 @@
+{
+  "meta": {
+    "date": "2026-11-07",
+    "cycle": "cycle-l8-accel-ramp-2026-11-07",
+    "phase": "GIAI ĐOẠN 1 baseline v2b (bổ sung v2)",
+    "fixture": "MU–Arsenal 4-2-3-1, 5400s, seeds 42/1/2",
+    "ticksPerSecond": 30,
+    "method": "same displacement + snap-exclusion as v2; decel-to-walk = last tick >= threshold to first tick < 2.0 m/s; (v10 re-scope §4.7.6) turn-by-band populations ALSO exclude per-player heading-snap ticks (|ΔheadingCurr| > turn cap); sim.snapTicks log totals reported per seed",
+    "rescopeNote": "Un-rescoped run saved as measure-l8-ab-v2b-unrescoped.json (turn-by-band p99 low/mid/high 151.8/97.5/74.1) for before/after comparison."
+  },
+  "perSeed": [
+    {
+      "seed": 42,
+      "snapTicks": 149,
+      "snapsByPos": {
+        "GK": 5,
+        "DF": 32,
+        "MF": 72,
+        "FW": 40
+      },
+      "headSnapPlayerTicks": 26539,
+      "snapLog": {
+        "total": 398017,
+        "pivot": 380906,
+        "run": 17111,
+        "distinctTicks": 107245,
+        "pivotPerPlayerTick": 0.1069,
+        "distinctTickShare": 0.662
+      },
+      "wallBackstopCount": 8507,
+      "retreatBackstopCount": 367,
+      "decelToWalk_fromJog_s": {
+        "n": 1665,
+        "mean": 5.135,
+        "p50": 3.1,
+        "p90": 12.733,
+        "p99": 29.1,
+        "max": 59
+      },
+      "decelToWalk_fromSprint_s": {
+        "n": 328,
+        "mean": 13.429,
+        "p50": 6.633,
+        "p90": 20,
+        "p99": 38.033,
+        "max": 1577.033
+      },
+      "accelFrac": {
+        "tJog_le0_1s": 0.022,
+        "tJog_le0_5s": 0.027,
+        "tJog_le1s": 0.295,
+        "tSprint_le0_1s": 0,
+        "tSprint_le1s": 0.009
+      },
+      "turnByBand": {
+        "low2_4_5": {
+          "n": 1226828,
+          "mean": 24.17,
+          "p50": 0,
+          "p90": 100.745,
+          "p99": 134.326,
+          "max": 1598.296
+        },
+        "mid4_5_7": {
+          "n": 210296,
+          "mean": 31.913,
+          "p50": 0,
+          "p90": 87.168,
+          "p99": 91.962,
+          "max": 1263.807
+        },
+        "high7plus": {
+          "n": 10007,
+          "mean": 3.323,
+          "p50": 0,
+          "p90": 0,
+          "p99": 66.266,
+          "max": 77.726
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "snapTicks": 65,
+      "snapsByPos": {
+        "GK": 0,
+        "DF": 6,
+        "MF": 49,
+        "FW": 10
+      },
+      "headSnapPlayerTicks": 28799,
+      "snapLog": {
+        "total": 432221,
+        "pivot": 413756,
+        "run": 18465,
+        "distinctTicks": 116418,
+        "pivotPerPlayerTick": 0.1161,
+        "distinctTickShare": 0.719
+      },
+      "wallBackstopCount": 7840,
+      "retreatBackstopCount": 247,
+      "decelToWalk_fromJog_s": {
+        "n": 1849,
+        "mean": 4.858,
+        "p50": 3.3,
+        "p90": 11.7,
+        "p99": 23,
+        "max": 41.967
+      },
+      "decelToWalk_fromSprint_s": {
+        "n": 340,
+        "mean": 7.833,
+        "p50": 5.667,
+        "p90": 16.767,
+        "p99": 36.467,
+        "max": 57.667
+      },
+      "accelFrac": {
+        "tJog_le0_1s": 0.016,
+        "tJog_le0_5s": 0.016,
+        "tJog_le1s": 0.181,
+        "tSprint_le0_1s": 0,
+        "tSprint_le1s": 0
+      },
+      "turnByBand": {
+        "low2_4_5": {
+          "n": 1356928,
+          "mean": 24.853,
+          "p50": 0,
+          "p90": 101.224,
+          "p99": 139.974,
+          "max": 1838.747
+        },
+        "mid4_5_7": {
+          "n": 189683,
+          "mean": 30.537,
+          "p50": 0,
+          "p90": 86.805,
+          "p99": 91.87,
+          "max": 676.074
+        },
+        "high7plus": {
+          "n": 9328,
+          "mean": 4.263,
+          "p50": 0,
+          "p90": 0,
+          "p99": 66.349,
+          "max": 66.664
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "snapTicks": 123,
+      "snapsByPos": {
+        "GK": 4,
+        "DF": 20,
+        "MF": 73,
+        "FW": 26
+      },
+      "headSnapPlayerTicks": 25905,
+      "snapLog": {
+        "total": 406121,
+        "pivot": 388796,
+        "run": 17325,
+        "distinctTicks": 110370,
+        "pivotPerPlayerTick": 0.1091,
+        "distinctTickShare": 0.681
+      },
+      "wallBackstopCount": 7584,
+      "retreatBackstopCount": 86,
+      "decelToWalk_fromJog_s": {
+        "n": 1695,
+        "mean": 5.059,
+        "p50": 3.067,
+        "p90": 12.2,
+        "p99": 30.433,
+        "max": 57.6
+      },
+      "decelToWalk_fromSprint_s": {
+        "n": 297,
+        "mean": 13.3,
+        "p50": 5.3,
+        "p90": 21.5,
+        "p99": 48.533,
+        "max": 1455.933
+      },
+      "accelFrac": {
+        "tJog_le0_1s": 0.022,
+        "tJog_le0_5s": 0.022,
+        "tJog_le1s": 0.219,
+        "tSprint_le0_1s": 0,
+        "tSprint_le1s": 0
+      },
+      "turnByBand": {
+        "low2_4_5": {
+          "n": 1267134,
+          "mean": 24.346,
+          "p50": 0,
+          "p90": 100.737,
+          "p99": 131.842,
+          "max": 1767.139
+        },
+        "mid4_5_7": {
+          "n": 198257,
+          "mean": 31.496,
+          "p50": 0,
+          "p90": 86.609,
+          "p99": 91.953,
+          "max": 586.27
+        },
+        "high7plus": {
+          "n": 8871,
+          "mean": 3.126,
+          "p50": 0,
+          "p90": 0,
+          "p99": 65.784,
+          "max": 292.21
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "totalPlayerTicks": 10692000,
+    "snapTicks": 337,
+    "snapFrac": 0.00003,
+    "headSnapPlayerTicks": 81243,
+    "headSnapFrac": 0.0076,
+    "snapLogPerMatch": {
+      "total": 412119.7,
+      "pivot": 394486,
+      "run": 17633.7,
+      "distinctTicks": 111344.3
+    },
+    "decelToWalk_fromJog_s": {
+      "n": 5209,
+      "mean": 5.012,
+      "p50": 3.167,
+      "p90": 12.2,
+      "p99": 29.1,
+      "max": 59
+    },
+    "decelToWalk_fromSprint_s": {
+      "n": 965,
+      "mean": 11.418,
+      "p50": 5.8,
+      "p90": 18.633,
+      "p99": 38.7,
+      "max": 1577.033
+    },
+    "accelFrac": {
+      "tJog_le0_1s": 0.02,
+      "tJog_le0_5s": 0.021,
+      "tJog_le1s": 0.23,
+      "tSprint_le0_1s": 0,
+      "tSprint_le0_5s": 0.003,
+      "tSprint_le1s": 0.003
+    },
+    "turnByBand": {
+      "low2_4_5": {
+        "n": 3850890,
+        "mean": 24.468,
+        "p50": 0,
+        "p90": 100.905,
+        "p99": 135.206,
+        "max": 1838.747
+      },
+      "mid4_5_7": {
+        "n": 598236,
+        "mean": 31.338,
+        "p50": 0,
+        "p90": 86.83,
+        "p99": 91.945,
+        "max": 1263.807
+      },
+      "high7plus": {
+        "n": 28206,
+        "mean": 3.572,
+        "p50": 0,
+        "p90": 0,
+        "p99": 66.232,
+        "max": 292.21
+      }
+    },
+    "snapPerPlayerPerMatch_byPos": {
+      "GK": {
+        "n": 6,
+        "mean": 1.5,
+        "p50": 2,
+        "p90": 4,
+        "p99": 4,
+        "max": 4
+      },
+      "DF": {
+        "n": 24,
+        "mean": 2.417,
+        "p50": 3,
+        "p90": 5,
+        "p99": 6,
+        "max": 6
+      },
+      "MF": {
+        "n": 18,
+        "mean": 10.778,
+        "p50": 11,
+        "p90": 25,
+        "p99": 31,
+        "max": 31
+      },
+      "FW": {
+        "n": 18,
+        "mean": 4.222,
+        "p50": 4,
+        "p90": 9,
+        "p99": 10,
+        "max": 10
+      }
+    },
+    "speedHistByEffort_bins0_5ms": {
+      "walk": [
+        4543667,
+        32116,
+        101345,
+        761797,
+        162067,
+        52819,
+        31817,
+        17291,
+        3473,
+        345,
+        128,
+        45,
+        19,
+        5,
+        2,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprint": [
+        74834,
+        15271,
+        15547,
+        17843,
+        29511,
+        42022,
+        64086,
+        90836,
+        100485,
+        100859,
+        103613,
+        87994,
+        110891,
+        34717,
+        18386,
+        7203,
+        1817,
+        101,
+        7,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "jog": [
+        427988,
+        33562,
+        36038,
+        48664,
+        165255,
+        170997,
+        403010,
+        1099614,
+        1511162,
+        144828,
+        15330,
+        7326,
+        2823,
+        950,
+        391,
+        264,
+        209,
+        146,
+        94,
+        42,
+        8,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}
