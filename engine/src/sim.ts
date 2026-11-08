@@ -170,9 +170,9 @@ function turnRateDegPerSec(v: number): number {
 
 const ANCHORS: Record<string, [number, number]> = {
   GK: [5, 34],
-  DR: [25, 10],
+  DR: [25, 58],
   DC: [25, 34],
-  DL: [25, 58],
+  DL: [25, 10],
   DM: [40, 34],
   MC: [50, 34],
   AMC: [65, 34],
@@ -185,18 +185,20 @@ const ANCHORS: Record<string, [number, number]> = {
   ML: [50, 12],
 };
 
-function anchorFor(position: string, side: TeamSide): [number, number] {
+export function anchorFor(position: string, side: TeamSide): [number, number] {
   const pos = resolvePosition(position);
   // Safe anchor: SW không có trong ANCHORS → đá như DC trung tâm
   // (sweeper là hậu vệ trung tâm), không rơi về giữa sân chung chung.
   const a = ANCHORS[pos] ?? (pos === "SW" ? ANCHORS.DC : [50, 34]);
-  // Away attacks the opposite goal, so mirror the anchor on x.
-  return side === "home" ? a : [PITCH_LENGTH - a[0], a[1]];
+  // Away attacks the opposite goal, so mirror the anchor on x AND y
+  // (P1 M1: y<34 = left flank for a side attacking +x; mirroring x
+  // alone put away DR/DL on the wrong flank).
+  return side === "home" ? a : [PITCH_LENGTH - a[0], PITCH_WIDTH - a[1]];
 }
 
-function anchorForPlayer(p: PlayerInput, side: TeamSide): [number, number] {
+export function anchorForPlayer(p: PlayerInput, side: TeamSide): [number, number] {
   if (p.anchor) {
-    return side === "home" ? p.anchor : [PITCH_LENGTH - p.anchor[0], p.anchor[1]];
+    return side === "home" ? p.anchor : [PITCH_LENGTH - p.anchor[0], PITCH_WIDTH - p.anchor[1]];
   }
   return anchorFor(p.position, side);
 }

@@ -76,7 +76,7 @@ export interface PlayerInput {
   age: number;
   attributes: Attributes;
   // Formation anchor in home orientation [x, y] (pitch 110x68, home
-  // attacks x=110). Away mirrors x. Absent = position anchor.
+  // attacks x=110). Away mirrors x and y. Absent = position anchor.
   // Required for formations with duplicate positions (two DCs, two
   // AMCs), which previously shared one anchor and overlapped exactly.
   anchor?: [number, number];
