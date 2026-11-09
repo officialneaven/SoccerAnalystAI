@@ -161,7 +161,8 @@ test("amend-D T5: retreat receiver held at the line in flight (m1 + m2)", () => 
 //       build too — QC-3 V2: dirX +0.71, net +9.13 m);
 //   P1: CB ∉ anticipation store at window start (a stored CB runs
 //       M2 legs for the whole window — QC-3 V3: m2 90/90, net
-//       −12.75 m — and T6 cannot see M1 at all);
+//       −10.69 m (re-measured on step-5 control; was −12.75 m, stale)
+//       — and T6 cannot see M1 at all);
 //   P2: the carrier holds the ball through the window's movement
 //       (ticks 1–89); a carrier change AT the closing decide tick
 //       (tick 90) does not contaminate the displacement — the
@@ -308,7 +309,7 @@ test("amend-D T6 degenerate: CB at the support point runs lateral (attack-compon
 // 2 m onside of the line, carrier 20 m behind. Asserts: the CB
 // actually runs (advance ≥ 1 m in 90 ticks) and never crosses the
 // line by more than 0.35 m (calibrated on fixed code: advance
-// 2.35 m, max overshoot −0.57 m). On L5b the CB has no run at all —
+// 3.98 m (re-measured on step-5 control; was 2.35 m, stale), max overshoot −0.57 m). On L5b the CB has no run at all —
 // it drifts back toward its anchor, so the advance assert FAILS.
 test("amend-D T7: CB Progress run is wall-clamped at secondLast", () => {
   let found: { advance: number; maxOver: number; role: string | null } | null = null;
