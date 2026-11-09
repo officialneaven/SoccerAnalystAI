@@ -44,6 +44,7 @@ import { normalizeKey, resolvePosition } from "./safe-key.ts";
 import {
   RUN_CAP_M1_M,
   RUN_CAP_M2_M,
+  M2_ANTICIPATION_CAP_M,
   attackDir,
   attackRunGate,
   runBranchFromDir,
@@ -659,6 +660,105 @@ export class Sim {
   // role, or no valid run). Precedence in the movement loop:
   // restart > flight > M2 > M1 > anchor drift (later overrides in
   // the loop still win over whatever this returns).
+  // P1-REC (DESIGN-P1 §5.0): anticipation-entry bookkeeping.
+  // The 1.5 m cap bounds CUMULATIVE NET displacement from the point
+  // where the player FIRST entered the current anticipation store —
+  // this is exactly what recvDisp measures, so the cap binds the
+  // metric instead of the raw path length.
+  private distFromEntry(p: SimPlayer): number {
+    if (p.m2EntryX === null || p.m2EntryY === null) return 0;
+    return dist(p.x, p.y, p.m2EntryX, p.m2EntryY);
+  }
+
+  private capRemaining(p: SimPlayer): number {
+    if (p.m2EntryX === null) return RUN_CAP_M2_M;
+    return M2_ANTICIPATION_CAP_M - this.distFromEntry(p);
+  }
+
+  // The single block predicate, used in two places (B) + the M1
+  // block rule: the player is capped out of anticipation movement
+  // when their entry is set AND (the cap is exhausted OR they were
+  // dropped from the store). NOT blocked when M2 is refused by
+  // pressedNoLane / lineOk while the player is in the store with
+  // cap left — those are press-escape, not anticipation.
+  private m2BlockHolds(p: SimPlayer): boolean {
+    if (p.m2EntryX === null || p.m2EntryY === null) return false;
+    if (this.capRemaining(p) <= 0) return true;
+    const ant = this.anticipation;
+    return ant !== null && ant.side === p.side && !ant.players.includes(p);
+  }
+
+  // P1-REC (DESIGN-P1 §5.0(1)): the ONLY way the anticipation store
+  // is assigned. Both decide() and the carrier micro-decide refresh
+  // go through here. Sets m2Entry (+ context stamp) for newly
+  // entered players, cancels a live M1 run on entry (A), and clears
+  // every player's m2Entry on a context (possession/carrier) change.
+  // Null store (no valid receivers) goes through here too — steps
+  // (i)/(v) only, no newly-entered players. Idempotent: calling it
+  // twice in one tick (decide() after a micro refresh) is safe.
+  private updateAnticipation(
+    newStore: { players: SimPlayer[]; side: TeamSide } | null,
+    tick: number,
+  ): void {
+    void tick;
+    const carrier = this.carrier;
+    const ctx = { possession: this.possession, carrier };
+    const ctxChanged =
+      this.anticipationContext === null ||
+      this.anticipationContext.possession !== ctx.possession ||
+      this.anticipationContext.carrier !== ctx.carrier;
+    const oldPlayers =
+      !ctxChanged && this.anticipation ? this.anticipation.players : [];
+    if (ctxChanged) {
+      for (const q of this.players) {
+        q.m2EntryX = null;
+        q.m2EntryY = null;
+        q.m2EntryPoss = null;
+        q.m2EntryCarrier = null;
+      }
+    }
+    if (newStore) {
+      for (const p of newStore.players) {
+        if (oldPlayers.includes(p)) continue;
+        // Newly entered (or context changed, so everyone is new).
+        if (p.m2EntryX === null) {
+          p.m2EntryX = p.x;
+          p.m2EntryY = p.y;
+          p.m2EntryPoss = ctx.possession;
+          p.m2EntryCarrier = ctx.carrier;
+        }
+        // (A) entry-time: a live M1 run is cut the tick the player
+        // enters the store — the anticipation regime takes over at
+        // once instead of letting the M1 run spend its 10 m cap.
+        if (p.runKind === "m1") {
+          p.runKind = null;
+          p.runBranch = null;
+        }
+      }
+    }
+    this.anticipation = newStore;
+    this.anticipationContext = ctx;
+  }
+
+  // Top-K anticipation store from a scored list (GK excluded, M2
+  // never targets the GK). Null when there is no target — mirrors
+  // the decide() store construction, shared by the micro refresh.
+  private buildAnticipationStore(
+    c: SimPlayer,
+    scored: { m: SimPlayer; score: number }[],
+    target: SimPlayer | null,
+  ): { players: SimPlayer[]; side: TeamSide } | null {
+    if (!target) return null;
+    return {
+      side: c.side,
+      players: scored
+        .filter((s) => s.m.input.position !== "GK")
+        .sort((a, b) => b.score - a.score)
+        .slice(0, M2_TOP_K)
+        .map((s) => s.m),
+    };
+  }
+
   private currentRun(p: SimPlayer, ax: number, ay: number): { dirX: number; dirY: number } | null {
     const carrier = this.carrier;
     if (!carrier) return null;
@@ -667,11 +767,50 @@ export class Sim {
       p.runKind = null;
       p.runBranch = null;
     }
+    // P1-REC §5.0(2) clear eager: drop a stale m2Entry ONLY on a
+    // context-stamp mismatch — exactly once per context change
+    // (after clearing, m2EntryX is null so the condition is false).
+    // Never fires on a bare `runKind === null` (stamp still matches),
+    // so the block survives tick after tick until the context changes.
+    if (
+      p.m2EntryX !== null &&
+      (p.m2EntryPoss !== this.possession || p.m2EntryCarrier !== carrier)
+    ) {
+      p.m2EntryX = null;
+      p.m2EntryY = null;
+      p.m2EntryPoss = null;
+      p.m2EntryCarrier = null;
+    }
+    // Hoisted (QC-4 R16): `ant` is needed by (B) + B7 above the old
+    // declaration point, so it lives here now.
+    const ant = this.anticipation;
     // Continue a live run until its distance cap (NO re-gate
     // mid-run — amendment A §1.2: the gate is enforced at ISSUE
     // via runCapM, not by continuous checking).
+    // P1-REC (B7 + (B)): two exceptions to live-run continuation.
+    // B7: a live M2 run whose player was dropped from the store is
+    // stale — invalidate it and fall through (the M2 branch below
+    // is skipped for a dropped player, and the block rule returns
+    // null, so the loop reads an intent). (B): a live M1 run is cut
+    // the first tick the anticipation block holds (cap exhausted or
+    // store-drop) — the mid-run case, complementing the entry-time
+    // cut (A) in updateAnticipation. A live M2 run is NOT cut here —
+    // M2 is governed by B7 + its own cap.
     if (p.runKind !== null && dist(p.x, p.y, p.runStartX, p.runStartY) < p.runCapM) {
-      return { dirX: p.runDirX, dirY: p.runDirY };
+      if (
+        p.runKind === "m2" &&
+        ant !== null &&
+        ant.side === p.side &&
+        !ant.players.includes(p)
+      ) {
+        p.runKind = null;
+        p.runBranch = null;
+      } else if (p.runKind === "m1" && this.m2BlockHolds(p)) {
+        p.runKind = null;
+        p.runBranch = null;
+      } else {
+        return { dirX: p.runDirX, dirY: p.runDirY };
+      }
     }
     const opps = this.players.filter((o) => o.side !== p.side);
     const oppPts = opps.map((o) => ({ x: o.x, y: o.y }));
@@ -721,8 +860,20 @@ export class Sim {
     // the pressed-with-no-lane exclusion. Edge reflection can only
     // move the endpoint away from the line, never across it, so the
     // guard below (on the unreflected direction) stays conservative.
-    const ant = this.anticipation;
     if (ant && ant.side === p.side && ant.players.includes(p)) {
+      // P1-REC §5.0(3) fallback set — stale-store window after a
+      // SAME-SIDE carrier change only: the context just changed, the
+      // eager clear (2) wiped the entry, and the helper has not run
+      // yet, so the entry is set here at the current position. After
+      // a possession change this is dead code (ant.side mismatches
+      // the new side, so the branch is never reached); the new side's
+      // entries come from the helper at the next refresh instead.
+      if (p.m2EntryX === null) {
+        p.m2EntryX = p.x;
+        p.m2EntryY = p.y;
+        p.m2EntryPoss = this.possession;
+        p.m2EntryCarrier = carrier;
+      }
       const near = this.nearestOpponent(p);
       const [mdx, mdy] = m2Direction(
         p.side,
@@ -739,11 +890,22 @@ export class Sim {
       if (!pressedNoLane && lineOk) {
         const throughLine = mdx * attackDir(p.side) > 0.5;
         const speed: Effort = throughLine && laneOk ? "sprint" : "jog";
-        const run = issue(mdx, mdy, RUN_CAP_M2_M, "m2", speed);
-        if (run) return run;
+        // P1-REC §5(a)(ii): the M2 issue cap is CUMULATIVE — the
+        // remaining anticipation budget, not a fresh 3 m. At or past
+        // the cap, no M2 is issued (never issue() with cap <= 0);
+        // the block rule below returns null and the loop reads HOLD.
+        const capM = Math.min(RUN_CAP_M2_M, this.capRemaining(p));
+        if (capM > 0) {
+          const run = issue(mdx, mdy, capM, "m2", speed);
+          if (run) return run;
+        }
       }
       // M2 refused (guard/exclusion) → fall through to M1.
     }
+    // P1-REC §5.0: anticipation block — a capped-out or store-dropped
+    // receiver runs NO M1 (no 10 m anticipation run on top of the
+    // cap). Returns null so the movement loop reads an intent.
+    if (this.m2BlockHolds(p)) return null;
     // M1 run by assigned role.
     const role = p.teamRole;
     if (role === "Attack" || role === "Progress" || role === "BuildUp") {
@@ -1485,6 +1647,9 @@ export class Sim {
   guardAdjustCount = 0;
   guardActiveTicks = 0;
   guardStandTicks = 0;
+  // P1-REC (DESIGN-P1 §5(a)(ii)): player-ticks a HOLD intent is read
+  // by the movement loop (capped receiver waiting for the kick).
+  anticipationHoldTicks = 0;
 
   // P1-CLK (DESIGN-P1 §3(c)): ball-flank tracking for RECOVER
   // issuance — the flank the ball was on at the last micro-decide,
@@ -1716,6 +1881,12 @@ export class Sim {
   // RECOVER / HOLD_SHAPE = anchor + §4(a) ball-following shift.
   private intentTarget(p: SimPlayer, kind: OffBallIntentKind, tick: number): [number, number] {
     const [ax, ay] = this.adjustedAnchor(p);
+    if (kind === "HOLD") {
+      // P1-REC §5(a)(ii): a capped receiver waits at its CURRENT
+      // position until the kick / store refresh — no drift back
+      // toward the anchor while the anticipation cap is spent.
+      return [p.x, p.y];
+    }
     if (kind === "SUPPORT") {
       const bt = p.perception.ball;
       if (isBlank(bt, tick, halfLifeSeconds("ball", true, this.flight !== null))) {
@@ -1767,12 +1938,26 @@ export class Sim {
           this.endIntent(p, "target-reached");
         }
       }
-      const kind: OffBallIntentKind =
-        this.possession === p.side
+      const kind: OffBallIntentKind = (() => {
+        // P1-REC §5(a)(ii): a store member whose anticipation cap is
+        // exhausted waits (HOLD) at its current position until the
+        // kick / store refresh — it does not SUPPORT-move and does
+        // not run M1 (the block rule in currentRun returns null).
+        const ant = this.anticipation;
+        if (
+          ant !== null &&
+          ant.side === p.side &&
+          ant.players.includes(p) &&
+          this.capRemaining(p) <= 0
+        ) {
+          return "HOLD";
+        }
+        return this.possession === p.side
           ? "SUPPORT"
           : tick - this.lastPossessionTick <= 180 || tick - this.ballFlankTick <= 180
             ? "RECOVER"
             : "HOLD_SHAPE";
+      })();
       const [tx, ty] = this.intentTarget(p, kind, tick);
       const untilTick = tick + (kind === "RECOVER" ? 180 : 90);
       p.offBallIntent = {
@@ -1785,6 +1970,17 @@ export class Sim {
         issuedCarrier: this.carrier,
         guard: false,
       };
+      // P1-REC §5(a)(i): carrier store refresh — the same scoring
+      // as decide(), scoring-only (no rolls, no kick). Runs at the
+      // carrier's micro tick so the store tracks the carrier's
+      // options within ~6 ticks instead of one decide cycle (90).
+      // On a tick where decide() also runs, decide() rebuilds the
+      // store afterwards; updateAnticipation is idempotent, so the
+      // double call in one tick is safe.
+      if (p === this.carrier) {
+        const { target, scored } = this.scorePassTargets(p, tick, false);
+        this.updateAnticipation(this.buildAnticipationStore(p, scored, target), tick);
+      }
     }
   }
 
@@ -2092,6 +2288,9 @@ export class Sim {
         ty = p.offBallIntent.ty;
         intentRead = true;
         intentGuardRead = p.offBallIntent.guard;
+        // P1-REC §5(a)(ii): a HOLD intent read counts separately —
+        // the capped receiver waiting for the kick.
+        if (p.offBallIntent.kind === "HOLD") this.anticipationHoldTicks += 1;
         // Guard-issued intent runs at jog effort (§3(f)).
         if (p.offBallIntent.guard) p.effort = "jog";
       } else if (p.offBallIntent !== null && tick > p.offBallIntent.untilTick) {
@@ -2704,6 +2903,183 @@ export class Sim {
     }
   }
 
+  // P1-REC (DESIGN-P1 §5(a)(i)): receiver-lead target scoring,
+  // extracted from decide() so the carrier micro-decide refresh
+  // scores with the same code. Scoring PURE: no rolls, no kick,
+  // no store assignment (callers assign via updateAnticipation).
+  // countStats gates the per-decide diagnostic counters
+  // (reachDiscountCount) — the micro refresh must not inflate them.
+  // R1 (step 6) reads TRUE receiver positions here; step 7 (P1-USE)
+  // switches the receiver inputs to perceived positions (§6).
+  private scorePassTargets(
+    c: SimPlayer,
+    tick: number,
+    countStats: boolean,
+  ): {
+    target: SimPlayer | null;
+    lead: { x: number; y: number };
+    scored: { m: SimPlayer; score: number }[];
+  } {
+    // Group 1: role-aware pass target scoring (progress + openness +
+    // role fit), replacing the top-3 weighted pick. Defenders build
+    // through midfield/wing-backs, wing-backs cross to STC/AMC, and
+    // attackers lay off to each other — so wing-backs and midfielders
+    // actually touch the ball instead of the STC doing everything.
+    const mates = this.players.filter(
+      (p) => p.side === c.side && p !== c,
+    );
+    const roleBonus = (from: string, to: string): number => {
+      if (["DC", "DL", "DR"].includes(from) && ["MC", "DM", "WBL", "WBR"].includes(to)) return 0.25;
+      if (["DC", "DL", "DR"].includes(from) && to === "STC") return -0.1;
+      if (["DM", "MC"].includes(from) && ["WBL", "WBR", "AMC", "AML", "AMR"].includes(to)) return 0.1;
+      if (["WBL", "WBR"].includes(from) && ["STC", "AMC"].includes(to)) return 0.25;
+      if (["WBL", "WBR"].includes(from) && ["MC", "DM"].includes(to)) return 0.1;
+      if (["AMC", "AML", "AMR"].includes(from) && to === "STC") return 0.15;
+      if (from === "STC" && ["AMC", "AML", "AMR"].includes(to)) return 0.15;
+      return 0;
+    };
+    // Receiver-lead target scoring (video-study parity): the pass is
+    // aimed where the receiver WILL be, not where they stand. Score
+    // = relative progress (how much THIS pass advances play) 0.55 +
+    // openness at the lead point 0.35 + role bonus, minus a lateral
+    // cost — the old absolute-progress score rewarded sideways balls
+    // to advanced players, which is the measured zigzag (76.8% lateral).
+    let target: SimPlayer | null = null;
+    let lead = { x: 0, y: 0 };
+    let bestScore = -Infinity;
+    // Anticipation candidates (design M2): every scored mate, kept
+    // for the top-K store below (GK-filtered there).
+    const scored: { m: SimPlayer; score: number }[] = [];
+    for (const m of mates) {
+      // AMEND-B §1.2 (b1): project the lead with the velocity the
+      // receiver WILL execute in flight — sprint on a live sprint
+      // run, else jog (the jog floor is what the flight branch will
+      // actually execute). The run direction is passed only for a
+      // live run: it is used only when the current velocity is ~0
+      // (the standing receiver case).
+      const mLiveRun =
+        m.runKind !== null &&
+        m.runPossSide === this.possession &&
+        m.runCarrier === c;
+      const mPace = m.input.attributes.pace ?? 10;
+      const mExecSpeedMS =
+        mLiveRun && m.runSpeed === "sprint"
+          ? sprintSpeedMS(mPace, m.energy, m.injured)
+          : jogSpeedMS(mPace, m.energy, m.injured);
+      // L8 (§6): the lead must be projected with the speed the
+      // receiver WILL execute under the ramp, not the exec cap.
+      // v0 is the receiver's velocity STATE (m.vCurr) — never the
+      // magnitude of (m.vx, m.vy), which the backstop recomputes
+      // from a clamped displacement (up to 593 m/s, M-01).
+      const mV0 = m.vCurr;
+      const mVTop = sprintSpeedMS(mPace, m.energy, m.injured);
+      const mTau = accelTau(m.input.attributes.acceleration ?? 10);
+      const mT0 = dist(c.x, c.y, m.x, m.y) / PASS_SPEED_M_S;
+      const mVAvg1 = rampedAvgSpeedClipped(mV0, mVTop, mExecSpeedMS, mTau, mT0);
+      // Phase 2: the speed at the end of phase 1, then the average
+      // over the extra travel time. The extra time comes from a
+      // first pass with the jog cap (the fixed-point travel time);
+      // T2 = t - t0, 0 when the lead sits on the receiver — the
+      // T <= 0 guard in rampedAvgSpeed is what keeps vAvg2 finite
+      // there. The second pass then uses the ramped phase-2 average
+      // in the jogSpeedMS field (whose meaning is now "phase-2
+      // average speed", not the jog cap).
+      const mJog = jogSpeedMS(mPace, m.energy, m.injured);
+      const mLeadFirst = computeLeadPoint(c.x, c.y, m.x, m.y, m.vx, m.vy, {
+        execSpeedMS: mVAvg1,
+        jogSpeedMS: mJog,
+        runDirX: mLiveRun ? m.runDirX : undefined,
+        runDirY: mLiveRun ? m.runDirY : undefined,
+      });
+      const mV1 = Math.min(mVTop - (mVTop - mV0) * Math.exp(-mT0 / mTau), mExecSpeedMS);
+      const mTau2 = mJog >= mV1 ? mTau : TAU_DEC;
+      const mVAvg2 = rampedAvgSpeed(mV1, mJog, mTau2, Math.max(0, mLeadFirst.travelTime - mT0));
+      const mLead = computeLeadPoint(c.x, c.y, m.x, m.y, m.vx, m.vy, {
+        execSpeedMS: mVAvg1,
+        // AMEND-D §1.2 (DEVIATION D1 from the draft's "decide() KHÔNG
+        // ĐỔI chữ nào": the two-phase formula needs jog =
+        // jogSpeedMS(pace, energy, injured), and computeLeadPoint
+        // cannot know it from exec alone — a sprint exec is 1.8x jog
+        // but a jog exec IS jog, so no derivation inside the pure
+        // function is possible. One pass-through line + one opt
+        // field; scoring/discount logic untouched.
+        jogSpeedMS: mVAvg2,
+        runDirX: mLiveRun ? m.runDirX : undefined,
+        runDirY: mLiveRun ? m.runDirY : undefined,
+      });
+      const mNear = this.nearestOpponentAt(mLead.x, mLead.y, c.side);
+      const open = mNear ? clamp(mNear.distance / 20, 0, 1) : 1;
+      const leadAttack = c.side === "home" ? mLead.x : PITCH_LENGTH - mLead.x;
+      const carrierAttack = c.side === "home" ? c.x : PITCH_LENGTH - c.x;
+      // D3 (2026-11-01): no GK recycle from the final third — a selection
+      // rule, not a score term. A carrier in the final third is >= ~58 m
+      // from their own GK by geometry, and measured final-third toGK
+      // attempts are 0/449 successful (d3-step0). Excluding GK here
+      // cannot strand the carrier: 9 outfield mates always remain.
+      if (m.input.position === "GK" && carrierAttack >= (PITCH_LENGTH * 2) / 3) {
+        continue;
+      }
+      // Raw relative progress (-1..1 after the function's own clamp):
+      // a backward pass scores below a forward one, unlike the old
+      // absolute-progress score.
+      const relProg = (leadAttack - carrierAttack) / 40;
+      const distToLead = dist(c.x, c.y, mLead.x, mLead.y);
+      const lateralShare = Math.abs(mLead.y - c.y) / Math.max(distToLead, 1);
+      // Slice 2: a lead outside the pitch is a risky ball (it goes
+      // out if the runner cannot check) — discounted, not banned:
+      // the passer prefers in-bounds targets but will still play
+      // a winger to the line when clearly better. Calibrated by
+      // measurement: -0.5 effectively banned out-leads (0 throw-ins
+      // in 4x30 min) because target scores span only ~0.5; -0.15
+      // is a mild nudge that lets genuinely attractive line balls
+      // through (throw-in rate measured after, see report).
+      const outLead = mLead.x < 0 || mLead.x > PITCH_LENGTH || mLead.y < 0 || mLead.y > PITCH_WIDTH;
+      // AMEND-B §1.4 (c): a lead the receiver cannot reach even at a
+      // sprint is discounted 0.50 — still playable when it is the
+      // best of a bad lot, but a reachable target wins over it. The
+      // counter feeds the A/B NOT_REACHED-by-runSpeed breakdown (§5.3):
+      // it counts discounted CANDIDATES, not kicked passes.
+      // L8 (§6 step 4): reachability is judged at the RAMPED average
+      // sprint speed over the flight (tFlight computed here at the
+      // call site — it only exists inside unreachableLeadDiscount),
+      // not at the sprint cap.
+      const reachDiscount = unreachableLeadDiscount(
+        m.x,
+        m.y,
+        mLead.x,
+        mLead.y,
+        c.x,
+        c.y,
+        rampedAvgSpeedClipped(
+          mV0,
+          mVTop,
+          sprintSpeedMS(mPace, m.energy, m.injured),
+          mTau,
+          Math.hypot(mLead.x - c.x, mLead.y - c.y) / PASS_SPEED_M_S,
+        ),
+      );
+      if (countStats && reachDiscount > 0) this.reachDiscountCount += 1;
+      const score = scorePassTarget({
+        relProg,
+        open,
+        roleBonus: roleBonus(c.input.position, m.input.position),
+        lateralShare,
+        // D3 (2026-11-01): distance-scaled GK penalty, GK targets only.
+        // distToLead is the same carrier-to-lead distance the step-0
+        // measurement bucketed (GK receivers barely move, so it tracks
+        // carrier-to-GK distance). Short recycle (<= 30 m) unaffected.
+        gkPenalty: m.input.position === "GK" ? gkTargetPenalty(distToLead) : 0,
+      }) - (outLead ? 0.15 : 0) - reachDiscount;
+      scored.push({ m, score });
+      if (score > bestScore) {
+        bestScore = score;
+        target = m;
+        lead = mLead;
+      }
+    }
+    return { target, lead, scored };
+  }
+
   private decide(tick: number): void {
     const c = this.carrier;
     if (!c) return;
@@ -2881,14 +3257,6 @@ export class Sim {
       this.emit(tick, "carry", c.side, c.input.name, `dribble-only decision, attack=${this.attackX(c.side, c.x).toFixed(0)}m`);
       return;
     }
-    // Group 1: role-aware pass target scoring (progress + openness +
-    // role fit), replacing the top-3 weighted pick. Defenders build
-    // through midfield/wing-backs, wing-backs cross to STC/AMC, and
-    // attackers lay off to each other — so wing-backs and midfielders
-    // actually touch the ball instead of the STC doing everything.
-    const mates = this.players.filter(
-      (p) => p.side === c.side && p !== c,
-    );
     // Attacker-frame coordinate: EVERYTHING offside is judged in
     // the attacking side's frame (home attacks +x, away attacks
     // -x). The old helper used each player's OWN side frame, so a
@@ -2897,171 +3265,20 @@ export class Sim {
     // true and the margin did nothing. Fixed 2026-10-31, Stage D.
     const attackFrame = (p: SimPlayer) =>
       c.side === "home" ? p.x : PITCH_LENGTH - p.x;
-    const roleBonus = (from: string, to: string): number => {
-      if (["DC", "DL", "DR"].includes(from) && ["MC", "DM", "WBL", "WBR"].includes(to)) return 0.25;
-      if (["DC", "DL", "DR"].includes(from) && to === "STC") return -0.1;
-      if (["DM", "MC"].includes(from) && ["WBL", "WBR", "AMC", "AML", "AMR"].includes(to)) return 0.1;
-      if (["WBL", "WBR"].includes(from) && ["STC", "AMC"].includes(to)) return 0.25;
-      if (["WBL", "WBR"].includes(from) && ["MC", "DM"].includes(to)) return 0.1;
-      if (["AMC", "AML", "AMR"].includes(from) && to === "STC") return 0.15;
-      if (from === "STC" && ["AMC", "AML", "AMR"].includes(to)) return 0.15;
-      return 0;
-    };
-    // Receiver-lead target scoring (video-study parity): the pass is
-    // aimed where the receiver WILL be, not where they stand. Score
-    // = relative progress (how much THIS pass advances play) 0.55 +
-    // openness at the lead point 0.35 + role bonus, minus a lateral
-    // cost — the old absolute-progress score rewarded sideways balls
-    // to advanced players, which is the measured zigzag (76.8% lateral).
-    let target: SimPlayer | null = null;
-    let lead = { x: 0, y: 0 };
-    let bestScore = -Infinity;
-    // Anticipation candidates (design M2): every scored mate, kept
-    // for the top-K store below (GK-filtered there).
-    const scored: { m: SimPlayer; score: number }[] = [];
-    for (const m of mates) {
-      // AMEND-B §1.2 (b1): project the lead with the velocity the
-      // receiver WILL execute in flight — sprint on a live sprint
-      // run, else jog (the jog floor is what the flight branch will
-      // actually execute). The run direction is passed only for a
-      // live run: it is used only when the current velocity is ~0
-      // (the standing receiver case).
-      const mLiveRun =
-        m.runKind !== null &&
-        m.runPossSide === this.possession &&
-        m.runCarrier === c;
-      const mPace = m.input.attributes.pace ?? 10;
-      const mExecSpeedMS =
-        mLiveRun && m.runSpeed === "sprint"
-          ? sprintSpeedMS(mPace, m.energy, m.injured)
-          : jogSpeedMS(mPace, m.energy, m.injured);
-      // L8 (§6): the lead must be projected with the speed the
-      // receiver WILL execute under the ramp, not the exec cap.
-      // v0 is the receiver's velocity STATE (m.vCurr) — never the
-      // magnitude of (m.vx, m.vy), which the backstop recomputes
-      // from a clamped displacement (up to 593 m/s, M-01).
-      const mV0 = m.vCurr;
-      const mVTop = sprintSpeedMS(mPace, m.energy, m.injured);
-      const mTau = accelTau(m.input.attributes.acceleration ?? 10);
-      const mT0 = dist(c.x, c.y, m.x, m.y) / PASS_SPEED_M_S;
-      const mVAvg1 = rampedAvgSpeedClipped(mV0, mVTop, mExecSpeedMS, mTau, mT0);
-      // Phase 2: the speed at the end of phase 1, then the average
-      // over the extra travel time. The extra time comes from a
-      // first pass with the jog cap (the fixed-point travel time);
-      // T2 = t - t0, 0 when the lead sits on the receiver — the
-      // T <= 0 guard in rampedAvgSpeed is what keeps vAvg2 finite
-      // there. The second pass then uses the ramped phase-2 average
-      // in the jogSpeedMS field (whose meaning is now "phase-2
-      // average speed", not the jog cap).
-      const mJog = jogSpeedMS(mPace, m.energy, m.injured);
-      const mLeadFirst = computeLeadPoint(c.x, c.y, m.x, m.y, m.vx, m.vy, {
-        execSpeedMS: mVAvg1,
-        jogSpeedMS: mJog,
-        runDirX: mLiveRun ? m.runDirX : undefined,
-        runDirY: mLiveRun ? m.runDirY : undefined,
-      });
-      const mV1 = Math.min(mVTop - (mVTop - mV0) * Math.exp(-mT0 / mTau), mExecSpeedMS);
-      const mTau2 = mJog >= mV1 ? mTau : TAU_DEC;
-      const mVAvg2 = rampedAvgSpeed(mV1, mJog, mTau2, Math.max(0, mLeadFirst.travelTime - mT0));
-      const mLead = computeLeadPoint(c.x, c.y, m.x, m.y, m.vx, m.vy, {
-        execSpeedMS: mVAvg1,
-        // AMEND-D §1.2 (DEVIATION D1 from the draft's "decide() KHÔNG
-        // ĐỔI chữ nào": the two-phase formula needs jog =
-        // jogSpeedMS(pace, energy, injured), and computeLeadPoint
-        // cannot know it from exec alone — a sprint exec is 1.8x jog
-        // but a jog exec IS jog, so no derivation inside the pure
-        // function is possible. One pass-through line + one opt
-        // field; scoring/discount logic untouched.
-        jogSpeedMS: mVAvg2,
-        runDirX: mLiveRun ? m.runDirX : undefined,
-        runDirY: mLiveRun ? m.runDirY : undefined,
-      });
-      const mNear = this.nearestOpponentAt(mLead.x, mLead.y, c.side);
-      const open = mNear ? clamp(mNear.distance / 20, 0, 1) : 1;
-      const leadAttack = c.side === "home" ? mLead.x : PITCH_LENGTH - mLead.x;
-      const carrierAttack = c.side === "home" ? c.x : PITCH_LENGTH - c.x;
-      // D3 (2026-11-01): no GK recycle from the final third — a selection
-      // rule, not a score term. A carrier in the final third is >= ~58 m
-      // from their own GK by geometry, and measured final-third toGK
-      // attempts are 0/449 successful (d3-step0). Excluding GK here
-      // cannot strand the carrier: 9 outfield mates always remain.
-      if (m.input.position === "GK" && carrierAttack >= (PITCH_LENGTH * 2) / 3) {
-        continue;
-      }
-      // Raw relative progress (-1..1 after the function's own clamp):
-      // a backward pass scores below a forward one, unlike the old
-      // absolute-progress score.
-      const relProg = (leadAttack - carrierAttack) / 40;
-      const distToLead = dist(c.x, c.y, mLead.x, mLead.y);
-      const lateralShare = Math.abs(mLead.y - c.y) / Math.max(distToLead, 1);
-      // Slice 2: a lead outside the pitch is a risky ball (it goes
-      // out if the runner cannot check) — discounted, not banned:
-      // the passer prefers in-bounds targets but will still play
-      // a winger to the line when clearly better. Calibrated by
-      // measurement: -0.5 effectively banned out-leads (0 throw-ins
-      // in 4x30 min) because target scores span only ~0.5; -0.15
-      // is a mild nudge that lets genuinely attractive line balls
-      // through (throw-in rate measured after, see report).
-      const outLead = mLead.x < 0 || mLead.x > PITCH_LENGTH || mLead.y < 0 || mLead.y > PITCH_WIDTH;
-      // AMEND-B §1.4 (c): a lead the receiver cannot reach even at a
-      // sprint is discounted 0.50 — still playable when it is the
-      // best of a bad lot, but a reachable target wins over it. The
-      // counter feeds the A/B NOT_REACHED-by-runSpeed breakdown (§5.3):
-      // it counts discounted CANDIDATES, not kicked passes.
-      // L8 (§6 step 4): reachability is judged at the RAMPED average
-      // sprint speed over the flight (tFlight computed here at the
-      // call site — it only exists inside unreachableLeadDiscount),
-      // not at the sprint cap.
-      const reachDiscount = unreachableLeadDiscount(
-        m.x,
-        m.y,
-        mLead.x,
-        mLead.y,
-        c.x,
-        c.y,
-        rampedAvgSpeedClipped(
-          mV0,
-          mVTop,
-          sprintSpeedMS(mPace, m.energy, m.injured),
-          mTau,
-          Math.hypot(mLead.x - c.x, mLead.y - c.y) / PASS_SPEED_M_S,
-        ),
-      );
-      if (reachDiscount > 0) this.reachDiscountCount += 1;
-      const score = scorePassTarget({
-        relProg,
-        open,
-        roleBonus: roleBonus(c.input.position, m.input.position),
-        lateralShare,
-        // D3 (2026-11-01): distance-scaled GK penalty, GK targets only.
-        // distToLead is the same carrier-to-lead distance the step-0
-        // measurement bucketed (GK receivers barely move, so it tracks
-        // carrier-to-GK distance). Short recycle (<= 30 m) unaffected.
-        gkPenalty: m.input.position === "GK" ? gkTargetPenalty(distToLead) : 0,
-      }) - (outLead ? 0.15 : 0) - reachDiscount;
-      scored.push({ m, score });
-      if (score > bestScore) {
-        bestScore = score;
-        target = m;
-        lead = mLead;
-      }
-    }
+    // P1-REC (DESIGN-P1 §5(a)(i)): pass-target scoring lives in
+    // scorePassTargets (shared with the carrier micro-decide
+    // refresh — scoring-only there, no rolls, no kick). decide()
+    // keeps the shot rolls, the dribble roll, the tempo skip, and
+    // the offside check + kick below.
+    const { target, lead, scored } = this.scorePassTargets(c, tick, true);
     // Anticipation store (design M2): top-K scored targets, kept for
     // the movement loop until the next decide(). GK receivers are
     // excluded (M2 never targets the GK); a null target clears the
     // store (no valid receivers this cycle). Stored even when the
     // offside check below fires — possession change invalidates it
-    // in the movement loop.
-    this.anticipation = target
-      ? {
-          side: c.side,
-          players: scored
-            .filter((s) => s.m.input.position !== "GK")
-            .sort((a, b) => b.score - a.score)
-            .slice(0, M2_TOP_K)
-            .map((s) => s.m),
-        }
-      : null;
+    // in the movement loop. Assigned ONLY via updateAnticipation
+    // (§5.0(1)) — never by direct assignment.
+    this.updateAnticipation(this.buildAnticipationStore(c, scored, target), tick);
     if (target) {
       // Group 3: offside — in the attacking half (attacker frame
       // > 55), beyond the second-last opponent, caught 25% of the

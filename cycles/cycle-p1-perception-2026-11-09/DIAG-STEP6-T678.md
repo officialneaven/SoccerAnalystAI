@@ -145,3 +145,18 @@ hiệu chuẩn bước 5), ghi lại để QC soi.
 - Stall KHÔNG phải đã sửa: diff bước 6 có 0 thay đổi TURN/turn-cap/
   restartPending/pickup; cấu hình kẹt chỉ không nảy sinh do flow đổi.
   Không kết luận stall hết.
+
+## 7. Hiệu chuẩn hướng (a) + commit bước 6 (bổ sung 2026-11-09 ~20:00)
+
+- Danny chọn hướng (a) HIỆU CHUẨN TEST (19:42 09/11). Chi tiết đầy đủ:
+  `RECAL-STEP6.md` (probe `probe-step6-recal.ts`).
+- T6/T7: assert (b) đo leg displacement tới store-entry stamp
+  (`m2EntryX − x0`) khi CB vào store trong cửa sổ — bound (0, 1.5 m]
+  (đo thực: T6 0.06 m, T7 0.02 m, entry tick 5, seeds 1,2); không vào
+  store thì giữ assert gốc 90 tick. T6 recovery + degenerate không đổi.
+- T8: assert tracking `ty_end = clamp(ballY, 30, 38)` thay vì điểm cố
+  định (1.5, 30); cửa sổ 150 → 200 tick (arrival ~170 + 30 margin).
+  T8 danger + shot không đổi.
+- Suite sau hiệu chuẩn: **186 test, 185 pass, 1 fail** (chỉ d3-gk đã biết).
+- Commit bước 6: `c697389` ("P1 step 6: P1-REC (§5 anticipation/block/cap/store
+  refresh) + recalibration (a) T6/T7/T8; suite 185/186, only known d3-gk fail").

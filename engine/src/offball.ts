@@ -13,6 +13,7 @@
 
 export const RUN_CAP_M1_M = 10; // M1 run distance cap (design §6 PROVISIONAL)
 export const RUN_CAP_M2_M = 3; // M2 pre-pass run cap, inside the 2–5m band (design §6 PROVISIONAL, choice documented in CYCLE.md)
+export const M2_ANTICIPATION_CAP_M = 1.5; // P1-REC (DESIGN-P1 §5): cumulative NET displacement cap for M2 anticipation runs, measured from the store-entry point (m2Entry). PROVISIONAL (round-02 §4.3 "mức dịch chuyển nhỏ").
 export const RUN_HORIZON_M = 10; // movement target = position + dir × horizon, re-issued every tick
 export const LANE_RAY_M = 5; // lane-clear ray length (design: 5m corridor PROVISIONAL)
 export const LANE_HALF_WIDTH_M = 2.5; // lane-clear half width (design PROVISIONAL)

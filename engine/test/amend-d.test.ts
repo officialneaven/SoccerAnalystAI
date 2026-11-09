@@ -172,6 +172,16 @@ test("amend-D T5: retreat receiver held at the line in flight (m1 + m2)", () => 
 // ticks has attack-component > 0; (b) net attack displacement over
 // the 90-tick cycle ∈ (0, 10.5 m] (calibrated: pace 14–16 fresh
 // +6.18…+7.22 m; tired non-flip ≤ ~10.2 m).
+// Recalibration (P1 step 6, direction (a) — see RECAL-STEP6.md):
+// under P1-REC the CB enters the anticipation store mid-window
+// (tick 5, first carrier micro-refresh) and the block cuts the live
+// M1 leg, so the 90-tick net now measures the M2/SUPPORT pull-back
+// (−0.70 m), not the §3.6 run. Assert (b) is therefore measured as
+// the M1-leg displacement to the store-entry stamp (m2EntryX) when
+// the CB enters the store during the window — bound (0, 1.5 m]
+// (the leg lives 4 ticks; even at the sprint cap 9.45 m/s that is
+// at most ~1.26 m; measured 0.06 m on seeds 1,2). When the CB never
+// enters the store, (b) stays the 90-tick net ∈ (0, 10.5 m].
 function t6Setup(seed: number, lastPossTick: number, cbDx: number) {
   const sim: any = new Sim(fixture.home, fixture.away, config(seed));
   sim.kickoff(0, "home");
@@ -211,8 +221,19 @@ function t6Window(seed: number, lastPossTick: number, cbDx: number) {
   let firstM1Dir = 0;
   let roleAtTick1: string | null = null;
   let carrierLostAt: number | null = null;
+  // P1-REC store entry: the CB enters the anticipation store
+  // mid-window (tick 5 on seeds 1,2) and the block cuts the live M1
+  // leg. Record the entry tick and the leg displacement up to the
+  // entry stamp (m2EntryX = position at entry, stamped by
+  // updateAnticipation before the tick's movement loop).
+  let entryTick: number | null = null;
+  let legNet: number | null = null;
   for (let tick = 1; tick <= 90; tick++) {
     sim.step(tick);
+    if (entryTick === null && sim.anticipation && sim.anticipation.players.includes(cb)) {
+      entryTick = tick;
+      legNet = (cb.m2EntryX ?? cb.x) - x0;
+    }
     if (tick === 1) roleAtTick1 = cb.teamRole;
     if (sim.carrier !== carrier) {
       carrierLostAt = tick;
@@ -229,7 +250,17 @@ function t6Window(seed: number, lastPossTick: number, cbDx: number) {
   if (carrierLostAt !== null && carrierLostAt < 90) {
     return { clean: false, reason: `seed ${seed}: carrier lost at tick ${carrierLostAt}` };
   }
-  return { clean: true, firstM1Tick, firstM1Dir, net: cb.x - x0 };
+  return {
+    clean: true,
+    firstM1Tick,
+    firstM1Dir,
+    net: cb.x - x0,
+    entryTick,
+    // Displacement of the M1 leg before the store block cut it; if the
+    // CB never entered the store this is the 90-tick net (full M1 run).
+    legNet: legNet ?? cb.x - x0,
+    enteredStore: entryTick !== null,
+  };
 }
 
 test("amend-D T6: CB build-up run — first leg up, net displacement (0, 10.5 m]", () => {
@@ -249,10 +280,20 @@ test("amend-D T6: CB build-up run — first leg up, net displacement (0, 10.5 m]
     `no m1 leg in the first 30 ticks (firstM1Tick=${found.firstM1Tick})`,
   );
   assert.ok(found.firstM1Dir > 0, `first leg must point UP toward the support point, dirX=${found.firstM1Dir}`);
-  assert.ok(
-    found.net > 0 && found.net <= 10.5,
-    `net attack displacement ${found.net.toFixed(2)} m must be in (0, 10.5 m]`,
-  );
+  // Recalibrated assert (b) — see header comment + RECAL-STEP6.md:
+  // if the store cut the leg mid-window, assert the leg displacement
+  // to the entry stamp; otherwise the original 90-tick net.
+  if (found.enteredStore) {
+    assert.ok(
+      found.legNet > 0 && found.legNet <= 1.5,
+      `M1 leg displacement to store entry ${found.legNet.toFixed(2)} m must be in (0, 1.5 m] (entry tick ${found.entryTick})`,
+    );
+  } else {
+    assert.ok(
+      found.net > 0 && found.net <= 10.5,
+      `net attack displacement ${found.net.toFixed(2)} m must be in (0, 10.5 m]`,
+    );
+  }
 });
 
 test("amend-D T6 recovery: CB ahead of the support point runs back, net in [-10.5 m, 0)", () => {
@@ -311,8 +352,17 @@ test("amend-D T6 degenerate: CB at the support point runs lateral (attack-compon
 // line by more than 0.35 m (calibrated on fixed code: advance
 // 3.98 m (re-measured on step-5 control; was 2.35 m, stale), max overshoot −0.57 m). On L5b the CB has no run at all —
 // it drifts back toward its anchor, so the advance assert FAILS.
+// Recalibration (P1 step 6, direction (a) — see RECAL-STEP6.md):
+// same store-entry cut as T6 (entry tick 5, leg fires tick 1), so the
+// 90-tick advance (−1.56 m) now measures the M2/SUPPORT pull-back,
+// not the Progress run. The run itself is still observable as the
+// M1-leg advance to the entry stamp (measured 0.02 m on seeds 1,2 —
+// 4 live ticks from a standing start under the ramp); bound (0, 1.5 m]
+// as in T6. If the CB never enters the store, the original
+// advance ≥ 1 m still applies. The max-overshoot assert is unchanged
+// (wall clamp still works: measured maxOver −2.00 m).
 test("amend-D T7: CB Progress run is wall-clamped at secondLast", () => {
-  let found: { advance: number; maxOver: number; role: string | null } | null = null;
+  let found: { advance: number; maxOver: number; role: string | null; entryTick: number | null; legAdv: number; enteredStore: boolean } | null = null;
   for (const seed of [1, 2, 42]) {
     const { sim, cb, carrier, ay, cbInStore } = t6Setup(seed, 0, 0);
     if (cbInStore) continue;
@@ -327,8 +377,14 @@ test("amend-D T7: CB Progress run is wall-clamped at secondLast", () => {
     let maxOver = -Infinity;
     let roleAtTick1: string | null = null;
     let lostAt: number | null = null;
+    let entryTick: number | null = null;
+    let legAdv: number | null = null;
     for (let tick = 1; tick <= 90; tick++) {
       sim.step(tick);
+      if (entryTick === null && sim.anticipation && sim.anticipation.players.includes(cb)) {
+        entryTick = tick;
+        legAdv = (cb.m2EntryX ?? cb.x) - x0;
+      }
       if (tick === 1) roleAtTick1 = cb.teamRole;
       if (sim.carrier !== carrier) {
         lostAt = tick;
@@ -339,11 +395,15 @@ test("amend-D T7: CB Progress run is wall-clamped at secondLast", () => {
     }
     if (roleAtTick1 !== "Progress") continue;
     if (lostAt !== null && lostAt < 90) continue;
-    found = { advance: cb.x - x0, maxOver, role: roleAtTick1 };
+    found = { advance: cb.x - x0, maxOver, role: roleAtTick1, entryTick, legAdv: legAdv ?? cb.x - x0, enteredStore: entryTick !== null };
     break;
   }
   assert.ok(found, "no clean Progress window on seeds [1,2,42]");
-  assert.ok(found.advance >= 1, `CB must actually run forward, advance ${found.advance.toFixed(2)} m`);
+  if (found.enteredStore) {
+    assert.ok(found.legAdv > 0 && found.legAdv <= 1.5, `M1 leg advance to store entry ${found.legAdv.toFixed(2)} m must be in (0, 1.5 m] (entry tick ${found.entryTick})`);
+  } else {
+    assert.ok(found.advance >= 1, `CB must actually run forward, advance ${found.advance.toFixed(2)} m`);
+  }
   assert.ok(found.maxOver <= 0.35, `CB must not cross the line, max overshoot ${found.maxOver.toFixed(2)} m`);
 });
 
@@ -363,6 +423,17 @@ test("amend-D T7: CB Progress run is wall-clamped at secondLast", () => {
 // 120 (1.50, 30.00) → 150/180 held. Window 150 ticks = arrival
 // (tick 120) + 30 tick margin; the old 90-tick window measured the
 // old 4 m travel time, not wrong behaviour. Assertions unchanged.
+// P1 step 6 recalibration (direction (a) — see RECAL-STEP6.md):
+// the GK mechanism is unchanged, but the ball no longer ends near
+// y≈20: the tick-90 pass now goes to Amad (ball ends y≈55.8) instead
+// of Rashford (y≈14.5), so the fixed point (1.5, 30) is the wrong
+// target — the GK correctly chases ty=38 instead. Assert tracking
+// instead of a fixed point: ty_end = clamp(ballY, 30, 38) at the end
+// of the window, same ±1 m / ±0.5 m tolerances. Window 200 ticks =
+// arrival (~tick 170, measured by probe-step6-recal.ts: tick 165 GK
+// (1.51, 37.87) → 170 (1.50, 38.00)) + 30 tick margin, same structure
+// as the step-5 window; at tick 200 the ball is (47.0, 44.5) → ty 38
+// and the GK holds (1.50, 38.00).
 test("amend-D T8: GK sweeps sideways with the ball (ty = clamp(ballY, 30, 38), tx = 1.5 + depth)", () => {
   const sim: any = new Sim(fixture.home, fixture.away, config(42));
   sim.kickoff(0, "home");
@@ -378,8 +449,9 @@ test("amend-D T8: GK sweeps sideways with the ball (ty = clamp(ballY, 30, 38), t
   const y0 = gk.y;
   const x0 = gk.x;
   const sweep0 = sim.gkSweepTicks ?? 0;
-  for (let tick = 1; tick <= 150; tick++) sim.step(tick);
-  assert.ok(Math.abs(gk.y - 30) < 1, `GK must shuffle to ty=30, y=${gk.y.toFixed(2)} (started ${y0.toFixed(2)})`);
+  for (let tick = 1; tick <= 200; tick++) sim.step(tick);
+  const tyEnd = Math.min(38, Math.max(30, sim.ballY));
+  assert.ok(Math.abs(gk.y - tyEnd) < 1, `GK must track the ball laterally to ty=${tyEnd.toFixed(2)}, y=${gk.y.toFixed(2)} (started ${y0.toFixed(2)}, ballY=${sim.ballY.toFixed(2)})`);
   assert.ok(Math.abs(gk.x - 1.5) < 0.5, `GK tx must be the set position 1.5 + depth (depth 0 here), x=${gk.x.toFixed(2)} (started ${x0.toFixed(2)})`);
   assert.ok((sim.gkSweepTicks ?? 0) - sweep0 > 0, "gkSweepTicks must count sweep ticks");
 });
