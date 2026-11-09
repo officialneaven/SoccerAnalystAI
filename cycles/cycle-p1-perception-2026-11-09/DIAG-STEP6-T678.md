@@ -158,5 +158,5 @@ hiệu chuẩn bước 5), ghi lại để QC soi.
   định (1.5, 30); cửa sổ 150 → 200 tick (arrival ~170 + 30 margin).
   T8 danger + shot không đổi.
 - Suite sau hiệu chuẩn: **186 test, 185 pass, 1 fail** (chỉ d3-gk đã biết).
-- Commit bước 6: `c697389` ("P1 step 6: P1-REC (§5 anticipation/block/cap/store
+- Commit bước 6: `d6a4fdc` ("P1 step 6: P1-REC (§5 anticipation/block/cap/store
   refresh) + recalibration (a) T6/T7/T8; suite 185/186, only known d3-gk fail").
