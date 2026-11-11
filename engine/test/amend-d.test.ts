@@ -6,6 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Sim } from "../src/sim.ts";
 import { loadFixture } from "../src/fixtures.ts";
+import { sprintSpeedMS } from "../src/pass.ts";
 import type { MatchConfig } from "../src/types.ts";
 
 const fixture = loadFixture(
@@ -260,6 +261,15 @@ function t6Window(seed: number, lastPossTick: number, cbDx: number) {
     // CB never entered the store this is the 90-tick net (full M1 run).
     legNet: legNet ?? cb.x - x0,
     enteredStore: entryTick !== null,
+    // FIX-STEP7 F1: live ticks of the M1 leg before the store cut it
+    // (the entry stamp is taken before the entry tick's movement
+    // loop, so the leg moved ticks firstM1Tick..entryTick-1), and
+    // THIS CB's full-energy sprint cap — the hard physical upper
+    // bound on the leg displacement (actual energy only lowers it,
+    // so the bound stays valid).
+    legTicks:
+      entryTick !== null && firstM1Tick !== null ? entryTick - firstM1Tick : 0,
+    sprintCapMS: sprintSpeedMS(cb.input.attributes.pace ?? 10, 100, false),
   };
 }
 
@@ -283,10 +293,18 @@ test("amend-D T6: CB build-up run — first leg up, net displacement (0, 10.5 m]
   // Recalibrated assert (b) — see header comment + RECAL-STEP6.md:
   // if the store cut the leg mid-window, assert the leg displacement
   // to the entry stamp; otherwise the original 90-tick net.
+  // FIX-STEP7 F1 (pace-based bound, QC-R-01): the (0, 1.5 m] bound
+  // of the step-6 recalibration assumed a 4-tick leg (entry tick 5,
+  // sprint cap 9.45 m/s × 4/30 s ≈ 1.26 m). Under P1-USE scoring
+  // the entry moved to tick 29, so the leg ran 28 ticks — the bound
+  // is the physical cap for THOSE ticks at THIS CB's sprint speed:
+  // (0, sprintCap × legTicks/30]. De Ligt (pace 14) → 7.80 m/s ×
+  // 28/30 = 7.28 m; measured legNet 2.01 m.
   if (found.enteredStore) {
+    const bound = (found.sprintCapMS * found.legTicks) / 30;
     assert.ok(
-      found.legNet > 0 && found.legNet <= 1.5,
-      `M1 leg displacement to store entry ${found.legNet.toFixed(2)} m must be in (0, 1.5 m] (entry tick ${found.entryTick})`,
+      found.legNet > 0 && found.legNet <= bound,
+      `M1 leg displacement to store entry ${found.legNet.toFixed(2)} m must be in (0, ${bound.toFixed(2)} m] (entry tick ${found.entryTick}, legTicks ${found.legTicks}, sprintCap ${found.sprintCapMS.toFixed(2)} m/s)`,
     );
   } else {
     assert.ok(

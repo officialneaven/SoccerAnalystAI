@@ -34,6 +34,11 @@ export interface PlayerPerception {
 
 // --- Constants (PROVISIONAL tuning, round-02 — NOT measured data) ---
 export const TICKS_PER_SECOND = 30;
+// Pitch 110 x 68 m (same world fact as sim.ts/pass.ts, which keep
+// their own copies — perception.ts is a pure module and imports
+// neither, so the constants live here too).
+export const PITCH_LENGTH_M = 110;
+export const PITCH_WIDTH_M = 68;
 export const BLANK_CONFIDENCE = 0.15; // BLANK when C < 0.15
 export const DIRECT_C0 = 1.0; // confidence AT the moment of a DIRECT update
 export const PERIPHERAL_C0 = 0.5; // confidence AT a PERIPHERAL update
@@ -120,11 +125,46 @@ export function isBlank(track: PerceivedTrack, tick: number, halfLifeS: number):
   return confidenceAt(track, tick, halfLifeS) < BLANK_CONFIDENCE;
 }
 
-// Estimated position at read time: last observed position advanced
-// by the observed velocity. No noise added (R1).
-export function estimatedPosition(track: PerceivedTrack, tick: number): { x: number; y: number } {
+// Estimated position + velocity at read time (FIX-STEP7 F3 —
+// replaces the R1 linear extrapolation `last + v*dt`, which let a
+// stale fast track run the estimate off the pitch, e.g. last
+// (95,34), vx=8, stale 5 s → (135,34), C≈0.31 not BLANK, lead
+// (155,7,34); 17 out-of-pitch leads on 3 seeds):
+//   (a) the observed velocity DECAYS with the track's own
+//       half-life — v(t) = v0 · 2^(−dt/H) — so the position is the
+//       integral of the decaying velocity, NOT v0·dt:
+//       effDt = (H/ln2)·(1 − 2^(−dt/H)); at dt=0 effDt=0, and as
+//       dt→∞ the displacement saturates at v0·H/ln2 instead of
+//       growing without bound. The half-life is the SAME one the
+//       confidence/BLANK check uses for this track kind: how fast
+//       knowledge of the track goes stale is one quantity, not two.
+//       (PROVISIONAL coupling — no separate velocity-decay constant
+//       is introduced; if measurement shows velocity goes stale
+//       faster/slower than confidence, split it then.)
+//   (b) the position is CLAMPED into the pitch — the carrier knows
+//       the pitch boundaries, so a perceived position outside them
+//       is impossible knowledge, not a stale-but-plausible one.
+//       Clamp happens HERE (at the estimate), before any lead or
+//       openness computation — not post-hoc on the lead output
+//       (the taper forbids that). The returned velocity is the
+//       decayed instantaneous velocity v(t), used by the lead
+//       solver; a stale track no longer lends a full-speed lead.
+export function estimatedPosition(
+  track: PerceivedTrack,
+  tick: number,
+  velocityHalfLifeS: number,
+): { x: number; y: number; vx: number; vy: number } {
   const dt = Math.max(0, (tick - track.lastSeenTick) / TICKS_PER_SECOND);
-  return { x: track.lastX + track.vx * dt, y: track.lastY + track.vy * dt };
+  const decay = Math.pow(0.5, dt / velocityHalfLifeS);
+  const effDt = (velocityHalfLifeS / Math.LN2) * (1 - decay);
+  const x = track.lastX + track.vx * effDt;
+  const y = track.lastY + track.vy * effDt;
+  return {
+    x: Math.min(Math.max(x, 0), PITCH_LENGTH_M),
+    y: Math.min(Math.max(y, 0), PITCH_WIDTH_M),
+    vx: track.vx * decay,
+    vy: track.vy * decay,
+  };
 }
 
 // --- Visibility classification (QC-1 C5/R1) ---

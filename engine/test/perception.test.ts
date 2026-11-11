@@ -69,14 +69,34 @@ test("perception: half-life table (round-02 §2.4)", () => {
   assert.equal(halfLifeSeconds("oppGk", false, false), 1.5);
 });
 
-test("perception: estimatedPosition advances by observed velocity", () => {
+test("perception: estimatedPosition advances by DECAYED velocity + clamps to pitch (FIX-STEP7 F3)", () => {
+  // F3 replaced the R1 linear extrapolation `last + v*dt` (a stale
+  // fast track ran the estimate off the pitch: last (95,34), vx=8,
+  // stale 5 s → (135,34), 17 out-of-pitch leads). The estimate now
+  // integrates an exponentially decaying velocity — v(t) =
+  // v0·2^(−dt/H), effDt = (H/ln2)·(1 − 2^(−dt/H)) — with H the
+  // track's own confidence half-life, and clamps into [0,110]x[0,68].
   const t = track({ lastX: 50, lastY: 34, vx: 4, vy: -2, lastSeenTick: 0 });
-  const e0 = estimatedPosition(t, 0);
-  assert.deepEqual(e0, { x: 50, y: 34 });
-  const e1 = estimatedPosition(t, 30); // 1 s later
-  assert.ok(Math.abs(e1.x - 54) < 1e-9 && Math.abs(e1.y - 32) < 1e-9, `est @1s: ${JSON.stringify(e1)}`);
-  const eHalf = estimatedPosition(t, 15);
-  assert.ok(Math.abs(eHalf.x - 52) < 1e-9 && Math.abs(eHalf.y - 33) < 1e-9);
+  const e0 = estimatedPosition(t, 0, 3);
+  assert.deepEqual(e0, { x: 50, y: 34, vx: 4, vy: -2 });
+  // @1 s, H=3: decay 0.7937, effDt 0.8929 s (not 1 s) → (53.57, 32.21).
+  const e1 = estimatedPosition(t, 30, 3);
+  assert.ok(Math.abs(e1.x - 53.5716) < 1e-3 && Math.abs(e1.y - 32.2142) < 1e-3, `est @1s: ${JSON.stringify(e1)}`);
+  assert.ok(Math.abs(e1.vx - 3.1748) < 1e-3 && Math.abs(e1.vy + 1.5874) < 1e-3, `vel @1s: ${JSON.stringify(e1)}`);
+  // @0.5 s, H=3: effDt 0.4722 s → (51.89, 33.06).
+  const eHalf = estimatedPosition(t, 15, 3);
+  assert.ok(Math.abs(eHalf.x - 51.8888) < 1e-3 && Math.abs(eHalf.y - 33.0556) < 1e-3);
+  // Clamp: a fast track heading out is stopped at the touchline.
+  const edge = track({ lastX: 108, lastY: 34, vx: 8, vy: 0, lastSeenTick: 0 });
+  const eEdge = estimatedPosition(edge, 30, 3);
+  assert.equal(eEdge.x, 110);
+  assert.ok(Math.abs(eEdge.vx - 6.3496) < 1e-3);
+  // The F3 targeted case: stale 5 s, vx=8, last (95,34) → linear
+  // (135,34); decayed + clamped → x=110, vx≈2.52.
+  const stale = track({ lastX: 95, lastY: 34, vx: 8, vy: 0, lastSeenTick: 0 });
+  const eStale = estimatedPosition(stale, 150, 3);
+  assert.equal(eStale.x, 110);
+  assert.ok(Math.abs(eStale.vx - 2.5198) < 1e-3, `stale vel: ${JSON.stringify(eStale)}`);
 });
 
 test("perception: BLANK at C < 0.15 (incl. the noted far-mate drift)", () => {

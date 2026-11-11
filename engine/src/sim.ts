@@ -69,6 +69,8 @@ import {
 } from "./ball-physics.ts";
 import {
   angleDiffDeg,
+  applyBlankPenalty,
+  BLANK_CONFIDENCE,
   classifyVisibility,
   confidenceAt,
   estimatedPosition,
@@ -162,6 +164,12 @@ import {
 
 export const PITCH_LENGTH = 110;
 export const PITCH_WIDTH = 68;
+
+// FIX-STEP7 F2: cap on the effective distance of a BLANK nearest
+// opponent in nearestOpponentAtPerceived — 10 m, the midpoint of
+// the openness scale [0, 20] m, so a BLANK nearest opponent yields
+// open ≤ 0.5, never 1.0. PROVISIONAL prior (see FIX-STEP7.md).
+const BLANK_OPEN_CAP_M = 10;
 
 // L8 (2026-11-07, DRAFT-L8 v8 §5) — PROVISIONAL constants.
 // ABRAKE: arrival-braking deceleration (m/s^2); vAllow = sqrt(2*ABRAKE*dist).
@@ -574,6 +582,115 @@ export class Sim {
       }
     }
     return best ? { player: best, distance: bestD } : null;
+  }
+
+  // P1-USE (DESIGN-P1 §6): the carrier's estimate of a mate's
+  // position and velocity, from the carrier's perception tracks.
+  // BLANK track (C < BLANK_CONFIDENCE, or no track yet) → role
+  // prior: the receiver's adjusted anchor (anchor + current team
+  // shift), velocity 0 — NEVER the true coordinates. The −0.15
+  // score penalty for a BLANK fallback is applied by the caller
+  // (applyBlankPenalty, §6) and counted in blankFallbackCount.
+  // "Near" for the half-life is estimated distance < 15 m at read
+  // time (design §6). No RNG anywhere in the perception pipeline
+  // (design R6).
+  private perceivedMate(
+    c: SimPlayer,
+    m: SimPlayer,
+    tick: number,
+  ): { x: number; y: number; vx: number; vy: number; blank: boolean } {
+    const idx = this.players.indexOf(m);
+    const track = c.perception.mates.get(idx);
+    if (track) {
+      // FIX-STEP7 F3: "near" is judged from the LAST OBSERVED
+      // position (the observation), not the prediction — the
+      // prediction now depends on the half-life, so judging near
+      // from it would be circular. The half-life is the same one
+      // the BLANK check uses, and it drives the velocity decay in
+      // estimatedPosition.
+      const near = dist(track.lastX, track.lastY, c.x, c.y) < 15;
+      const halfLife = halfLifeSeconds("mate", near, this.flight !== null);
+      const est = estimatedPosition(track, tick, halfLife);
+      if (!isBlank(track, tick, halfLife)) {
+        // FIX-STEP7 F3: the perceived velocity is the DECAYED
+        // velocity from estimatedPosition (supersedes the step-7
+        // fix, which took the raw last-observed velocity — a stale
+        // track no longer lends a full-speed lead).
+        return { x: est.x, y: est.y, vx: est.vx, vy: est.vy, blank: false };
+      }
+    }
+    const [ax, ay] = this.adjustedAnchor(m);
+    return { x: ax, y: ay, vx: 0, vy: 0, blank: true };
+  }
+
+  // P1-USE (DESIGN-P1 §6): nearest opponent to a point, as the
+  // viewer perceives it — from the viewer's opp tracks, never true
+  // coordinates. BLANK opp track (or no track yet) falls back to
+  // the opponent's role prior (adjusted anchor), the same rule §6
+  // sets for receivers: a BLANK opponent must neither vanish from
+  // the openness estimate nor leak its true position. (The design
+  // does not specify opp-track BLANK handling; this is the
+  // design-consistent extension — see IMPLEMENT-P1.md.)
+  //
+  // FIX-STEP7 F2: a BLANK nearest opponent must not yield open=1.0.
+  // Measured mechanism (QC-B-01): nearest-opp perceived 20.0 m vs
+  // true 1.2 m → open 1.0 vs 0.06, inflating every outfielder
+  // (top 0.547 → 0.733) past the GK (0.467). The cap below is the
+  // fix: when the nearest opponent is BLANK, its effective
+  // distance is capped at BLANK_OPEN_CAP_M = 10 m — the midpoint
+  // of the openness scale [0, 20] — so open ≤ 0.5: unknown is
+  // half-open, neither certainly marked (0) nor certainly free
+  // (1.0). The cap applies here, inside this function, so BOTH
+  // consumers (scoring openness AND kick-time pressure) treat an
+  // unknown opponent the same way. PROVISIONAL prior, not a
+  // measurement — see FIX-STEP7.md. The `blank` flag is returned
+  // so callers/tests can tell a capped distance from a measured one.
+  private nearestOpponentAtPerceived(
+    x: number,
+    y: number,
+    side: TeamSide,
+    viewer: SimPlayer,
+    tick: number,
+  ): { player: SimPlayer; distance: number; blank: boolean } | null {
+    let best: SimPlayer | null = null;
+    let bestD = Infinity;
+    let bestBlank = false;
+    for (const o of this.players) {
+      if (o.side === side) continue;
+      const idx = this.players.indexOf(o);
+      const track = viewer.perception.opps.get(idx);
+      let ox: number;
+      let oy: number;
+      let blank: boolean;
+      if (track) {
+        // FIX-STEP7 F3: "near" from the last observed position
+        // (see perceivedMate — the prediction now depends on the
+        // half-life, so judging near from it would be circular).
+        const near = dist(track.lastX, track.lastY, viewer.x, viewer.y) < 15;
+        const halfLife = halfLifeSeconds("opp", near, this.flight !== null);
+        const est = estimatedPosition(track, tick, halfLife);
+        if (!isBlank(track, tick, halfLife)) {
+          ox = est.x;
+          oy = est.y;
+          blank = false;
+        } else {
+          [ox, oy] = this.adjustedAnchor(o);
+          blank = true;
+        }
+      } else {
+        [ox, oy] = this.adjustedAnchor(o);
+        blank = true;
+      }
+      const d = dist(x, y, ox, oy);
+      if (d < bestD) {
+        bestD = d;
+        best = o;
+        bestBlank = blank;
+      }
+    }
+    if (!best) return null;
+    const distance = bestBlank ? Math.min(bestD, BLANK_OPEN_CAP_M) : bestD;
+    return { player: best, distance, blank: bestBlank };
   }
 
   // Atomic core (2026-10-30): fatigue is defined ONCE in
@@ -1650,6 +1767,25 @@ export class Sim {
   // P1-REC (DESIGN-P1 §5(a)(ii)): player-ticks a HOLD intent is read
   // by the movement loop (capped receiver waiting for the kick).
   anticipationHoldTicks = 0;
+  // P1-USE (DESIGN-P1 §6): perception-in-decision diagnostics
+  // (public, read by the A/B measure script after run() — never part
+  // of the match result). perceivedErrorAtKick is a running mean of
+  // |estimated − true| of the chosen receiver at the kick tick
+  // (diagnostic, NOT a FAR); the two FAR counters are
+  // falseAwarePass* (kick, §8a) and falseAwareIntent* (micro-decide
+  // issuance, §8b). All counters are gated on countStats (decide
+  // path only) except scanCountTotal, which counts every full scan,
+  // and the FAR (b) counters, which are micro-decide diagnostics by
+  // construction (the store refresh issues no intents).
+  perceivedScoreCount = 0;
+  perceivedErrorAtKick = 0;
+  perceivedErrorAtKickCount = 0;
+  blankFallbackCount = 0;
+  scanCountTotal = 0;
+  falseAwarePassNum = 0;
+  falseAwarePassDen = 0;
+  falseAwareIntentNum = 0;
+  falseAwareIntentDen = 0;
 
   // P1-CLK (DESIGN-P1 §3(c)): ball-flank tracking for RECOVER
   // issuance — the flank the ball was on at the last micro-decide,
@@ -1819,6 +1955,7 @@ export class Sim {
         : undefined;
     p.perception.nextScanTick = tick + scanPeriodTicks(p.input.position, idx, gkDanger);
     p.perception.scanCount += 1;
+    this.scanCountTotal += 1; // P1-USE §6: every full scan, all players.
   }
 
   private peripheralScan(p: SimPlayer, idx: number, tick: number): void {
@@ -1892,7 +2029,9 @@ export class Sim {
       if (isBlank(bt, tick, halfLifeSeconds("ball", true, this.flight !== null))) {
         return [ax, ay];
       }
-      const est = estimatedPosition(bt, tick);
+      // FIX-STEP7 F3: estimatedPosition now takes the track
+      // half-life (velocity decay) — the ball track's.
+      const est = estimatedPosition(bt, tick, halfLifeSeconds("ball", true, this.flight !== null));
       const dx = est.x - ax;
       const dy = est.y - ay;
       const d = Math.hypot(dx, dy);
@@ -1970,6 +2109,18 @@ export class Sim {
         issuedCarrier: this.carrier,
         guard: false,
       };
+      // P1-USE FAR (§8b): an intent issued while the ball track is
+      // stale — the micro-decide read a ball position it could not
+      // trust (C < 0.5). These counters are micro-decide diagnostics
+      // by construction (the store refresh issues no intents), so
+      // they need no countStats gating.
+      const ballConf = confidenceAt(
+        p.perception.ball,
+        tick,
+        halfLifeSeconds("ball", false, this.flight !== null),
+      );
+      this.falseAwareIntentDen += 1;
+      if (ballConf < 0.5) this.falseAwareIntentNum += 1;
       // P1-REC §5(a)(i): carrier store refresh — the same scoring
       // as decide(), scoring-only (no rolls, no kick). Runs at the
       // carrier's micro tick so the store tracks the carrier's
@@ -2909,8 +3060,11 @@ export class Sim {
   // no store assignment (callers assign via updateAnticipation).
   // countStats gates the per-decide diagnostic counters
   // (reachDiscountCount) — the micro refresh must not inflate them.
-  // R1 (step 6) reads TRUE receiver positions here; step 7 (P1-USE)
-  // switches the receiver inputs to perceived positions (§6).
+  // Step 7 (P1-USE, DESIGN-P1 §6): receiver position/velocity and
+  // lead-point openness are PERCEIVED (perceivedMate /
+  // nearestOpponentAtPerceived) — never the true state. The
+  // carrier's own position, the receiver's locomotion state
+  // (vCurr/vTop/tau, live run) and the offside check stay TRUE (§7).
   private scorePassTargets(
     c: SimPlayer,
     tick: number,
@@ -2919,7 +3073,9 @@ export class Sim {
     target: SimPlayer | null;
     lead: { x: number; y: number };
     scored: { m: SimPlayer; score: number }[];
+    targetEst: { x: number; y: number } | null;
   } {
+    if (countStats) this.perceivedScoreCount += 1;
     // Group 1: role-aware pass target scoring (progress + openness +
     // role fit), replacing the top-3 weighted pick. Defenders build
     // through midfield/wing-backs, wing-backs cross to STC/AMC, and
@@ -2947,6 +3103,10 @@ export class Sim {
     let target: SimPlayer | null = null;
     let lead = { x: 0, y: 0 };
     let bestScore = -Infinity;
+    // P1-USE §6: the chosen target's PERCEIVED position at the
+    // decide tick — the estimate that drove the decision, read by
+    // decide() for the FAR (a) kick diagnostic.
+    let targetEst: { x: number; y: number } | null = null;
     // Anticipation candidates (design M2): every scored mate, kept
     // for the top-K store below (GK-filtered there).
     const scored: { m: SimPlayer; score: number }[] = [];
@@ -2974,7 +3134,13 @@ export class Sim {
       const mV0 = m.vCurr;
       const mVTop = sprintSpeedMS(mPace, m.energy, m.injured);
       const mTau = accelTau(m.input.attributes.acceleration ?? 10);
-      const mT0 = dist(c.x, c.y, m.x, m.y) / PASS_SPEED_M_S;
+      // P1-USE (§6): receiver position/velocity from the carrier's
+      // perception (perceivedMate) — never the true state. BLANK
+      // track → role prior (adjusted anchor), counted on the decide
+      // path only.
+      const perc = this.perceivedMate(c, m, tick);
+      if (perc.blank && countStats) this.blankFallbackCount += 1;
+      const mT0 = dist(c.x, c.y, perc.x, perc.y) / PASS_SPEED_M_S;
       const mVAvg1 = rampedAvgSpeedClipped(mV0, mVTop, mExecSpeedMS, mTau, mT0);
       // Phase 2: the speed at the end of phase 1, then the average
       // over the extra travel time. The extra time comes from a
@@ -2985,7 +3151,7 @@ export class Sim {
       // in the jogSpeedMS field (whose meaning is now "phase-2
       // average speed", not the jog cap).
       const mJog = jogSpeedMS(mPace, m.energy, m.injured);
-      const mLeadFirst = computeLeadPoint(c.x, c.y, m.x, m.y, m.vx, m.vy, {
+      const mLeadFirst = computeLeadPoint(c.x, c.y, perc.x, perc.y, perc.vx, perc.vy, {
         execSpeedMS: mVAvg1,
         jogSpeedMS: mJog,
         runDirX: mLiveRun ? m.runDirX : undefined,
@@ -2994,7 +3160,7 @@ export class Sim {
       const mV1 = Math.min(mVTop - (mVTop - mV0) * Math.exp(-mT0 / mTau), mExecSpeedMS);
       const mTau2 = mJog >= mV1 ? mTau : TAU_DEC;
       const mVAvg2 = rampedAvgSpeed(mV1, mJog, mTau2, Math.max(0, mLeadFirst.travelTime - mT0));
-      const mLead = computeLeadPoint(c.x, c.y, m.x, m.y, m.vx, m.vy, {
+      const mLead = computeLeadPoint(c.x, c.y, perc.x, perc.y, perc.vx, perc.vy, {
         execSpeedMS: mVAvg1,
         // AMEND-D §1.2 (DEVIATION D1 from the draft's "decide() KHÔNG
         // ĐỔI chữ nào": the two-phase formula needs jog =
@@ -3007,7 +3173,7 @@ export class Sim {
         runDirX: mLiveRun ? m.runDirX : undefined,
         runDirY: mLiveRun ? m.runDirY : undefined,
       });
-      const mNear = this.nearestOpponentAt(mLead.x, mLead.y, c.side);
+      const mNear = this.nearestOpponentAtPerceived(mLead.x, mLead.y, c.side, c, tick);
       const open = mNear ? clamp(mNear.distance / 20, 0, 1) : 1;
       const leadAttack = c.side === "home" ? mLead.x : PITCH_LENGTH - mLead.x;
       const carrierAttack = c.side === "home" ? c.x : PITCH_LENGTH - c.x;
@@ -3044,8 +3210,8 @@ export class Sim {
       // call site — it only exists inside unreachableLeadDiscount),
       // not at the sprint cap.
       const reachDiscount = unreachableLeadDiscount(
-        m.x,
-        m.y,
+        perc.x,
+        perc.y,
         mLead.x,
         mLead.y,
         c.x,
@@ -3059,7 +3225,7 @@ export class Sim {
         ),
       );
       if (countStats && reachDiscount > 0) this.reachDiscountCount += 1;
-      const score = scorePassTarget({
+      let score = scorePassTarget({
         relProg,
         open,
         roleBonus: roleBonus(c.input.position, m.input.position),
@@ -3070,14 +3236,20 @@ export class Sim {
         // carrier-to-GK distance). Short recycle (<= 30 m) unaffected.
         gkPenalty: m.input.position === "GK" ? gkTargetPenalty(distToLead) : 0,
       }) - (outLead ? 0.15 : 0) - reachDiscount;
+      // P1-USE (§6): BLANK receiver → role prior + −0.15 score
+      // penalty (PROVISIONAL, applyBlankPenalty). The penalty is
+      // part of scoring (applies on the micro refresh too); only
+      // the counter is gated on countStats.
+      if (perc.blank) score = applyBlankPenalty(score);
       scored.push({ m, score });
       if (score > bestScore) {
         bestScore = score;
         target = m;
         lead = mLead;
+        targetEst = { x: perc.x, y: perc.y };
       }
     }
-    return { target, lead, scored };
+    return { target, lead, scored, targetEst };
   }
 
   private decide(tick: number): void {
@@ -3270,7 +3442,7 @@ export class Sim {
     // refresh — scoring-only there, no rolls, no kick). decide()
     // keeps the shot rolls, the dribble roll, the tempo skip, and
     // the offside check + kick below.
-    const { target, lead, scored } = this.scorePassTargets(c, tick, true);
+    const { target, lead, scored, targetEst } = this.scorePassTargets(c, tick, true);
     // Anticipation store (design M2): top-K scored targets, kept for
     // the movement loop until the next decide(). GK receivers are
     // excluded (M2 never targets the GK); a null target clears the
@@ -3329,7 +3501,9 @@ export class Sim {
       // so pressure at the arrival point is what matters, not
       // pressure at the receiver's kick-time position.
       const passDist = dist(c.x, c.y, lead.x, lead.y);
-      const targetNear = this.nearestOpponentAt(lead.x, lead.y, c.side);
+      // P1-USE (§6): pressure at the receiver's kick-time position,
+      // from the carrier's perceived opponents — never true coords.
+      const targetNear = this.nearestOpponentAtPerceived(lead.x, lead.y, c.side, c, tick);
       const targetPressure = targetNear
         ? clamp(
             (1 - targetNear.distance / 20) *
@@ -3483,6 +3657,20 @@ export class Sim {
           clearance: true,
         });
         return;
+      }
+      // P1-USE FAR (§8a): |estimated − true| of the chosen receiver
+      // at the kick tick. targetEst is the estimate that drove the
+      // decision (scorePassTargets, this same tick); both branches
+      // below kick a pass to that target, so both count. This code
+      // runs only on the decide path (scorePassTargets was called
+      // with countStats=true above), so no extra gating is needed.
+      this.falseAwarePassDen += 1;
+      if (targetEst) {
+        const err = dist(targetEst.x, targetEst.y, target.x, target.y);
+        this.perceivedErrorAtKickCount += 1;
+        this.perceivedErrorAtKick +=
+          (err - this.perceivedErrorAtKick) / this.perceivedErrorAtKickCount;
+        if (err > 3) this.falseAwarePassNum += 1;
       }
       if (this.rng.chance(passProb)) {
         // Kick on target: fly to the lead point; arrival decides

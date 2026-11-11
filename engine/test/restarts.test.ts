@@ -127,22 +127,42 @@ test("injury stops play for a dropped ball (unless a restart is already in progr
   // so this passes vacuously when no injury occurs in the scan —
   // documented gap (the dropped-ball path is then covered by the
   // 5-seed restarts measurement, not by this test). When an
-  // injury does occur outside a restart window (no restart event
-  // in the preceding 300 ticks, so no pending/hold is plausibly
-  // active), a dropped_ball must fire at the same tick (Law 8).
+  // injury does occur outside a restart window, a dropped_ball
+  // must fire at the same tick (Law 8).
+  //
+  // FIX-STEP7 F4 (QC-R-04): the old check used a 300-tick
+  // event window as a PROXY for the engine's restart state — and
+  // the proxy broke: seed 42, injury tick 135000, throw_in at
+  // 134693 (307 ticks before, 7 outside the window), but
+  // restartRestriction=throw_in was still ACTIVE at end of tick
+  // 134999, so the handler correctly skipped per Law 8. The test
+  // now mirrors the engine's own condition (sim.ts:2768 — skip
+  // when restartPending || restartRestriction): a restart is OPEN
+  // at the injury tick if a restart event precedes it with NO
+  // delivery (pass/pass_failed/shot) strictly before the injury
+  // tick. A delivery AT the injury tick does NOT close the
+  // restart for that injury — the restriction clears at the END
+  // of the tick, after the injury is processed. (Test uses
+  // events, engine uses state — the delivery event is the
+  // observable mark of the restriction clearing.)
   let injuries = 0;
   let checked = 0;
   for (const seed of [42, 1, 2, 3, 7, 5, 6, 8]) {
     const r = run(seed, 5400);
     for (const inj of r.events.filter((e) => e.type === "injury")) {
       injuries += 1;
-      const recentRestart = r.events.some(
+      const restartOpen = r.events.some(
         (e) =>
           ["goal_kick", "throw_in", "corner", "free_kick", "penalty"].includes(e.type) &&
           e.tick < inj.tick &&
-          e.tick >= inj.tick - 300,
+          !r.events.some(
+            (d) =>
+              ["pass", "pass_failed", "shot"].includes(d.type) &&
+              d.tick > e.tick &&
+              d.tick < inj.tick,
+          ),
       );
-      if (recentRestart) continue;
+      if (restartOpen) continue;
       const db = r.events.find((e) => e.type === "dropped_ball" && e.tick === inj.tick);
       assert.ok(db, `injury at tick ${inj.tick} has no dropped_ball at the same tick`);
       checked += 1;
