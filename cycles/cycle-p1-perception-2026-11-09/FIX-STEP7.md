@@ -94,7 +94,7 @@ PASS 3/4 phân loại (`scratch-qc-p1-step7.md`).
   - Probe Part B (`probe-step7-fix-verify.ts`, sau fix): **0 lead
     ngoài sân** cả 3 seed (trước: 6/5/6 = 17); pass_failed 412/425/425.
 
-## F4 — test injury kiểm tra restriction state (test-proxy fragile)
+## F4 — test injury suy openness qua delivery events = event-proxy v2 (test-proxy fragile)
 
 - **Vấn đề:** injury tick 135000 seed 42 thiếu dropped_ball vì throw-in
   ở 134693 (307 tick trước, 7 tick ngoài cửa sổ 300 của test);

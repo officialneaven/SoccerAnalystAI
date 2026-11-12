@@ -1,11 +1,12 @@
-// Sim-to-viewer FULL-MATCH export — L5c VARIANT (scratch tool, NOT engine core):
+// Sim-to-viewer FULL-MATCH export — P1 STEP-7 VARIANT (scratch tool, NOT engine core):
 // same as run-sim-export-full.ts but writes mu-ars-full-seed<seed>-l5c.json
-// (never overwrites the live pre-L5c seed-8 file) and labels meta.source
-// as engine L5b + AMEND-D §1 (DAMP-LEAD only). §2/§3 NOT implemented —
-// L5c stopped after §1 (suite 118/121: 1 foul-count test red on seed 42,
-// test-threshold artifact under diagnosis, fouls mean 5.33 -> 5.0/match).
-// Export + deploy on Danny's order 2026-11-07 "Tiếp tục và đưa vào engine
-// match viewer sớm" (deploy-early, result-driven).
+// (filename kept so cloudflare-viewer/build-deploy-seed8.py picks it up;
+// the "-l5c" suffix is now a legacy name) and labels meta.source
+// as engine P1 step 7 (perceived scoring DESIGN-P1 §6 + fix package F1–F4,
+// commit 0ec19fd, branch feat/p1-perception; suite 188/189, 1 fail goal-kick
+// accepted temporarily per Danny decision (b) 2026-11-11).
+// Export + deploy on Danny's order 2026-11-12 "Deploy xem thử"
+// (deploy-early, result-driven).
 // runs one full 90-min MU vs Arsenal sim (seed 8, current engine)
 // and exports the WHOLE match at 1 fps to a viewer-3d timeline
 // JSON, then post-processes it into the exact shape
@@ -175,8 +176,8 @@ const out = {
   meta: {
     version: "timeline-v1",
     kind: "SIMULATED_NOT_REAL_DATA",
-    title: `MU vs Arsenal — Mô phỏng FULL TRẬN (engine L5b+§1, seed ${seed})`,
-    source: `engine sim: fixtures-mu-vs-arsenal.json (FM84 2026-07-03), seed ${seed}, run 2026-11-07, engine L5b + AMEND-D §1 DAMP-LEAD only (two-phase lead projection; §2 wall-holes + §3 back-line-runs NOT implemented — L5c stopped after §1, cycle-l5c-diag-2026-11-06), full match ${startSec}-${endSec}s`,
+    title: `MU vs Arsenal — Mô phỏng FULL TRẬN (engine P1 step 7, commit 0ec19fd, seed ${seed})`,
+    source: `engine sim: fixtures-mu-vs-arsenal.json (FM84 2026-07-03), seed ${seed}, run 2026-11-12, engine P1 step 7 (perceived scoring DESIGN-P1 §6 + fix package F1–F4, commit 0ec19fd, branch feat/p1-perception; suite 188/189, goal-kick floor fail accepted temporarily per Danny decision (b) 2026-11-11), full match ${startSec}-${endSec}s`,
     simulation_note: `MÔ PHỎNG — KHÔNG PHẢI TRẬN THẬT: trận đấu do engine mô phỏng từ fixture FM84 (seed ${seed}). Vị trí đội hình, số áo hiển thị và anim suy bằng logic, xem meta.fabrication. KHÔNG đưa output này vào CSDL số liệu thật.`,
     pitch_m: { length: 110, width: 68.95 },
     coord_note: "viewer-3d sim metres: x=length -55..55, z=width -34.5..34.5, y=sim ball height; sim pitch 110x68 mapped by demoX=simX-55, demoZ=simY-34",
