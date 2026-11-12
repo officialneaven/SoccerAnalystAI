@@ -1,0 +1,16 @@
+import { pathToFileURL } from "node:url";
+const engineRoot = process.argv[2];
+const { Sim } = await import(pathToFileURL(`${engineRoot}/src/sim.ts`).href);
+const { loadFixture } = await import(pathToFileURL(`${engineRoot}/src/fixtures.ts`).href);
+const fixture = loadFixture(`${engineRoot}/fixtures-mu-vs-arsenal.json`);
+const sim: any = new Sim(fixture.home, fixture.away, { seed: 3, matchDurationSeconds: 1800, ticksPerSecond: 30, engineVersion: "0.7.0", datasetVersion: "fm84-2026-07-03", tacticVersion: "4-2-3-1-placeholder" });
+const r: any = sim.run();
+const evs = r.events;
+console.log(`total events=${evs.length} lastTick=${evs.length ? evs[evs.length-1].tick : "-"}`);
+console.log("last 12 events: " + evs.slice(-12).map((e: any) => `${e.type}@${e.tick}`).join(", "));
+const firstHalf = evs.filter((e: any) => e.tick < 27000).length;
+const secondHalf = evs.filter((e: any) => e.tick >= 27000).length;
+console.log(`events ticks<27000: ${firstHalf}, ticks>=27000: ${secondHalf}`);
+const byType: Record<string, number> = {};
+for (const e of evs) byType[e.type] = (byType[e.type] ?? 0) + 1;
+console.log(JSON.stringify(byType));

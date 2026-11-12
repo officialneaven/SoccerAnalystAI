@@ -1,0 +1,228 @@
+{
+  "engineRoot": "/home/hatch/workspace/SoccerAnalystAI/engine",
+  "seed": 42,
+  "seconds": 1800,
+  "totalTicks": 54000,
+  "windows": [
+    {
+      "startTick": 17820,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Leny Yoro",
+      "takerPace": 16,
+      "ball": [
+        5.9,
+        48.8
+      ],
+      "takerPos": [
+        23.7,
+        41.4
+      ],
+      "takerDist": 19.28,
+      "endTick": 17943,
+      "durTicks": 124
+    },
+    {
+      "startTick": 20430,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Matthijs de Ligt",
+      "takerPace": 14,
+      "ball": [
+        11.9,
+        31.5
+      ],
+      "takerPos": [
+        16.8,
+        29.2
+      ],
+      "takerDist": 5.43,
+      "endTick": 20521,
+      "durTicks": 92
+    },
+    {
+      "startTick": 48240,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Carlos Baleba",
+      "takerPace": 15,
+      "ball": [
+        10.7,
+        31.7
+      ],
+      "takerPos": [
+        22.1,
+        32.9
+      ],
+      "takerDist": 11.39,
+      "endTick": 48323,
+      "durTicks": 84
+    },
+    {
+      "startTick": 34650,
+      "kind": "indirect_fk",
+      "side": "away",
+      "taker": "Gabriel",
+      "takerPace": 15,
+      "ball": [
+        92.5,
+        28.9
+      ],
+      "takerPos": [
+        87.6,
+        30.8
+      ],
+      "takerDist": 5.31,
+      "endTick": 34731,
+      "durTicks": 82
+    },
+    {
+      "startTick": 39308,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        42.8,
+        0
+      ],
+      "takerPos": [
+        42,
+        11.2
+      ],
+      "takerDist": 11.22,
+      "endTick": 39384,
+      "durTicks": 77
+    },
+    {
+      "startTick": 1586,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        45.6,
+        0
+      ],
+      "takerPos": [
+        42,
+        11.4
+      ],
+      "takerDist": 11.92,
+      "endTick": 1658,
+      "durTicks": 73
+    },
+    {
+      "startTick": 7470,
+      "kind": "indirect_fk",
+      "side": "away",
+      "taker": "Gabriel",
+      "takerPace": 15,
+      "ball": [
+        101.9,
+        34.1
+      ],
+      "takerPos": [
+        100.9,
+        30.7
+      ],
+      "takerDist": 3.57,
+      "endTick": 7536,
+      "durTicks": 67
+    },
+    {
+      "startTick": 42120,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Leny Yoro",
+      "takerPace": 16,
+      "ball": [
+        12.9,
+        43.3
+      ],
+      "takerPos": [
+        14,
+        37.4
+      ],
+      "takerDist": 5.98,
+      "endTick": 42176,
+      "durTicks": 57
+    },
+    {
+      "startTick": 19805,
+      "kind": "goal_kick",
+      "side": "home",
+      "taker": "Senne Lammens",
+      "takerPace": 11,
+      "ball": [
+        5.5,
+        39.5
+      ],
+      "takerPos": [
+        3,
+        34.1
+      ],
+      "takerDist": 6.03,
+      "endTick": 19851,
+      "durTicks": 47
+    }
+  ],
+  "all": {
+    "n": 9,
+    "max": 124,
+    "mean": 78.1,
+    "median": 77,
+    "p90": 124,
+    "p95": 124,
+    "gt600": 0,
+    "gt900": 0,
+    "gt1500": 0,
+    "gt1800": 0
+  },
+  "byKind": {
+    "throw_in": {
+      "n": 2,
+      "max": 77,
+      "mean": 75,
+      "median": 77,
+      "p90": 77,
+      "p95": 77,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    },
+    "indirect_fk": {
+      "n": 6,
+      "max": 124,
+      "mean": 84.3,
+      "median": 84,
+      "p90": 124,
+      "p95": 124,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    },
+    "goal_kick": {
+      "n": 1,
+      "max": 47,
+      "mean": 47,
+      "median": 47,
+      "p90": 47,
+      "p95": 47,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    }
+  },
+  "pendingTicks": 703,
+  "restrictionTicks": 338,
+  "deadTicks": 1041,
+  "ballInPlayShare": 0.9807,
+  "pendingShare": 0.013,
+  "goalKicks": 1,
+  "watchdogWalkInterventions": 0,
+  "watchdogSnapInterventions": 0
+}

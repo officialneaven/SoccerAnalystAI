@@ -1,0 +1,888 @@
+{
+  "engineRoot": "/home/hatch/workspace/SoccerAnalystAI/engine",
+  "seed": 3,
+  "seconds": 5400,
+  "totalTicks": 162000,
+  "windows": [
+    {
+      "startTick": 97921,
+      "kind": "corner",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        0,
+        68
+      ],
+      "takerPos": [
+        50.3,
+        20.4
+      ],
+      "takerDist": 69.24,
+      "endTick": 98509,
+      "durTicks": 589
+    },
+    {
+      "startTick": 79987,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Ebere Eze",
+      "takerPace": 13,
+      "ball": [
+        45.2,
+        0
+      ],
+      "takerPos": [
+        44.7,
+        33.1
+      ],
+      "takerDist": 33.15,
+      "endTick": 80311,
+      "durTicks": 325
+    },
+    {
+      "startTick": 145058,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Christos Tzolis",
+      "takerPace": 13,
+      "ball": [
+        47,
+        68
+      ],
+      "takerPos": [
+        33.7,
+        47.7
+      ],
+      "takerDist": 24.3,
+      "endTick": 145351,
+      "durTicks": 294
+    },
+    {
+      "startTick": 145956,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        36.1,
+        0
+      ],
+      "takerPos": [
+        45,
+        12
+      ],
+      "takerDist": 14.94,
+      "endTick": 146248,
+      "durTicks": 293
+    },
+    {
+      "startTick": 103756,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        49.1,
+        0
+      ],
+      "takerPos": [
+        35,
+        26.5
+      ],
+      "takerDist": 30.08,
+      "endTick": 104006,
+      "durTicks": 251
+    },
+    {
+      "startTick": 151171,
+      "kind": "throw_in",
+      "side": "home",
+      "taker": "Marcus Rashford",
+      "takerPace": 17,
+      "ball": [
+        69.2,
+        0
+      ],
+      "takerPos": [
+        65,
+        10.8
+      ],
+      "takerDist": 11.58,
+      "endTick": 151413,
+      "durTicks": 243
+    },
+    {
+      "startTick": 151804,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        47.5,
+        0
+      ],
+      "takerPos": [
+        45,
+        12
+      ],
+      "takerDist": 12.26,
+      "endTick": 152046,
+      "durTicks": 243
+    },
+    {
+      "startTick": 129313,
+      "kind": "throw_in",
+      "side": "home",
+      "taker": "Amad",
+      "takerPace": 16,
+      "ball": [
+        68.2,
+        68
+      ],
+      "takerPos": [
+        65,
+        57.2
+      ],
+      "takerDist": 11.27,
+      "endTick": 129554,
+      "durTicks": 242
+    },
+    {
+      "startTick": 147577,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        43.9,
+        0
+      ],
+      "takerPos": [
+        45,
+        12
+      ],
+      "takerDist": 12.05,
+      "endTick": 147810,
+      "durTicks": 234
+    },
+    {
+      "startTick": 131555,
+      "kind": "throw_in",
+      "side": "home",
+      "taker": "Marcus Rashford",
+      "takerPace": 17,
+      "ball": [
+        66.7,
+        0
+      ],
+      "takerPos": [
+        65,
+        10.8
+      ],
+      "takerDist": 10.94,
+      "endTick": 131782,
+      "durTicks": 228
+    },
+    {
+      "startTick": 77365,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Declan Rice",
+      "takerPace": 14,
+      "ball": [
+        44.6,
+        0
+      ],
+      "takerPos": [
+        36.5,
+        19.3
+      ],
+      "takerDist": 20.9,
+      "endTick": 77558,
+      "durTicks": 194
+    },
+    {
+      "startTick": 96008,
+      "kind": "throw_in",
+      "side": "home",
+      "taker": "Amad",
+      "takerPace": 16,
+      "ball": [
+        60.9,
+        68
+      ],
+      "takerPos": [
+        70.4,
+        49.5
+      ],
+      "takerDist": 20.75,
+      "endTick": 96193,
+      "durTicks": 186
+    },
+    {
+      "startTick": 140908,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Christos Tzolis",
+      "takerPace": 13,
+      "ball": [
+        47.9,
+        68
+      ],
+      "takerPos": [
+        42.5,
+        54
+      ],
+      "takerDist": 15.02,
+      "endTick": 141083,
+      "durTicks": 176
+    },
+    {
+      "startTick": 125937,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Martín Zubimendi",
+      "takerPace": 11,
+      "ball": [
+        38.7,
+        0
+      ],
+      "takerPos": [
+        36.1,
+        13.1
+      ],
+      "takerDist": 13.36,
+      "endTick": 126109,
+      "durTicks": 173
+    },
+    {
+      "startTick": 55138,
+      "kind": "throw_in",
+      "side": "home",
+      "taker": "Amad",
+      "takerPace": 16,
+      "ball": [
+        59.6,
+        68
+      ],
+      "takerPos": [
+        69.4,
+        47.9
+      ],
+      "takerDist": 22.35,
+      "endTick": 55309,
+      "durTicks": 172
+    },
+    {
+      "startTick": 143262,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        29,
+        0
+      ],
+      "takerPos": [
+        42,
+        11.9
+      ],
+      "takerDist": 17.64,
+      "endTick": 143433,
+      "durTicks": 172
+    },
+    {
+      "startTick": 128550,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Christos Tzolis",
+      "takerPace": 13,
+      "ball": [
+        44.2,
+        68
+      ],
+      "takerPos": [
+        36.1,
+        56.1
+      ],
+      "takerDist": 14.43,
+      "endTick": 128703,
+      "durTicks": 154
+    },
+    {
+      "startTick": 107341,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        47.3,
+        0
+      ],
+      "takerPos": [
+        37.9,
+        14.5
+      ],
+      "takerDist": 17.29,
+      "endTick": 107481,
+      "durTicks": 141
+    },
+    {
+      "startTick": 154170,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Leny Yoro",
+      "takerPace": 16,
+      "ball": [
+        14.5,
+        39.4
+      ],
+      "takerPos": [
+        25.7,
+        46.6
+      ],
+      "takerDist": 13.34,
+      "endTick": 154293,
+      "durTicks": 124
+    },
+    {
+      "startTick": 11031,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        43.2,
+        0
+      ],
+      "takerPos": [
+        50.7,
+        17.8
+      ],
+      "takerDist": 19.35,
+      "endTick": 11150,
+      "durTicks": 120
+    },
+    {
+      "startTick": 96540,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Christos Tzolis",
+      "takerPace": 13,
+      "ball": [
+        44.9,
+        68
+      ],
+      "takerPos": [
+        42.6,
+        55.7
+      ],
+      "takerDist": 12.55,
+      "endTick": 96655,
+      "durTicks": 116
+    },
+    {
+      "startTick": 130410,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Matthijs de Ligt",
+      "takerPace": 14,
+      "ball": [
+        14.4,
+        36.2
+      ],
+      "takerPos": [
+        21.1,
+        27.6
+      ],
+      "takerDist": 10.93,
+      "endTick": 130519,
+      "durTicks": 110
+    },
+    {
+      "startTick": 46080,
+      "kind": "indirect_fk",
+      "side": "away",
+      "taker": "Jurriën Timber",
+      "takerPace": 15,
+      "ball": [
+        94.9,
+        23.4
+      ],
+      "takerPos": [
+        92.4,
+        16.5
+      ],
+      "takerDist": 7.35,
+      "endTick": 46184,
+      "durTicks": 105
+    },
+    {
+      "startTick": 153540,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Leny Yoro",
+      "takerPace": 16,
+      "ball": [
+        9,
+        39.3
+      ],
+      "takerPos": [
+        15.6,
+        37.4
+      ],
+      "takerDist": 6.9,
+      "endTick": 153643,
+      "durTicks": 104
+    },
+    {
+      "startTick": 106259,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        43.3,
+        0
+      ],
+      "takerPos": [
+        44.3,
+        12.3
+      ],
+      "takerDist": 12.31,
+      "endTick": 106359,
+      "durTicks": 101
+    },
+    {
+      "startTick": 56866,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Christos Tzolis",
+      "takerPace": 13,
+      "ball": [
+        44.3,
+        68
+      ],
+      "takerPos": [
+        42,
+        56.6
+      ],
+      "takerDist": 11.62,
+      "endTick": 56959,
+      "durTicks": 94
+    },
+    {
+      "startTick": 5040,
+      "kind": "indirect_fk",
+      "side": "away",
+      "taker": "Gabriel",
+      "takerPace": 15,
+      "ball": [
+        94.4,
+        29.8
+      ],
+      "takerPos": [
+        85.1,
+        30.8
+      ],
+      "takerDist": 9.41,
+      "endTick": 5131,
+      "durTicks": 92
+    },
+    {
+      "startTick": 130680,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Leny Yoro",
+      "takerPace": 16,
+      "ball": [
+        13.4,
+        41.9
+      ],
+      "takerPos": [
+        23,
+        40.5
+      ],
+      "takerDist": 9.67,
+      "endTick": 130769,
+      "durTicks": 90
+    },
+    {
+      "startTick": 14644,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Christos Tzolis",
+      "takerPace": 13,
+      "ball": [
+        46.2,
+        68
+      ],
+      "takerPos": [
+        43.7,
+        55.8
+      ],
+      "takerDist": 12.45,
+      "endTick": 14731,
+      "durTicks": 88
+    },
+    {
+      "startTick": 36090,
+      "kind": "indirect_fk",
+      "side": "away",
+      "taker": "William Saliba",
+      "takerPace": 15,
+      "ball": [
+        99.3,
+        34.6
+      ],
+      "takerPos": [
+        91,
+        40.5
+      ],
+      "takerDist": 10.17,
+      "endTick": 36166,
+      "durTicks": 77
+    },
+    {
+      "startTick": 114319,
+      "kind": "goal_kick",
+      "side": "away",
+      "taker": "David Raya",
+      "takerPace": 10,
+      "ball": [
+        104.5,
+        27
+      ],
+      "takerPos": [
+        107.4,
+        37.2
+      ],
+      "takerDist": 10.57,
+      "endTick": 114394,
+      "durTicks": 76
+    },
+    {
+      "startTick": 24570,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Carlos Baleba",
+      "takerPace": 15,
+      "ball": [
+        4,
+        32.1
+      ],
+      "takerPos": [
+        6.9,
+        33.1
+      ],
+      "takerDist": 3.04,
+      "endTick": 24643,
+      "durTicks": 74
+    },
+    {
+      "startTick": 20880,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Leny Yoro",
+      "takerPace": 16,
+      "ball": [
+        10,
+        34.7
+      ],
+      "takerPos": [
+        21.2,
+        33
+      ],
+      "takerDist": 11.31,
+      "endTick": 20948,
+      "durTicks": 69
+    },
+    {
+      "startTick": 49230,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Marcus Rashford",
+      "takerPace": 17,
+      "ball": [
+        3.2,
+        36.2
+      ],
+      "takerPos": [
+        5.5,
+        38.6
+      ],
+      "takerDist": 3.34,
+      "endTick": 49297,
+      "durTicks": 68
+    },
+    {
+      "startTick": 20700,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Carlos Baleba",
+      "takerPace": 15,
+      "ball": [
+        7,
+        22.2
+      ],
+      "takerPos": [
+        7.2,
+        29.6
+      ],
+      "takerDist": 7.37,
+      "endTick": 20759,
+      "durTicks": 60
+    },
+    {
+      "startTick": 37980,
+      "kind": "indirect_fk",
+      "side": "away",
+      "taker": "Martín Zubimendi",
+      "takerPace": 11,
+      "ball": [
+        100.2,
+        38.2
+      ],
+      "takerPos": [
+        92.2,
+        37.2
+      ],
+      "takerDist": 8.07,
+      "endTick": 38038,
+      "durTicks": 59
+    },
+    {
+      "startTick": 3780,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Leny Yoro",
+      "takerPace": 16,
+      "ball": [
+        9.7,
+        35.2
+      ],
+      "takerPos": [
+        10.5,
+        39.6
+      ],
+      "takerDist": 4.45,
+      "endTick": 3835,
+      "durTicks": 56
+    },
+    {
+      "startTick": 110430,
+      "kind": "indirect_fk",
+      "side": "away",
+      "taker": "Gabriel",
+      "takerPace": 15,
+      "ball": [
+        97,
+        16.1
+      ],
+      "takerPos": [
+        95.3,
+        21.5
+      ],
+      "takerDist": 5.71,
+      "endTick": 110485,
+      "durTicks": 56
+    },
+    {
+      "startTick": 61748,
+      "kind": "goal_kick",
+      "side": "home",
+      "taker": "Senne Lammens",
+      "takerPace": 11,
+      "ball": [
+        5.5,
+        41
+      ],
+      "takerPos": [
+        2.9,
+        34.2
+      ],
+      "takerDist": 7.3,
+      "endTick": 61802,
+      "durTicks": 55
+    },
+    {
+      "startTick": 94983,
+      "kind": "goal_kick",
+      "side": "away",
+      "taker": "David Raya",
+      "takerPace": 10,
+      "ball": [
+        104.5,
+        41
+      ],
+      "takerPos": [
+        109.2,
+        40
+      ],
+      "takerDist": 4.83,
+      "endTick": 95033,
+      "durTicks": 51
+    },
+    {
+      "startTick": 62289,
+      "kind": "goal_kick",
+      "side": "home",
+      "taker": "Senne Lammens",
+      "takerPace": 11,
+      "ball": [
+        5.5,
+        39.9
+      ],
+      "takerPos": [
+        2.6,
+        33.9
+      ],
+      "takerDist": 6.59,
+      "endTick": 62336,
+      "durTicks": 48
+    },
+    {
+      "startTick": 67590,
+      "kind": "indirect_fk",
+      "side": "away",
+      "taker": "Martín Zubimendi",
+      "takerPace": 11,
+      "ball": [
+        105.3,
+        38
+      ],
+      "takerPos": [
+        99.3,
+        36.6
+      ],
+      "takerDist": 6.13,
+      "endTick": 67636,
+      "durTicks": 47
+    },
+    {
+      "startTick": 40331,
+      "kind": "goal_kick",
+      "side": "home",
+      "taker": "Senne Lammens",
+      "takerPace": 11,
+      "ball": [
+        5.5,
+        28.3
+      ],
+      "takerPos": [
+        2.5,
+        33.3
+      ],
+      "takerDist": 5.87,
+      "endTick": 40372,
+      "durTicks": 42
+    },
+    {
+      "startTick": 22595,
+      "kind": "goal_kick",
+      "side": "away",
+      "taker": "David Raya",
+      "takerPace": 10,
+      "ball": [
+        104.5,
+        39.3
+      ],
+      "takerPos": [
+        107.1,
+        33.9
+      ],
+      "takerDist": 6.03,
+      "endTick": 22633,
+      "durTicks": 39
+    },
+    {
+      "startTick": 158760,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Leny Yoro",
+      "takerPace": 16,
+      "ball": [
+        12,
+        35
+      ],
+      "takerPos": [
+        13.9,
+        37.3
+      ],
+      "takerDist": 2.99,
+      "endTick": 158775,
+      "durTicks": 16
+    }
+  ],
+  "all": {
+    "n": 45,
+    "max": 589,
+    "mean": 141,
+    "median": 105,
+    "p90": 251,
+    "p95": 294,
+    "gt600": 0,
+    "gt900": 0,
+    "gt1500": 0,
+    "gt1800": 0
+  },
+  "byKind": {
+    "indirect_fk": {
+      "n": 16,
+      "max": 124,
+      "mean": 75.4,
+      "median": 74,
+      "p90": 110,
+      "p95": 124,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    },
+    "throw_in": {
+      "n": 22,
+      "max": 325,
+      "mean": 192.7,
+      "median": 186,
+      "p90": 293,
+      "p95": 294,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    },
+    "goal_kick": {
+      "n": 6,
+      "max": 76,
+      "mean": 51.8,
+      "median": 51,
+      "p90": 76,
+      "p95": 76,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    },
+    "corner": {
+      "n": 1,
+      "max": 589,
+      "mean": 589,
+      "median": 589,
+      "p90": 589,
+      "p95": 589,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    }
+  },
+  "pendingTicks": 6347,
+  "restrictionTicks": 1901,
+  "deadTicks": 8248,
+  "ballInPlayShare": 0.9491,
+  "pendingShare": 0.0392,
+  "goalKicks": 6,
+  "watchdogWalkInterventions": 0,
+  "watchdogSnapInterventions": 0
+}

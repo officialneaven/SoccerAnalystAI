@@ -1,0 +1,282 @@
+{
+  "engineRoot": "/home/hatch/workspace/SoccerAnalystAI/engine",
+  "seed": 42,
+  "seconds": 1800,
+  "totalTicks": 54000,
+  "windows": [
+    {
+      "startTick": 32850,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": null,
+      "takerPace": 14,
+      "ball": [
+        5.8,
+        33.8
+      ],
+      "takerPos": [
+        8.1,
+        31.6
+      ],
+      "takerDist": 3.27,
+      "endTick": 33900,
+      "durTicks": 1051
+    },
+    {
+      "startTick": 17525,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": null,
+      "takerPace": 13,
+      "ball": [
+        49,
+        68
+      ],
+      "takerPos": [
+        35.6,
+        44.8
+      ],
+      "takerDist": 26.8,
+      "endTick": 17650,
+      "durTicks": 126
+    },
+    {
+      "startTick": 41130,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": null,
+      "takerPace": 15,
+      "ball": [
+        10.6,
+        36.9
+      ],
+      "takerPos": [
+        17.7,
+        37.2
+      ],
+      "takerDist": 7.07,
+      "endTick": 41244,
+      "durTicks": 115
+    },
+    {
+      "startTick": 22950,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": null,
+      "takerPace": 14,
+      "ball": [
+        12.3,
+        34.6
+      ],
+      "takerPos": [
+        21.9,
+        35.2
+      ],
+      "takerDist": 9.56,
+      "endTick": 23057,
+      "durTicks": 108
+    },
+    {
+      "startTick": 51699,
+      "kind": "throw_in",
+      "side": "home",
+      "taker": null,
+      "takerPace": 17,
+      "ball": [
+        65.1,
+        0
+      ],
+      "takerPos": [
+        77.7,
+        15.2
+      ],
+      "takerDist": 19.75,
+      "endTick": 51794,
+      "durTicks": 96
+    },
+    {
+      "startTick": 13003,
+      "kind": "throw_in",
+      "side": "home",
+      "taker": null,
+      "takerPace": 17,
+      "ball": [
+        57.2,
+        0
+      ],
+      "takerPos": [
+        71.4,
+        15.6
+      ],
+      "takerDist": 21.15,
+      "endTick": 13094,
+      "durTicks": 92
+    },
+    {
+      "startTick": 52929,
+      "kind": "goal_kick",
+      "side": "home",
+      "taker": null,
+      "takerPace": 11,
+      "ball": [
+        5.5,
+        41
+      ],
+      "takerPos": [
+        2.7,
+        34
+      ],
+      "takerDist": 7.49,
+      "endTick": 53005,
+      "durTicks": 77
+    },
+    {
+      "startTick": 48760,
+      "kind": "throw_in",
+      "side": "home",
+      "taker": null,
+      "takerPace": 17,
+      "ball": [
+        64.4,
+        0
+      ],
+      "takerPos": [
+        71.1,
+        11.7
+      ],
+      "takerDist": 13.54,
+      "endTick": 48826,
+      "durTicks": 67
+    },
+    {
+      "startTick": 1586,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": null,
+      "takerPace": 16,
+      "ball": [
+        45.6,
+        0
+      ],
+      "takerPos": [
+        42,
+        11.4
+      ],
+      "takerDist": 11.92,
+      "endTick": 1647,
+      "durTicks": 62
+    },
+    {
+      "startTick": 6197,
+      "kind": "throw_in",
+      "side": "home",
+      "taker": null,
+      "takerPace": 14,
+      "ball": [
+        25.9,
+        0
+      ],
+      "takerPos": [
+        24,
+        9.3
+      ],
+      "takerDist": 9.54,
+      "endTick": 6252,
+      "durTicks": 56
+    },
+    {
+      "startTick": 21632,
+      "kind": "goal_kick",
+      "side": "home",
+      "taker": null,
+      "takerPace": 11,
+      "ball": [
+        5.5,
+        29.4
+      ],
+      "takerPos": [
+        1,
+        31.5
+      ],
+      "takerDist": 4.99,
+      "endTick": 21672,
+      "durTicks": 41
+    },
+    {
+      "startTick": 39240,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": null,
+      "takerPace": 16,
+      "ball": [
+        11.6,
+        38.6
+      ],
+      "takerPos": [
+        12.8,
+        41.1
+      ],
+      "takerDist": 2.71,
+      "endTick": 39249,
+      "durTicks": 10
+    }
+  ],
+  "all": {
+    "n": 12,
+    "max": 1051,
+    "mean": 158.4,
+    "median": 92,
+    "p90": 126,
+    "p95": 1051,
+    "gt600": 1,
+    "gt900": 1,
+    "gt1500": 0,
+    "gt1800": 0
+  },
+  "byKind": {
+    "throw_in": {
+      "n": 6,
+      "max": 126,
+      "mean": 83.2,
+      "median": 92,
+      "p90": 126,
+      "p95": 126,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    },
+    "goal_kick": {
+      "n": 2,
+      "max": 77,
+      "mean": 59,
+      "median": 77,
+      "p90": 77,
+      "p95": 77,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    },
+    "indirect_fk": {
+      "n": 4,
+      "max": 1051,
+      "mean": 321,
+      "median": 115,
+      "p90": 1051,
+      "p95": 1051,
+      "gt600": 1,
+      "gt900": 1,
+      "gt1500": 0,
+      "gt1800": 0
+    }
+  },
+  "pendingTicks": 1901,
+  "restrictionTicks": 678,
+  "deadTicks": 2579,
+  "ballInPlayShare": 0.9522,
+  "pendingShare": 0.0352,
+  "goalKicks": 2,
+  "watchdogWalkInterventions": null,
+  "watchdogSnapInterventions": null
+}

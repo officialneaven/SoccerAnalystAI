@@ -1,0 +1,438 @@
+{
+  "engineRoot": "/home/hatch/workspace/SoccerAnalystAI/engine",
+  "seed": 7,
+  "seconds": 1800,
+  "totalTicks": 54000,
+  "windows": [
+    {
+      "startTick": 9933,
+      "kind": "corner",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        0,
+        0
+      ],
+      "takerPos": [
+        24.9,
+        43.5
+      ],
+      "takerDist": 50.06,
+      "endTick": 10132,
+      "durTicks": 200
+    },
+    {
+      "startTick": 30034,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Martín Zubimendi",
+      "takerPace": 11,
+      "ball": [
+        36.2,
+        0
+      ],
+      "takerPos": [
+        55.5,
+        20.8
+      ],
+      "takerDist": 28.35,
+      "endTick": 30220,
+      "durTicks": 187
+    },
+    {
+      "startTick": 31500,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Matthijs de Ligt",
+      "takerPace": 14,
+      "ball": [
+        14.7,
+        30.3
+      ],
+      "takerPos": [
+        17.7,
+        28.8
+      ],
+      "takerDist": 3.38,
+      "endTick": 31630,
+      "durTicks": 131
+    },
+    {
+      "startTick": 45990,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Kobbie Mainoo",
+      "takerPace": 14,
+      "ball": [
+        7.9,
+        34.5
+      ],
+      "takerPos": [
+        19.7,
+        38.6
+      ],
+      "takerDist": 12.59,
+      "endTick": 46115,
+      "durTicks": 126
+    },
+    {
+      "startTick": 25740,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Kobbie Mainoo",
+      "takerPace": 14,
+      "ball": [
+        5.9,
+        33.6
+      ],
+      "takerPos": [
+        9.8,
+        33.2
+      ],
+      "takerDist": 3.92,
+      "endTick": 25862,
+      "durTicks": 123
+    },
+    {
+      "startTick": 4470,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Christos Tzolis",
+      "takerPace": 13,
+      "ball": [
+        46.9,
+        68
+      ],
+      "takerPos": [
+        31.4,
+        47.8
+      ],
+      "takerDist": 25.48,
+      "endTick": 4586,
+      "durTicks": 117
+    },
+    {
+      "startTick": 41102,
+      "kind": "throw_in",
+      "side": "home",
+      "taker": "Amad",
+      "takerPace": 16,
+      "ball": [
+        58.5,
+        68
+      ],
+      "takerPos": [
+        69.2,
+        48.2
+      ],
+      "takerDist": 22.55,
+      "endTick": 41207,
+      "durTicks": 106
+    },
+    {
+      "startTick": 40197,
+      "kind": "throw_in",
+      "side": "home",
+      "taker": "Marcus Rashford",
+      "takerPace": 17,
+      "ball": [
+        68.9,
+        0
+      ],
+      "takerPos": [
+        80.6,
+        18.7
+      ],
+      "takerDist": 22.09,
+      "endTick": 40299,
+      "durTicks": 103
+    },
+    {
+      "startTick": 36394,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        42.3,
+        0
+      ],
+      "takerPos": [
+        30.3,
+        13.5
+      ],
+      "takerDist": 18.04,
+      "endTick": 36477,
+      "durTicks": 84
+    },
+    {
+      "startTick": 10890,
+      "kind": "indirect_fk",
+      "side": "away",
+      "taker": "Gabriel",
+      "takerPace": 15,
+      "ball": [
+        107.1,
+        30.7
+      ],
+      "takerPos": [
+        98.8,
+        33.3
+      ],
+      "takerDist": 8.69,
+      "endTick": 10960,
+      "durTicks": 71
+    },
+    {
+      "startTick": 24330,
+      "kind": "goal_kick",
+      "side": "away",
+      "taker": "David Raya",
+      "takerPace": 10,
+      "ball": [
+        104.5,
+        28.2
+      ],
+      "takerPos": [
+        109.4,
+        28.7
+      ],
+      "takerDist": 4.98,
+      "endTick": 24393,
+      "durTicks": 64
+    },
+    {
+      "startTick": 11865,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Bukayo Saka",
+      "takerPace": 16,
+      "ball": [
+        46.2,
+        0
+      ],
+      "takerPos": [
+        42.2,
+        10.9
+      ],
+      "takerDist": 11.64,
+      "endTick": 11926,
+      "durTicks": 62
+    },
+    {
+      "startTick": 18930,
+      "kind": "goal_kick",
+      "side": "away",
+      "taker": "David Raya",
+      "takerPace": 10,
+      "ball": [
+        104.5,
+        28.8
+      ],
+      "takerPos": [
+        109.6,
+        29.1
+      ],
+      "takerDist": 5.07,
+      "endTick": 18987,
+      "durTicks": 58
+    },
+    {
+      "startTick": 44820,
+      "kind": "indirect_fk",
+      "side": "away",
+      "taker": "Martín Zubimendi",
+      "takerPace": 11,
+      "ball": [
+        101.3,
+        37
+      ],
+      "takerPos": [
+        92.9,
+        33.4
+      ],
+      "takerDist": 9.21,
+      "endTick": 44875,
+      "durTicks": 56
+    },
+    {
+      "startTick": 21516,
+      "kind": "goal_kick",
+      "side": "away",
+      "taker": "David Raya",
+      "takerPace": 10,
+      "ball": [
+        104.5,
+        40.2
+      ],
+      "takerPos": [
+        107,
+        34.1
+      ],
+      "takerDist": 6.61,
+      "endTick": 21564,
+      "durTicks": 49
+    },
+    {
+      "startTick": 31071,
+      "kind": "goal_kick",
+      "side": "away",
+      "taker": "David Raya",
+      "takerPace": 10,
+      "ball": [
+        104.5,
+        27
+      ],
+      "takerPos": [
+        107.9,
+        34.7
+      ],
+      "takerDist": 8.43,
+      "endTick": 31119,
+      "durTicks": 49
+    },
+    {
+      "startTick": 29160,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Leny Yoro",
+      "takerPace": 16,
+      "ball": [
+        15,
+        36.9
+      ],
+      "takerPos": [
+        21.2,
+        41.1
+      ],
+      "takerDist": 7.48,
+      "endTick": 29196,
+      "durTicks": 37
+    },
+    {
+      "startTick": 39276,
+      "kind": "goal_kick",
+      "side": "away",
+      "taker": "David Raya",
+      "takerPace": 10,
+      "ball": [
+        104.5,
+        27.8
+      ],
+      "takerPos": [
+        109.1,
+        30.7
+      ],
+      "takerDist": 5.41,
+      "endTick": 39311,
+      "durTicks": 36
+    },
+    {
+      "startTick": 41959,
+      "kind": "goal_kick",
+      "side": "home",
+      "taker": "Senne Lammens",
+      "takerPace": 11,
+      "ball": [
+        5.5,
+        27
+      ],
+      "takerPos": [
+        1.8,
+        29.3
+      ],
+      "takerDist": 4.36,
+      "endTick": 41994,
+      "durTicks": 36
+    },
+    {
+      "startTick": 22695,
+      "kind": "goal_kick",
+      "side": "away",
+      "taker": "David Raya",
+      "takerPace": 10,
+      "ball": [
+        104.5,
+        41
+      ],
+      "takerPos": [
+        107.9,
+        38.5
+      ],
+      "takerDist": 4.25,
+      "endTick": 22727,
+      "durTicks": 33
+    }
+  ],
+  "all": {
+    "n": 20,
+    "max": 200,
+    "mean": 86.4,
+    "median": 71,
+    "p90": 187,
+    "p95": 200,
+    "gt600": 0,
+    "gt900": 0,
+    "gt1500": 0,
+    "gt1800": 0
+  },
+  "byKind": {
+    "throw_in": {
+      "n": 6,
+      "max": 187,
+      "mean": 109.8,
+      "median": 106,
+      "p90": 187,
+      "p95": 187,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    },
+    "corner": {
+      "n": 1,
+      "max": 200,
+      "mean": 200,
+      "median": 200,
+      "p90": 200,
+      "p95": 200,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    },
+    "indirect_fk": {
+      "n": 6,
+      "max": 131,
+      "mean": 90.7,
+      "median": 123,
+      "p90": 131,
+      "p95": 131,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    },
+    "goal_kick": {
+      "n": 7,
+      "max": 64,
+      "mean": 46.4,
+      "median": 49,
+      "p90": 64,
+      "p95": 64,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    }
+  },
+  "pendingTicks": 1728,
+  "restrictionTicks": 663,
+  "deadTicks": 2391,
+  "ballInPlayShare": 0.9557,
+  "pendingShare": 0.032,
+  "goalKicks": 7,
+  "watchdogWalkInterventions": null,
+  "watchdogSnapInterventions": null
+}

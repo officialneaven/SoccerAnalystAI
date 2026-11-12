@@ -1,0 +1,246 @@
+{
+  "engineRoot": "/home/hatch/workspace/SoccerAnalystAI/engine",
+  "seed": 1,
+  "seconds": 1800,
+  "totalTicks": 54000,
+  "windows": [
+    {
+      "startTick": 14616,
+      "kind": "throw_in",
+      "side": "away",
+      "taker": "Christos Tzolis",
+      "takerPace": 13,
+      "ball": [
+        51.3,
+        68
+      ],
+      "takerPos": [
+        38.7,
+        54.1
+      ],
+      "takerDist": 18.82,
+      "endTick": 14748,
+      "durTicks": 133
+    },
+    {
+      "startTick": 46170,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Kobbie Mainoo",
+      "takerPace": 14,
+      "ball": [
+        10.4,
+        37.3
+      ],
+      "takerPos": [
+        18.8,
+        25.5
+      ],
+      "takerDist": 14.5,
+      "endTick": 46299,
+      "durTicks": 130
+    },
+    {
+      "startTick": 46530,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Leny Yoro",
+      "takerPace": 16,
+      "ball": [
+        11.1,
+        42.2
+      ],
+      "takerPos": [
+        21.3,
+        40.2
+      ],
+      "takerDist": 10.4,
+      "endTick": 46628,
+      "durTicks": 99
+    },
+    {
+      "startTick": 22590,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Matthijs de Ligt",
+      "takerPace": 14,
+      "ball": [
+        5.9,
+        28.4
+      ],
+      "takerPos": [
+        12.5,
+        28.9
+      ],
+      "takerDist": 6.63,
+      "endTick": 22687,
+      "durTicks": 98
+    },
+    {
+      "startTick": 1647,
+      "kind": "throw_in",
+      "side": "home",
+      "taker": "Marcus Rashford",
+      "takerPace": 17,
+      "ball": [
+        74.3,
+        0
+      ],
+      "takerPos": [
+        87.6,
+        8.1
+      ],
+      "takerDist": 15.58,
+      "endTick": 1739,
+      "durTicks": 93
+    },
+    {
+      "startTick": 28710,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Matthijs de Ligt",
+      "takerPace": 14,
+      "ball": [
+        5.1,
+        35
+      ],
+      "takerPos": [
+        12.7,
+        32.4
+      ],
+      "takerDist": 8.05,
+      "endTick": 28759,
+      "durTicks": 50
+    },
+    {
+      "startTick": 33758,
+      "kind": "goal_kick",
+      "side": "away",
+      "taker": "David Raya",
+      "takerPace": 10,
+      "ball": [
+        104.5,
+        29.4
+      ],
+      "takerPos": [
+        107.4,
+        34.1
+      ],
+      "takerDist": 5.47,
+      "endTick": 33798,
+      "durTicks": 41
+    },
+    {
+      "startTick": 51120,
+      "kind": "indirect_fk",
+      "side": "away",
+      "taker": "Gabriel",
+      "takerPace": 15,
+      "ball": [
+        103.1,
+        31.9
+      ],
+      "takerPos": [
+        100.5,
+        31.1
+      ],
+      "takerDist": 2.79,
+      "endTick": 51129,
+      "durTicks": 10
+    },
+    {
+      "startTick": 8910,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Carlos Baleba",
+      "takerPace": 15,
+      "ball": [
+        11.2,
+        38.4
+      ],
+      "takerPos": [
+        13.8,
+        38.3
+      ],
+      "takerDist": 2.62,
+      "endTick": 8917,
+      "durTicks": 8
+    },
+    {
+      "startTick": 18540,
+      "kind": "indirect_fk",
+      "side": "home",
+      "taker": "Matthijs de Ligt",
+      "takerPace": 14,
+      "ball": [
+        19.1,
+        30.3
+      ],
+      "takerPos": [
+        21,
+        31.5
+      ],
+      "takerDist": 2.22,
+      "endTick": 18545,
+      "durTicks": 6
+    }
+  ],
+  "all": {
+    "n": 10,
+    "max": 133,
+    "mean": 66.8,
+    "median": 93,
+    "p90": 133,
+    "p95": 133,
+    "gt600": 0,
+    "gt900": 0,
+    "gt1500": 0,
+    "gt1800": 0
+  },
+  "byKind": {
+    "throw_in": {
+      "n": 2,
+      "max": 133,
+      "mean": 113,
+      "median": 133,
+      "p90": 133,
+      "p95": 133,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    },
+    "indirect_fk": {
+      "n": 7,
+      "max": 130,
+      "mean": 57.3,
+      "median": 50,
+      "p90": 130,
+      "p95": 130,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    },
+    "goal_kick": {
+      "n": 1,
+      "max": 41,
+      "mean": 41,
+      "median": 41,
+      "p90": 41,
+      "p95": 41,
+      "gt600": 0,
+      "gt900": 0,
+      "gt1500": 0,
+      "gt1800": 0
+    }
+  },
+  "pendingTicks": 668,
+  "restrictionTicks": 611,
+  "deadTicks": 1279,
+  "ballInPlayShare": 0.9763,
+  "pendingShare": 0.0124,
+  "goalKicks": 1,
+  "watchdogWalkInterventions": 0,
+  "watchdogSnapInterventions": 0
+}

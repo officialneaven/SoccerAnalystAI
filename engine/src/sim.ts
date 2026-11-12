@@ -190,6 +190,14 @@ const D_PIVOT = 3.0; // m (v10 §4.7, D9-01): close-range pivot —
 //   target in one tick), like the free pivot below 0.5 m/s, extended
 //   to a distance rule. PROVISIONAL (arithmetic, §4.7.3).
 
+// ORBIT (DESIGN-ORBIT §4.2/§5.1): restart watchdog threshold — a
+// restartPending that lives continuously longer than this many ticks
+// latches the taker to a walk (§4.2). Calibrated from the step-0
+// measurement on cf8a346 (IMPLEMENT-ORBIT.md §0): longest ORDINARY
+// window W = 200 ticks (seed-7 corner, 50 m walk); N = max(1800,
+// 2×W) = 1800. PROVISIONAL (calibration rule, not a measurement).
+const RESTART_WATCHDOG_TICKS = 1800;
+
 function turnRateDegPerSec(v: number): number {
   return TURN_MAX / (1 + v / TURN_K);
 }
@@ -1478,9 +1486,29 @@ export class Sim {
         p.effort = "sprint";
         continue;
       }
-      // Slice 2: a restart taker walking to the dead ball sprints.
+      // ORBIT (DESIGN-ORBIT §4.2): watchdog latch — a restartPending
+      // that has lived past RESTART_WATCHDOG_TICKS walks the taker
+      // to the dead ball (f = 4.08 at r = 3 m, §2.2 — breaks the
+      // turn-rate inequality gently, no heading snap). This branch
+      // only READS the flag; the counter increments exactly once at
+      // the trigger in step(), never here. Placed after the
+      // loose-ball branch and before Slice 2, so it wins over the
+      // jog below; the injured branch above still wins over it
+      // (an injured taker jogs, never walks, when latched).
+      if (this.restartPending && p === this.restartPending.taker && this.restartPending.watchdogWalk) {
+        p.effort = "walk";
+        continue;
+      }
+      // Slice 2: a restart taker walking to the dead ball jogs.
+      // ORBIT (DESIGN-ORBIT §4.1/§2): was "sprint" — at sprint
+      // speed the turn-rate cannot keep up with the angular speed
+      // of the direction to the ball (f < 1 for r in [3, ~5.2] m,
+      // pace 14), forming a stable limit-cycle orbit; at jog speed
+      // f > 1 across the whole approach range (pace ≤ 16) and the
+      // pace-17 gap [3, 3.11] m self-exits. Do NOT sprint the taker
+      // here again — see the watchdog (§4.2) for the safety net.
       if (this.restartPending && p === this.restartPending.taker) {
-        p.effort = "sprint";
+        p.effort = "jog";
         continue;
       }
       // Slice 2 (corner-setup fix): during a corner — walk and
@@ -1822,6 +1850,15 @@ export class Sim {
   backLineRunM1Count = 0;
   backLineRunM2Count = 0;
   gkSweepTicks = 0;
+
+  // ORBIT (DESIGN-ORBIT §4.2) — restart watchdog intervention
+  // counters, read by probes/tests after run(), never part of the
+  // match result. Walk-latch and snap are SEPARATE counters so
+  // G-ORB-3 ("0 interventions") and the §6 fallback (b) ("0 snap")
+  // do not contradict each other. Each increments exactly once,
+  // at the trigger in step(), never in assignEffort.
+  watchdogWalkInterventions = 0;
+  watchdogSnapInterventions = 0;
 
   // L8 (2026-11-07, DRAFT-L8 v8 §4.2/§9.1) — debug-only, read by the
   // A/B measure script after run(), never part of the match result:
@@ -2583,7 +2620,7 @@ export class Sim {
           ty = restr.y;
           runDecided = false; // AMEND-B §2.1(ii) N12: restart override exempts the backstop.
         } else if (p.side !== restr.side && this.inRestartZone(p, restr.kind, restr.side, restr.x, restr.y)) {
-          [tx, ty] = this.retreatTarget(p, restr.kind, restr.side, restr.x, restr.y);
+          [tx, ty] = this.retreatTarget(p, restr.kind, restr.side, restr.x, restr.y, restr.taker);
           runDecided = false; // AMEND-B §2.1(ii) N12: restart override exempts the backstop.
         }
       }
@@ -2781,6 +2818,22 @@ export class Sim {
         // second balls (see the test identity in sim.test.ts).
         const secondBall = lb.reason === "parried save" || lb.reason === "blocked shot";
         this.winLooseBall(tick, winner, lb.reason, secondBall);
+      }
+    }
+    // ORBIT (DESIGN-ORBIT §4.2): restart watchdog trigger. A
+    // restartPending alive continuously longer than
+    // RESTART_WATCHDOG_TICKS latches the taker to a walk (flag on
+    // the pending state; the latch dies with the pending state at
+    // pickup via clearRestartStates/nulling). Guarded by "not yet
+    // latched", so each pending state latches at most once and the
+    // counter increments exactly once per latch, here, in step().
+    // The trigger runs AFTER assignEffort in this tick, so the
+    // walk takes effect from the next tick — irrelevant at N ticks.
+    if (this.restartPending) {
+      const rp = this.restartPending;
+      if (!rp.watchdogWalk && tick - rp.sinceTick > RESTART_WATCHDOG_TICKS) {
+        rp.watchdogWalk = true;
+        this.watchdogWalkInterventions++;
       }
     }
     // Slice 2 restart pickup: the taker reaches the dead ball.
@@ -4857,6 +4910,11 @@ export class Sim {
     // award time so box players can take box positions during
     // the taker's walk (not just chase during the 2 s flight).
     cornerZone?: { x: number; y: number };
+    // ORBIT (DESIGN-ORBIT §4.2): watchdog state — tick the pending
+    // state opened (set in startRestart) and whether the walk
+    // latch has fired (set in step(), dies with the pending state).
+    sinceTick: number;
+    watchdogWalk: boolean;
   } | null = null;
   private restartRestriction: {
     kind: "goal_kick" | "throw_in" | "indirect_fk";
@@ -4884,14 +4942,43 @@ export class Sim {
     return dist(p.x, p.y, x, y) < r;
   }
 
-  private retreatTarget(p: SimPlayer, kind: string, side: TeamSide, x: number, y: number): [number, number] {
+  private retreatTarget(p: SimPlayer, kind: string, side: TeamSide, x: number, y: number, taker: SimPlayer): [number, number] {
     const r = this.restartZoneRadius(kind, side);
     if (r === "box") {
       return [side === "home" ? 17.5 : 92.5, p.y];
     }
-    const d = dist(p.x, p.y, x, y) || 1;
-    const ux = (p.x - x) / d;
-    const uy = (p.y - y) / d;
+    const d = dist(p.x, p.y, x, y);
+    let ux: number;
+    let uy: number;
+    if (d < 0.5) {
+      // ORBIT (DESIGN-ORBIT §4.3): degenerate case — the opponent
+      // stands (almost) on the dead ball, so the direction from the
+      // spot to the opponent is dominated by sub-metre noise and the
+      // old `|| 1` fallback sent the target back onto the spot
+      // itself. Use the direction AWAY from the taker instead.
+      // Threshold 0.5 m: below it the true direction is noise;
+      // above it the true direction is kept.
+      const dTaker = dist(taker.x, taker.y, x, y);
+      if (dTaker < 0.5) {
+        // Taker is on the spot too — fall back to the pitch centre:
+        // unit = normalize(sign(55 − x), sign(34 − y)); (0, 0)
+        // guard (spot exactly at centre (55, 34)) → (1, 0). The
+        // centre direction never degenerates at any corner (e.g.
+        // spot (0, 68) → unit ≈ (0.71, −0.71), target ≈ (7.2, 60.8)).
+        let cx = Math.sign(PITCH_LENGTH / 2 - x);
+        let cy = Math.sign(PITCH_WIDTH / 2 - y);
+        if (cx === 0 && cy === 0) { cx = 1; cy = 0; }
+        const len = Math.hypot(cx, cy);
+        ux = cx / len;
+        uy = cy / len;
+      } else {
+        ux = (x - taker.x) / dTaker;
+        uy = (y - taker.y) / dTaker;
+      }
+    } else {
+      ux = (p.x - x) / d;
+      uy = (p.y - y) / d;
+    }
     return [clamp(x + ux * (r + 1), 0, PITCH_LENGTH), clamp(y + uy * (r + 1), 0, PITCH_WIDTH)];
   }
 
@@ -4930,7 +5017,7 @@ export class Sim {
       this.pickupRestart(tick, kind, side, taker, cornerZone);
     } else {
       this.carrier = null;
-      this.restartPending = { kind, side, x: this.ballX, y: this.ballY, taker, cornerZone };
+      this.restartPending = { kind, side, x: this.ballX, y: this.ballY, taker, cornerZone, sinceTick: tick, watchdogWalk: false };
     }
   }
 
