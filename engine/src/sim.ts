@@ -147,6 +147,32 @@ import {
 // events). Penalty/FK already followed this pattern.
 import { goalKickSpot } from "./goalkick.ts";
 import { nearestCandidateIndex } from "./restart-takers.ts";
+// Line-hold (DESIGN-LINE-HOLD-4231.md §6.1, cycle-line-hold-2026-11-13):
+// pure module — Sim passes plain values in, reads plain values out.
+import {
+  LINE_GRAPH_4231,
+  REST_LENGTH,
+  appendRunEntry,
+  closeRunEntry,
+  createEmptyLineHoldState,
+  lineKeyBetween,
+  linePull,
+  lineState,
+  phaseClock,
+  defPhaseClock,
+  phaseDeformationOffset,
+  resolvePhasePrediction,
+  slotForPlayer,
+  triangleArea,
+  LineTraceRecorder,
+  type LineHoldPlayerView,
+  type LineHoldState,
+  type LineHoldViewLine,
+  type LineSample,
+  type LineStateValue,
+  type RunLogEntry,
+  type Slot,
+} from "./line-hold.ts";
 import {
   shouldClear,
   clearanceTarget,
@@ -774,6 +800,15 @@ export class Sim {
     if (widePos.includes(p.input.position)) {
       ny += Math.sign(y - PITCH_WIDTH / 2) * (ins.width - 0.5) * 12;
     }
+    // Line-hold (§6.2): phase-deformation offset = REST_POS[slot][phase]
+    // − anchor[slot]. All null in v1 (B-19) → offset [0, 0], so the
+    // anchor is unchanged. No instruction logic above is altered.
+    const slot = slotForPlayer(p.input.position, p.input.anchor);
+    if (slot !== null) {
+      const [ox, oy] = phaseDeformationOffset(slot, this.phaseAt(this.tick, p.side));
+      nx += ox;
+      ny += oy;
+    }
     return [clamp(nx, 0, PITCH_LENGTH), clamp(ny, 0, PITCH_WIDTH)];
   }
 
@@ -856,6 +891,8 @@ export class Sim {
         // enters the store — the anticipation regime takes over at
         // once instead of letting the M1 run spend its 10 m cap.
         if (p.runKind === "m1") {
+          // Run log (§6.1, R3-01c): close the cut run.
+          closeRunEntry(this.runLog, p.input.name, p.side, tick, p.x, p.y, "anticipation-entry");
           p.runKind = null;
           p.runBranch = null;
         }
@@ -889,6 +926,14 @@ export class Sim {
     if (!carrier) return null;
     // Invalidate on possession or carrier change.
     if (p.runKind === null || p.runPossSide !== this.possession || p.runCarrier !== carrier) {
+      // Run log (§6.1, R3-01c): close the invalidated live run —
+      // "possession" when the possession side changed, else "carrier".
+      if (p.runKind !== null) {
+        closeRunEntry(
+          this.runLog, p.input.name, p.side, this.tick, p.x, p.y,
+          p.runPossSide !== this.possession ? "possession" : "carrier",
+        );
+      }
       p.runKind = null;
       p.runBranch = null;
     }
@@ -928,14 +973,31 @@ export class Sim {
         ant.side === p.side &&
         !ant.players.includes(p)
       ) {
+        // Run log (§6.1, R3-01c): M2 run dropped from the store.
+        closeRunEntry(this.runLog, p.input.name, p.side, this.tick, p.x, p.y, "store-drop");
         p.runKind = null;
         p.runBranch = null;
       } else if (p.runKind === "m1" && this.m2BlockHolds(p)) {
+        // Run log (§6.1, R3-01c): M1 run cut by the anticipation block.
+        closeRunEntry(this.runLog, p.input.name, p.side, this.tick, p.x, p.y, "m2-block");
         p.runKind = null;
         p.runBranch = null;
       } else {
         return { dirX: p.runDirX, dirY: p.runDirY };
       }
+    }
+    // Run log (§6.1, R4-02): the cap hook — a SEPARATE close right after
+    // the guard above. When a run has spent its cap, control falls out
+    // of the guard WITHOUT nulling runKind (it stays stale), so no
+    // runKind = null site closes it; this hook closes it with "cap"
+    // before the code below can issue() a new run in the same turn.
+    // (A run already nulled at :931/:934, or a continuing run that
+    // returned above, never reaches this hook with a live run.)
+    if (
+      p.runKind !== null &&
+      dist(p.x, p.y, p.runStartX, p.runStartY) >= p.runCapM
+    ) {
+      closeRunEntry(this.runLog, p.input.name, p.side, this.tick, p.x, p.y, "cap");
     }
     const opps = this.players.filter((o) => o.side !== p.side);
     const oppPts = opps.map((o) => ({ x: o.x, y: o.y }));
@@ -968,6 +1030,10 @@ export class Sim {
       p.runStartY = p.y;
       p.runCapM = capM;
       p.runKind = kind;
+      // Run log (§6.1, R3-01c): append at issue, next to the runKind
+      // assignment. startTick is the current tick (this.tick — step()
+      // sets it before the movement loop); startX/Y are the issue point.
+      appendRunEntry(this.runLog, p.input.name, p.side, kind, this.tick, p.x, p.y);
       p.runSpeed = speed;
       p.runCarrier = carrier;
       p.runPossSide = this.possession;
@@ -1780,6 +1846,15 @@ export class Sim {
   // NOT a SimPlayer field.
   private anticipationContext: { possession: TeamSide; carrier: SimPlayer | null } | null = null;
 
+  // Line-hold (DESIGN-LINE-HOLD-4231.md §6.1): per-cycle line state,
+  // computed by lineHoldTick() every 6 ticks; every other consumer only
+  // READS it (microDecide reads the nearest cycle, ≤ 6 ticks old, §6.2).
+  private lineHold: LineHoldState = createEmptyLineHoldState();
+  private lineHoldRecorder = new LineTraceRecorder();
+  // Run log (§6.1, R3-01c + R4-02): one entry per off-ball run issued,
+  // closed at every runKind = null site + the cap hook. Exported in run().
+  runLog: RunLogEntry[] = [];
+
   // P1-CLK (DESIGN-P1 §3(e)/(f)) diagnostics (public, read by the A/B
   // measure script after run() — never part of the match result):
   // - intentEndCounts: intent ends by reason (9 reasons, §3(e)).
@@ -2053,7 +2128,7 @@ export class Sim {
   // only trustworthy reference), capped at 6 m. A BLANK ball track
   // means no shift (role prior = anchor, never true coordinates).
   // RECOVER / HOLD_SHAPE = anchor + §4(a) ball-following shift.
-  private intentTarget(p: SimPlayer, kind: OffBallIntentKind, tick: number): [number, number] {
+  private intentTarget(p: SimPlayer, kind: OffBallIntentKind, tick: number, lineCtx?: LineHoldPlayerView): [number, number] {
     const [ax, ay] = this.adjustedAnchor(p);
     if (kind === "HOLD") {
       // P1-REC §5(a)(ii): a capped receiver waits at its CURRENT
@@ -2061,23 +2136,40 @@ export class Sim {
       // toward the anchor while the anticipation cap is spent.
       return [p.x, p.y];
     }
+    let base: [number, number];
     if (kind === "SUPPORT") {
       const bt = p.perception.ball;
       if (isBlank(bt, tick, halfLifeSeconds("ball", true, this.flight !== null))) {
-        return [ax, ay];
+        base = [ax, ay];
+      } else {
+        // FIX-STEP7 F3: estimatedPosition now takes the track
+        // half-life (velocity decay) — the ball track's.
+        const est = estimatedPosition(bt, tick, halfLifeSeconds("ball", true, this.flight !== null));
+        const dx = est.x - ax;
+        const dy = est.y - ay;
+        const d = Math.hypot(dx, dy);
+        if (d < 1e-9) base = [ax, ay];
+        else {
+          const shift = Math.min(0.25 * d, 6);
+          base = [ax + (dx / d) * shift, ay + (dy / d) * shift];
+        }
       }
-      // FIX-STEP7 F3: estimatedPosition now takes the track
-      // half-life (velocity decay) — the ball track's.
-      const est = estimatedPosition(bt, tick, halfLifeSeconds("ball", true, this.flight !== null));
-      const dx = est.x - ax;
-      const dy = est.y - ay;
-      const d = Math.hypot(dx, dy);
-      if (d < 1e-9) return [ax, ay];
-      const shift = Math.min(0.25 * d, 6);
-      return [ax + (dx / d) * shift, ay + (dy / d) * shift];
+    } else {
+      const [sx, sy] = this.lineShift(p, ay);
+      base = [ax + sx, ay + sy];
     }
-    const [sx, sy] = this.lineShift(p, ay);
-    return [ax + sx, ay + sy];
+    // Line-hold (§6.2): pull toward GIỮ from the nearest lineHoldTick
+    // (≤ 6 ticks old), precomputed per player in lineHold.byPlayer
+    // (linePull, §6.2 formula). g_pull is BLANK B-21, default 0 in v1
+    // → pull [0, 0] and the target is unchanged. lineCtx absent (called
+    // from elsewhere) → old behaviour. Prediction anticipation
+    // (lineCtx.prediction) is null in v1 — no offset; the generation
+    // rule is an OPEN FINDING (IMPLEMENT-LINE-HOLD.md).
+    if (lineCtx) {
+      const [px, py] = lineCtx.pull;
+      return [base[0] + px, base[1] + py];
+    }
+    return base;
   }
 
   // P1-CLK (DESIGN-P1 §3(a)-(c)): async micro-decide, 5 Hz staggered.
@@ -2134,7 +2226,10 @@ export class Sim {
             ? "RECOVER"
             : "HOLD_SHAPE";
       })();
-      const [tx, ty] = this.intentTarget(p, kind, tick);
+      // Line-hold (§6.2): pass this player's slice of the nearest
+      // lineHoldTick (only on p's own stagger turn — this loop already
+      // runs at tick % 6 === playerIndex % 6). Kind logic unchanged.
+      const [tx, ty] = this.intentTarget(p, kind, tick, this.lineHold.byPlayer.get(p));
       const untilTick = tick + (kind === "RECOVER" ? 180 : 90);
       p.offBallIntent = {
         kind,
@@ -2168,6 +2263,190 @@ export class Sim {
       if (p === this.carrier) {
         const { target, scored } = this.scorePassTargets(p, tick, false);
         this.updateAnticipation(this.buildAnticipationStore(p, scored, target), tick);
+      }
+    }
+  }
+
+  // Line-hold evaluation (§4.4 + §6.1): one 6-tick cycle, both teams
+  // independently. phaseAt + perceivedMate are Sim-private, so this
+  // method lives here; it passes only plain values (phase label, tick
+  // counts, perceived positions, blank flags) into the pure module and
+  // stores plain values out (states, pulls, traces).
+  //
+  // Perceived positions, per line (§4.4 steps 2–3):
+  // - Directed length A→B = dist(A true, perceivedMate(A, B)); B→A the
+  //   mirror. Line length = the AVERAGE of the two directed lengths.
+  //   A BLANK direction falls back to the role prior (adjusted anchor)
+  //   — which is exactly what perceivedMate returns when blank.
+  // - A line with EITHER direction BLANK is GIỮ-by-prior (§2): no
+  //   CĂNG/CHÙNG/NGẮT conclusion, no pull for either end (R3-03).
+  // - Triangle vertex positions use the same two-direction average:
+  //   endpoint A = avg(A true, perceivedMate(B, A)); endpoint B the
+  //   mirror; vertex C = avg(perceivedMate(A, C), perceivedMate(B, C)),
+  //   one BLANK → the other, both BLANK → role prior (R3-04c).
+  // - triOtherEdgesActive comes from the PREVIOUS cycle's byLine `state`
+  //   field (R3-04a/R4-05); first cycle → true for every triangle.
+  private lineHoldTick(tick: number): void {
+    const gPull = this.config.lineHoldGPull ?? 0;
+    const cycle: Array<{ team: TeamSide; phase: PhaseLabel; samples: LineSample[] }> = [];
+    for (const side of ["home", "away"] as TeamSide[]) {
+      const phase = this.phaseAt(tick, side);
+      this.lineHold.clocks[side] = {
+        attack: phaseClock(tick, this.lastPossessionTick),
+        def: defPhaseClock(tick, this.lastPossessionTick),
+      };
+      const members = this.players.filter((p) => p.side === side);
+      const playerOfSlot = new Map<Slot, SimPlayer>();
+      for (const p of members) {
+        const s = slotForPlayer(p.input.position, p.input.anchor);
+        if (s !== null) playerOfSlot.set(s, p);
+      }
+      // Memoised directed perceived positions, key `${viewer}>${target}`.
+      const dirCache = new Map<string, { x: number; y: number; blank: boolean }>();
+      const dirPerceived = (viewer: SimPlayer, target: SimPlayer): { x: number; y: number; blank: boolean } => {
+        const vSlot = slotForPlayer(viewer.input.position, viewer.input.anchor);
+        const tSlot = slotForPlayer(target.input.position, target.input.anchor);
+        const k = `${vSlot ?? viewer.input.name}>${tSlot ?? target.input.name}`;
+        const hit = dirCache.get(k);
+        if (hit) return hit;
+        const pm = this.perceivedMate(viewer, target, tick);
+        const v = { x: pm.x, y: pm.y, blank: pm.blank };
+        dirCache.set(k, v);
+        return v;
+      };
+      const samples: LineSample[] = [];
+      const viewLines = new Map<SimPlayer, LineHoldViewLine[]>();
+      const pushViewLine = (p: SimPlayer, vl: LineHoldViewLine): void => {
+        const arr = viewLines.get(p);
+        if (arr) arr.push(vl);
+        else viewLines.set(p, [vl]);
+      };
+      for (const line of LINE_GRAPH_4231) {
+        const aP = playerOfSlot.get(line.a);
+        const bP = playerOfSlot.get(line.b);
+        if (!aP || !bP) continue; // slot absent from this XI (not the 4-2-3-1 fixture)
+        const key = `${side}:${line.key}`;
+        const fromA = dirPerceived(aP, bP);
+        const fromB = dirPerceived(bP, aP);
+        const blank = fromA.blank || fromB.blank;
+        const lenA = Math.hypot(fromA.x - aP.x, fromA.y - aP.y);
+        const lenB = Math.hypot(fromB.x - bP.x, fromB.y - bP.y);
+        const lenNow = (lenA + lenB) / 2;
+        // Phase-start reference (§6.1): snapshot at the first cycle of
+        // a phase (or the first cycle ever) — lenPhaseStart == lenNow
+        // at the switch tick, so the length state starts at GIỮ.
+        if (this.lineHold.lastPhase[side] !== phase || !this.lineHold.phaseStartLen.has(key)) {
+          this.lineHold.phaseStartLen.set(key, lenNow);
+        }
+        const lenPhaseStart = this.lineHold.phaseStartLen.get(key)!;
+        // Triangle areas from perceived vertex positions.
+        const vertexPos = (slot: Slot, endpoint: SimPlayer | null): { x: number; y: number } => {
+          const cP = playerOfSlot.get(slot)!;
+          if (endpoint !== null) {
+            // Endpoint vertex: avg(own true, other's perceived).
+            const other = endpoint === aP ? bP : aP;
+            const perceivedByOther = dirPerceived(other, cP);
+            return { x: (cP.x + perceivedByOther.x) / 2, y: (cP.y + perceivedByOther.y) / 2 };
+          }
+          // Third vertex C: avg of the two perceived directions.
+          const viaA = dirPerceived(aP, cP);
+          const viaB = dirPerceived(bP, cP);
+          if (!viaA.blank && !viaB.blank) return { x: (viaA.x + viaB.x) / 2, y: (viaA.y + viaB.y) / 2 };
+          if (!viaA.blank) return { x: viaA.x, y: viaA.y };
+          if (!viaB.blank) return { x: viaB.x, y: viaB.y };
+          const [ax, ay] = this.adjustedAnchor(cP);
+          return { x: ax, y: ay };
+        };
+        const posA = vertexPos(line.a, aP);
+        const posB = vertexPos(line.b, bP);
+        const triAreas: number[] = [];
+        const triOtherEdgesActive: boolean[] = [];
+        for (const cSlot of line.triangles) {
+          if (!playerOfSlot.has(cSlot)) {
+            // Slot absent from this XI (degenerate / test fixture — the
+            // design assumes the full 4-2-3-1 XI, e.g. the no-STC
+            // fixture in sim.test.ts): the triangle cannot be
+            // evaluated, so it is NOT active. Push a placeholder to
+            // keep triAreas aligned with line.triangles.
+            triAreas.push(0);
+            triOtherEdgesActive.push(false);
+            continue;
+          }
+          const posC = vertexPos(cSlot, null);
+          triAreas.push(triangleArea(posA, posB, posC));
+          // "Every other edge active" from the PREVIOUS cycle's `state`
+          // (R3-04a/R4-05); no stored entry (first cycle) → true.
+          let otherActive = true;
+          for (const otherKey of [lineKeyBetween(line.a, cSlot), lineKeyBetween(line.b, cSlot)]) {
+            if (otherKey === null) { otherActive = false; break; }
+            const prev = this.lineHold.byLine.get(`${side}:${otherKey}`);
+            if (prev && (prev.state === "NGẮT-đứt" || prev.state === "NGẮT-phase" || prev.state === "NGẮT-rest")) {
+              otherActive = false;
+              break;
+            }
+          }
+          triOtherEdgesActive.push(otherActive);
+        }
+        // State: BLANK endpoint forces GIỮ-by-prior (§2) before the
+        // length/geometric rules; otherwise lineState() decides.
+        let state: LineStateValue;
+        if (blank) {
+          state = "GIỮ";
+        } else {
+          const prev = this.lineHold.byLine.get(key);
+          const ticksInState = prev ? tick - prev.sinceTick : 0;
+          state = lineState(line.key, lenNow, lenPhaseStart, phase, ticksInState, triAreas, triOtherEdgesActive);
+        }
+        const prevEntry = this.lineHold.byLine.get(key);
+        if (!prevEntry) {
+          this.lineHold.byLine.set(key, { state, sinceTick: tick, candidate: state, candidateSinceTick: tick });
+        } else if (prevEntry.state !== state) {
+          this.lineHoldRecorder.recordTransition(
+            { tick, team: side, line: line.key, from: prevEntry.state, to: state, triAreas, otherEdgesActive: triOtherEdgesActive },
+            phase,
+          );
+          this.lineHold.byLine.set(key, { state, sinceTick: tick, candidate: state, candidateSinceTick: tick });
+        }
+        // P4b (§5.7): a phase/mirror line in KÍCH HOẠT whose EVERY
+        // triangle is degenerate still warns (exempt from NGẮT-đứt,
+        // never silently 0 — §6.4 item 9).
+        if (line.kind !== "permanent" && state === "KÍCH HOẠT" && triAreas.length > 0 && triAreas.every((a) => a <= 0)) {
+          this.lineHoldRecorder.recordPhaseWarning({ tick, team: side, line: line.key, phase, areas: triAreas });
+        }
+        samples.push({ tick, team: side, line: line.key, state, lenNow, lenPhaseStart, blank, triAreas });
+        // Per-player view lines (+ unit vector from the player to the
+        // other end, as perceived by the player — for linePull).
+        const unitFrom = (p: SimPlayer, perceivedOther: { x: number; y: number }): [number, number] => {
+          const dx = perceivedOther.x - p.x;
+          const dy = perceivedOther.y - p.y;
+          const d = Math.hypot(dx, dy);
+          return d < 1e-9 ? [0, 0] : [dx / d, dy / d];
+        };
+        const [uxA, uyA] = unitFrom(aP, fromA);
+        const [uxB, uyB] = unitFrom(bP, fromB);
+        const lenRest = REST_LENGTH[line.key]?.[phase] ?? null;
+        pushViewLine(aP, { line: line.key, state, lenNow, lenRest, lenPhaseStart, blank, ux: uxA, uy: uyA });
+        pushViewLine(bP, { line: line.key, state, lenNow, lenRest, lenPhaseStart, blank, ux: uxB, uy: uyB });
+      }
+      this.lineHold.lastPhase[side] = phase;
+      for (const p of members) {
+        const lines = viewLines.get(p) ?? [];
+        const pull = linePull(lines, gPull);
+        this.lineHold.byPlayer.set(p, { lines, pull, prediction: null });
+      }
+      cycle.push({ team: side, phase, samples });
+    }
+    this.lineHoldRecorder.noteCycle(tick, cycle);
+    // Prediction resolution (§6.1): v1 generates no predictions, so
+    // this loop is a no-op; it exists so the matching rules run the
+    // moment a generation rule lands (OPEN FINDING #1). Phase
+    // predictions resolve against the current phase label; kind "ball"
+    // (possession-loss → false) and kind "run" need kick/run events,
+    // wired when generation lands.
+    for (const pred of this.lineHold.predictions) {
+      if (pred.correct !== null || pred.eventTick !== null) continue;
+      if (pred.kind === "phase") {
+        resolvePhasePrediction(pred, tick, this.phaseAt(tick, pred.playerSide));
       }
     }
   }
@@ -2207,6 +2486,12 @@ export class Sim {
     }
     this.lastBallFlank = flank;
     this.microDecide(tick);
+    // Line-hold (§6.2): evaluate line states + record the trace at a
+    // fixed global 5 Hz rhythm (tick % 6 === 0) — AFTER microDecide, so
+    // this cycle's intents already used the previous cycle's state, and
+    // BEFORE the movement loop. Other players read the state at their
+    // own stagger turn, ≤ 6 ticks old (N-09 bound).
+    if (tick % 6 === 0) this.lineHoldTick(tick);
     // AMEND-B §2.1: the wall line per side, computed ONCE per tick
     // (same sort as decide()'s second-last — opponents only, in the
     // runner's frame; < 2 opponents = no wall, so the run gate and
@@ -2231,6 +2516,8 @@ export class Sim {
     // (marking decides how tight, 2-5 m toward their own goal).
     for (const p of this.players) {
       if (p === this.carrier) {
+        // Run log (§6.1, R3-01c): a carrier holds no off-ball run.
+        closeRunEntry(this.runLog, p.input.name, p.side, this.tick, p.x, p.y, "became-carrier");
         p.runKind = null; // carriers hold no off-ball run
         p.runBranch = null;
         continue;
@@ -5204,6 +5491,11 @@ export class Sim {
     }
     this.emit(totalTicks, "full_time", null, null);
     this.snapshot(totalTicks);
+    // Line-hold (§6.2): runs still open at full time close as "open"
+    // (endTick stays null — the run never ended inside the match).
+    for (const e of this.runLog) {
+      if (e.endTick === null) e.endReason = "open";
+    }
     const manifest: Manifest = {
       seed: this.config.seed,
       engineVersion: this.config.engineVersion,
@@ -5261,6 +5553,14 @@ export class Sim {
         peakSpeedInstant: Math.round(p.peakSpeedInstant * 100) / 100,
         energyEnd: Math.round(p.energy), injured: p.injured,
       })),
+      // Line-hold (§6.2): NEW fields only — events, snapshots,
+      // playerMetrics and tactical above are untouched, so
+      // timeline-export.ts runs unchanged.
+      lineHold: {
+        ...this.lineHoldRecorder.export(),
+        predictions: this.lineHold.predictions,
+      },
+      runLog: this.runLog,
     };
   }
 }

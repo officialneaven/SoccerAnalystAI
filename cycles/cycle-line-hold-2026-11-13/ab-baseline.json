@@ -1,0 +1,201 @@
+{
+  "mode": "ab",
+  "gPull": 0,
+  "repoRoot": "/home/hatch/workspace/lh-baseline-worktree",
+  "seeds": [
+    42,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "rows": [
+    {
+      "seed": 42,
+      "gPull": 0,
+      "score": "1-0",
+      "goals": 1,
+      "shots": 7,
+      "offsides": 12,
+      "fouls": 13,
+      "passes": 634,
+      "passFailed": 413,
+      "corners": 1,
+      "saves": 3,
+      "runSeconds": 11.4
+    },
+    {
+      "seed": 1,
+      "gPull": 0,
+      "score": "0-2",
+      "goals": 2,
+      "shots": 9,
+      "offsides": 12,
+      "fouls": 13,
+      "passes": 676,
+      "passFailed": 441,
+      "corners": 0,
+      "saves": 0,
+      "runSeconds": 9
+    },
+    {
+      "seed": 2,
+      "gPull": 0,
+      "score": "1-3",
+      "goals": 4,
+      "shots": 16,
+      "offsides": 11,
+      "fouls": 12,
+      "passes": 684,
+      "passFailed": 381,
+      "corners": 1,
+      "saves": 3,
+      "runSeconds": 8.8
+    },
+    {
+      "seed": 3,
+      "gPull": 0,
+      "score": "0-1",
+      "goals": 1,
+      "shots": 11,
+      "offsides": 17,
+      "fouls": 8,
+      "passes": 636,
+      "passFailed": 427,
+      "corners": 1,
+      "saves": 3,
+      "runSeconds": 8.5
+    },
+    {
+      "seed": 4,
+      "gPull": 0,
+      "score": "1-2",
+      "goals": 3,
+      "shots": 12,
+      "offsides": 13,
+      "fouls": 15,
+      "passes": 645,
+      "passFailed": 427,
+      "corners": 0,
+      "saves": 1,
+      "runSeconds": 8.4
+    },
+    {
+      "seed": 5,
+      "gPull": 0,
+      "score": "2-1",
+      "goals": 3,
+      "shots": 17,
+      "offsides": 12,
+      "fouls": 9,
+      "passes": 667,
+      "passFailed": 404,
+      "corners": 1,
+      "saves": 3,
+      "runSeconds": 8.5
+    },
+    {
+      "seed": 6,
+      "gPull": 0,
+      "score": "0-1",
+      "goals": 1,
+      "shots": 12,
+      "offsides": 9,
+      "fouls": 14,
+      "passes": 656,
+      "passFailed": 420,
+      "corners": 0,
+      "saves": 3,
+      "runSeconds": 8.7
+    },
+    {
+      "seed": 7,
+      "gPull": 0,
+      "score": "0-4",
+      "goals": 4,
+      "shots": 14,
+      "offsides": 12,
+      "fouls": 13,
+      "passes": 681,
+      "passFailed": 405,
+      "corners": 1,
+      "saves": 3,
+      "runSeconds": 8.5
+    },
+    {
+      "seed": 8,
+      "gPull": 0,
+      "score": "0-1",
+      "goals": 1,
+      "shots": 14,
+      "offsides": 18,
+      "fouls": 15,
+      "passes": 691,
+      "passFailed": 387,
+      "corners": 1,
+      "saves": 5,
+      "runSeconds": 8.4
+    },
+    {
+      "seed": 9,
+      "gPull": 0,
+      "score": "2-0",
+      "goals": 2,
+      "shots": 10,
+      "offsides": 8,
+      "fouls": 9,
+      "passes": 688,
+      "passFailed": 414,
+      "corners": 1,
+      "saves": 3,
+      "runSeconds": 8.3
+    }
+  ],
+  "summary": {
+    "goals": {
+      "mean": 2.2,
+      "min": 1,
+      "max": 4
+    },
+    "shots": {
+      "mean": 12.2,
+      "min": 7,
+      "max": 17
+    },
+    "offsides": {
+      "mean": 12.4,
+      "min": 8,
+      "max": 18
+    },
+    "fouls": {
+      "mean": 12.1,
+      "min": 8,
+      "max": 15
+    },
+    "passes": {
+      "mean": 665.8,
+      "min": 634,
+      "max": 691
+    },
+    "passFailed": {
+      "mean": 411.9,
+      "min": 381,
+      "max": 441
+    },
+    "corners": {
+      "mean": 0.7,
+      "min": 0,
+      "max": 1
+    },
+    "saves": {
+      "mean": 2.7,
+      "min": 0,
+      "max": 5
+    }
+  }
+}
