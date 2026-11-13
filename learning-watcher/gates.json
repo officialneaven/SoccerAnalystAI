@@ -1,0 +1,347 @@
+{
+  "current": {
+    "engine_files": [
+      "engine/src/sim.ts",
+      "engine/src/pass.ts",
+      "engine/src/offball.ts",
+      "engine/src/throwin.ts"
+    ],
+    "note": "Baseline = L5c (A/B 2026-11-07). Engine source trên disk đang ở trạng thái L8 (deadlock ở cổng suite, chưa A/B) — md5 snapshot do watcher đo mỗi lần chạy.",
+    "round": "L5c"
+  },
+  "gates": [
+    {
+      "evidence": "IMPLEMENT-L5c.md:190",
+      "formula": {
+        "center": 25.6,
+        "tol": 3.0,
+        "type": "band_center"
+      },
+      "hard": true,
+      "id": "shots",
+      "name": "Shots/trận",
+      "target": "25,6 ± 3",
+      "unit": "sút"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:191",
+      "formula": {
+        "scale": 2.0,
+        "target": 75.2,
+        "type": "ge"
+      },
+      "hard": true,
+      "id": "pass_pct",
+      "name": "Pass%",
+      "target": "giảm ≤ 2pp so với 77,2%",
+      "unit": "%"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:192",
+      "formula": {
+        "scale": 4.5,
+        "target": 4.5,
+        "type": "le"
+      },
+      "hard": true,
+      "id": "offsides",
+      "name": "Offsides/trận",
+      "target": "≤ 4,5",
+      "unit": "lần"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:193",
+      "formula": {
+        "hi": 12.0,
+        "lo": 4.0,
+        "scale": 12.0,
+        "type": "band"
+      },
+      "hard": true,
+      "id": "throwin",
+      "name": "Throw-in/trận",
+      "target": "[4, 12]",
+      "unit": "lần"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:195",
+      "formula": {
+        "hi": 73.8,
+        "lo": 63.8,
+        "scale": 5.0,
+        "type": "band"
+      },
+      "hard": true,
+      "id": "save_pct",
+      "name": "Save% (locked)",
+      "target": "[63,8%, 73,8%]",
+      "unit": "%"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:197",
+      "formula": {
+        "scale": 10.0,
+        "target": 10.0,
+        "type": "le"
+      },
+      "hard": true,
+      "id": "notreached",
+      "name": "NOT_REACHED/trận",
+      "target": "≤ 10",
+      "unit": "lần"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:198",
+      "formula": {
+        "scale": 40.0,
+        "target": 40.0,
+        "type": "le"
+      },
+      "hard": true,
+      "id": "stand",
+      "name": "Đứng yên (toàn đội)",
+      "target": "≤ 40%",
+      "unit": "%"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:199",
+      "formula": {
+        "scale": 49.4,
+        "target": 49.4,
+        "type": "le"
+      },
+      "hard": true,
+      "id": "recvstatic",
+      "name": "Receiver đứng yên",
+      "target": "≤ 49,4%",
+      "unit": "%"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:201",
+      "formula": {
+        "scale": 6.15,
+        "target": 6.15,
+        "type": "le"
+      },
+      "hard": true,
+      "id": "lead",
+      "name": "Mean lead (successful)",
+      "target": "≤ 6,15m",
+      "unit": "m"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:202",
+      "formula": {
+        "scale": 10.1,
+        "target": 10.1,
+        "type": "le"
+      },
+      "hard": true,
+      "id": "sprintlead",
+      "name": "Sprint-run mean lead",
+      "target": "≤ 10,1m",
+      "unit": "m"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:203",
+      "formula": {
+        "scale": 3.0,
+        "target": 3.0,
+        "type": "le"
+      },
+      "hard": true,
+      "id": "jn",
+      "name": "Offside JOINT_NEITHER / 3 seed",
+      "target": "≤ 3",
+      "unit": "cờ"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:204",
+      "formula": {
+        "scale": 5.0,
+        "target": 5.0,
+        "type": "le"
+      },
+      "hard": true,
+      "id": "rs",
+      "name": "Offside RETREAT_SLOW / 3 seed",
+      "target": "≤ 5",
+      "unit": "cờ"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:207",
+      "formula": {
+        "scale": 55.0,
+        "target": 55.0,
+        "type": "le"
+      },
+      "hard": true,
+      "id": "dfstand",
+      "name": "DF đứng yên",
+      "target": "≤ 55%",
+      "unit": "%"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:208",
+      "formula": {
+        "scale": 55.0,
+        "target": 55.0,
+        "type": "le"
+      },
+      "hard": true,
+      "id": "gkstand",
+      "name": "GK đứng yên",
+      "target": "≤ 55%",
+      "unit": "%"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:209",
+      "formula": {
+        "scale": 55.0,
+        "target": 55.0,
+        "type": "le"
+      },
+      "hard": true,
+      "id": "dfball",
+      "name": "DF có bóng đứng yên",
+      "target": "≤ 55%",
+      "unit": "%"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:210",
+      "formula": {
+        "scale": 55.0,
+        "target": 55.0,
+        "type": "le"
+      },
+      "hard": true,
+      "id": "gkball",
+      "name": "GK có bóng đứng yên",
+      "target": "≤ 55%",
+      "unit": "%"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:189",
+      "formula": {
+        "center": 2.4,
+        "tol": 0.5,
+        "type": "band_center"
+      },
+      "hard": false,
+      "id": "goals",
+      "name": "Goals/trận",
+      "target": "2,4 ± 0,5 (hướng, không dừng một mình)",
+      "unit": "bàn"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:196",
+      "formula": {
+        "scale": 100.0,
+        "target": 0.0,
+        "type": "ge"
+      },
+      "hard": false,
+      "id": "through",
+      "name": "Through-ball/trận",
+      "target": "> 0 (watch: không được giảm)",
+      "unit": "lần"
+    },
+    {
+      "evidence": "IMPLEMENT-L5c.md:200",
+      "formula": {
+        "hi": 4.5,
+        "lo": 4.0,
+        "scale": 4.5,
+        "type": "band"
+      },
+      "hard": false,
+      "id": "recvDisp",
+      "name": "recvDisp median (exact)",
+      "target": "watch [4,0, 4,5]m",
+      "unit": "m"
+    }
+  ],
+  "history": [
+    {
+      "note": "baseline 10 seed; chỉ 10/16 cổng có số liệu — không so trực tiếp với 3-seed",
+      "round": "PRE",
+      "seeds": 10,
+      "values": {
+        "dfball": 76.8,
+        "gkball": 81.3,
+        "goals": 2.4,
+        "notreached": 0,
+        "offsides": 3.9,
+        "pass_pct": 77.2,
+        "recvDisp": 0,
+        "recvstatic": 59.4,
+        "save_pct": 68.8,
+        "shots": 25.6,
+        "stand": 45.0,
+        "throwin": 7.0
+      }
+    },
+    {
+      "note": "control của A/B L5c; RS dùng số DIAG 18 (script đo 20, lệch ±2 ở biên)",
+      "round": "L5b",
+      "seeds": 3,
+      "values": {
+        "dfball": 74.6,
+        "dfstand": 58.8,
+        "gkball": 79.6,
+        "gkstand": 71.7,
+        "goals": 4.33,
+        "jn": 21,
+        "lead": 6.27,
+        "notreached": 0,
+        "offsides": 16.0,
+        "pass_pct": 79.3,
+        "recvDisp": 4.42,
+        "recvstatic": 24.6,
+        "rs": 18,
+        "save_pct": 69.8,
+        "shots": 34.0,
+        "sprintlead": 10.64,
+        "stand": 44.4,
+        "through": 131.7,
+        "throwin": 46.0
+      }
+    },
+    {
+      "note": "baseline hiện tại — live không đổi sau A/B; 12 PASS / 5 FAIL theo file (cổng 12 là DF BuildUp watch)",
+      "round": "L5c",
+      "seeds": 3,
+      "values": {
+        "dfball": 12.9,
+        "dfstand": 22.6,
+        "gkball": 50.6,
+        "gkstand": 52.4,
+        "goals": 3.67,
+        "jn": 2,
+        "lead": 6.31,
+        "notreached": 10.0,
+        "offsides": 14.33,
+        "pass_pct": 77.6,
+        "recvDisp": 5.2,
+        "recvstatic": 20.7,
+        "rs": 19,
+        "save_pct": 63.3,
+        "shots": 24.0,
+        "sprintlead": 9.75,
+        "stand": 28.8,
+        "through": 102.7,
+        "throwin": 59.0
+      }
+    }
+  ],
+  "note": "16 cổng cứng = 11 PASS / 5 FAIL ở L5c (+1 watch DF BuildUp PASS → 12/17 mục trong bảng A/B). Composite = trung bình lỗi chuẩn hoá của các cổng có số liệu (thấp = tốt). Watch metrics không vào composite và không tính pass/fail. Reward của một bước = (Δcomposite, Δhard_pass): composite giảm + số cổng cứng pass tăng = cải thiện. Nhưng quyết giữ/revert vẫn theo luật vòng: cổng cứng trượt → DỪNG, bất kể reward dương.",
+  "real_targets": {
+    "note": "Đích xa: đứng yên 7,5%, receiver tĩnh 17,1%, recvDisp 2,3m. Cổng cứng hiện tại là nấc trung gian (§7), không phải đích thật.",
+    "recvDisp": "median 2,3m (trận thật)",
+    "recvstatic": "17,1% (trận thật)",
+    "stand": "7,5% (trận thật)"
+  },
+  "source": "cycles/cycle-l5c-diag-2026-11-06/IMPLEMENT-L5c.md BƯỚC 5 — bảng A/B 3 seed (MU–Arsenal 4-2-3-1, 5400s, seeds 42/1/2, per match). PRE = baseline 10 seed. Số liệu lấy nguyên văn từ file, không bịa.",
+  "updated": "2026-11-08 19:35 +07",
+  "version": 1
+}

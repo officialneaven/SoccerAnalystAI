@@ -1,0 +1,142 @@
+{
+ "note": "Danh sách việc THẬT, do parent/agent biên soạn. Watcher chỉ ĐỌC file này và gắn bằng chứng + đề xuất trạng thái; watcher KHÔNG tự sửa tasks.json. Trạng thái: pending / in_progress / blocked / done.",
+ "tasks": [
+  {
+   "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/PLAN-ENGINE-MISSING-FIFA.md",
+   "id": "T01",
+   "notes": "P0 lõi ĐÃ QUYẾT: ba chọn phương án 6 (22:06) — giữ v10 làm baseline mới (pivot b). M1 + 3 test nền + P0 exit check chuyển sang P1 (coordinator đang chạy, 2026-11-09 00:21). Chẩn đoán ramp + hiệu chuẩn turn-cap xong, QC PASS, không merge branch nào.",
+   "owner": "coordinator (FIFA plan)",
+   "source": "PLAN-ENGINE-MISSING-FIFA.md P0",
+   "status": "in_progress",
+   "title": "FIFA P0 — unblock + trust (L8 pivot b, M1, 3 test nền)"
+  },
+  {
+   "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/nao-soccer-fulltext/REPLY-NEW-01-ep47-full-ep48-54.md",
+   "id": "T02",
+   "notes": "Đã trích xong 2026-11-08 19:40: TRẠNG THÁI HOÀN TẤT, EP47 full §47.1–47.13 + EP48–EP54 đầy đủ + roadmap EP55–EP60 (62.467 B). Xác minh bằng watcher chạy lại (C1 PASS). Báo cáo browser task a1abb575 khi về vẫn cần append + cập nhật memory log (việc của parent, không thuộc T02).",
+   "owner": "parent (browser task a1abb575)",
+   "source": "Não Soccer (1) — chatgpt.com/c/6af00827",
+   "status": "done",
+   "title": "P0-1a: trích toàn văn EP52–EP54 + lộ trình EP55–EP60 (đoạn mới)"
+  },
+  {
+   "evidence": "cycles/cycle-l5c-diag-2026-11-06/IMPLEMENT-L5c.md",
+   "id": "T03",
+   "notes": "Chặn bởi L8/P0 — chỉ đo sau khi L8 xong.",
+   "owner": "parent",
+   "source": "IMPLEMENT-L5c.md BƯỚC 5",
+   "status": "blocked",
+   "title": "Đo lại các cổng mở L5c (throw-in, mean lead, NOT_REACHED breakdown)"
+  },
+  {
+   "evidence": "cycles/cycle-l5c-diag-2026-11-06/IMPLEMENT-L5c.md",
+   "id": "T04",
+   "notes": "A/B 3 seed dừng (12 PASS / 5 FAIL) — không export/deploy. Live vẫn L5b+§1, seed 8, MU 2–2 Arsenal.",
+   "owner": "parent",
+   "source": "IMPLEMENT-L5c.md BƯỚC 5",
+   "status": "blocked",
+   "title": "Deploy full engine L5c"
+  },
+  {
+   "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/audit-nao-soccer/PLAN-BO-SUNG-v2.md",
+   "id": "T05",
+   "notes": "D-1 đã chốt (b) 2026-11-08 19:09. D-2–D-9 chờ ba; D-3 chỉ quyết được sau khi M-20 chạy.",
+   "owner": "Danny",
+   "source": "PLAN-BO-SUNG-v2.md §6",
+   "status": "blocked",
+   "title": "Plan v2: quyết định D-2–D-9"
+  },
+  {
+   "evidence": "goals/socceranalystai-football-simulation/hidden_files/chatgpt-brain-watch-state.md",
+   "id": "T06",
+   "notes": "Chạy mỗi 30 phút; lần cuối 18:32–18:34 +07: vẫn 2 tin, không có gì mới, im lặng theo luật.",
+   "owner": "cron (goal socceranalystai-football-simulation)",
+   "source": "watch state file",
+   "status": "in_progress",
+   "title": "Watch cron chatgpt-brain-watch-30m (đoạn Não Soccer (1))"
+  },
+  {
+   "evidence": "SoccerAnalystAI/learning-watcher/",
+   "id": "T07",
+   "notes": "Watcher + gates + policy + steps + dashboard. Chưa QC độc lập.",
+   "owner": "learning-watcher build",
+   "source": "brief 2026-11-08 19:31 + mở rộng 19:35",
+   "status": "in_progress",
+   "title": "Harness RL + dashboard (hệ này)"
+  },
+  {
+   "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/nao-soccer-fulltext/",
+   "id": "T08",
+   "notes": "Số lượng do watcher đếm mỗi lần chạy. REPLY-01, REPLY-02 §3.2, EP04, EP12, EP22 §2, EP25 §2+§5, EP27 §3, EP36, EP45, EP46.",
+   "owner": "parent",
+   "source": "watcher C1 (đếm từ file toàn văn)",
+   "status": "pending",
+   "title": "[...] backfill: các chỗ toàn văn bị khung xem cắt ngắn"
+  },
+  {
+   "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/audit-nao-soccer/",
+   "id": "T09",
+   "notes": "Đầu vào: toàn văn đầy đủ + re-audit hẹp. Chưa mở.",
+   "owner": "coordinator (audit)",
+   "source": "PLAN-BO-SUNG-v2.md §7",
+   "status": "pending",
+   "title": "Re-audit v3 (sau khi P0-1a xong)"
+  },
+  {
+   "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/nao-soccer-EP-catalog.md (dòng 3)",
+   "id": "T10",
+   "notes": "Đã xác minh bằng ranh giới tin nhắn: trả lời 6=EP01, 7=EP02–EP18, 8=EP19–EP28, 9=EP29–EP44, 10=EP45–EP47 outline.",
+   "owner": "parent",
+   "source": "watcher C5",
+   "status": "pending",
+   "title": "Sửa catalog: '18 tin' → '20 tin (10 người dùng + 10 ChatGPT)'"
+  },
+  {
+   "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/BRAIN-SUMMARY.md",
+   "id": "T11",
+   "notes": "Tiêu đề thật đã verify: 'Player Action Execution & Animation-Independent Action State'.",
+   "owner": "parent",
+   "source": "watcher C4",
+   "status": "pending",
+   "title": "Sửa BRAIN-SUMMARY: tiêu đề EP33 cũ 'Full-Match Scenario Orchestration'"
+  },
+  {
+   "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/nao-soccer-fulltext/REPLY-05-player-level-spec-items-1-13.md",
+   "id": "T12",
+   "notes": "Dòng TRẠNG THÁI (dòng 5) mới là nguồn đúng — cả hai file đều ĐẦY ĐỦ. Chỉ sửa H1 cho khỏi nhầm.",
+   "owner": "parent",
+   "source": "watcher (doc hygiene)",
+   "status": "pending",
+   "title": "Sửa tiêu đề H1 cũ 'ĐANG LẤY DỞ, PHẦN 1' ở REPLY-05 và REPLY-06"
+  },
+  {
+   "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/PLAN-ENGINE-MISSING-FIFA.md",
+   "id": "T13",
+   "notes": "Hỏi từ 2026-11-08 18:59, chưa trả lời. Tạm dừng = vẫn để ChatGPT viết spec, không đưa EP55+ vào queue cho tới khi P0–P2 xong.",
+   "owner": "Danny",
+   "source": "PLAN-ENGINE-MISSING-FIFA.md",
+   "status": "blocked",
+   "title": "Quyết: có tạm dừng đưa EP55+ vào hàng đợi triển khai không"
+  },
+  {
+   "evidence": "cycles/cycle-camera-lock-2026-11-07/",
+   "id": "T14",
+   "notes": "P13 đang chạy pan; fixed-wide chỉ là 1 dòng (bỏ lerp). Chờ ba.",
+   "owner": "Danny",
+   "source": "P13 camera lock",
+   "status": "blocked",
+   "title": "Q3 camera: pan-theo-bóng hay fixed-wide"
+  },
+  {
+   "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/nao-soccer-fulltext/EP29-simulation-tick-30hz.md (dòng 3)",
+   "id": "T15",
+   "notes": "Header ghi trả lời 9 chứa EP29–EP47, mâu thuẫn với tách đã xác minh (9=EP29–EP44, 10=EP45–EP47 outline). Sửa cùng T10/T11.",
+   "owner": "parent",
+   "source": "watcher C5 (QC vòng 1, F4)",
+   "status": "pending",
+   "title": "Sửa header EP29: trả lời 9 chứa EP29–EP44 (không phải EP29–EP47)"
+  }
+ ],
+ "updated": "2026-11-08 19:35 +07",
+ "version": 1
+}

@@ -44,6 +44,12 @@ THỐNG, cơ chế ĐÃ CÔ LẬP.**
   không còn giá trị với engine đã fix. Phân phối mới của engine fix: ~7 trên
   cửa sổ test (đo trực tiếp), ~9,5 quy từ chạy 5400 s. Việc đặt sàn mới là
   quyết định hiệu chuẩn (hướng (a)) — doc này chỉ đưa phân phối, không đặt sàn.
+  **Hiệu chuẩn 2026-11-12 (ba chốt hướng (a), 21:12): sàn mới >5/4×1800 s**
+  — đo được 7, còn 2 kick headroom, vẫn bắt được sụt thảm về ~0–2. Đã áp vào
+  `engine/test/restarts.test.ts:46` (assert `> 12` → `> 5`).
+  **Cập nhật 2026-11-13 08:44: sàn >5 FAIL trên cây post-orbit** (đo thực tế
+  5, assert nghiêm ngặt `> 5`); ba chốt sàn **>4** — đo được 5, còn 1 kick
+  headroom. Assert đã đổi `> 12` → `> 4`.
 
 ## 1. Câu hỏi
 
@@ -218,6 +224,13 @@ sau cầu môn; F3 có bằng chứng trực tiếp (17 lead ngoài sân trên c
    hiệu chuẩn từ đo 26 trên engine L5b+§1+§2 (trước P1, true positions — không có defect F3); cây step-7 (có defect) đo 27. Phân phối engine fix:
    7 (đo trực tiếp trên cửa sổ test) / ~9,5 (quy từ 10 seed × 5400 s).
    Doc này không đặt sàn mới — đó là quyết định hiệu chuẩn, cần ba chốt.
+   **Đã chốt 2026-11-12 21:12: sàn mới >5** (đo được 7, còn 2 kick
+   headroom, vẫn bắt sụt thảm về ~0–2); assert đã đổi trong
+   `engine/test/restarts.test.ts:46`.
+   **Cập nhật 2026-11-13 08:44: sàn >5 FAIL trên cây post-orbit** (đo thực tế
+   5 — số 7 đo trên cây pre-orbit cf8a346, fix orbit làm mất 2 goal-kick);
+   ba chốt sàn **>4** (đo được 5, còn 1 kick headroom); assert đã đổi
+   `> 12` → `> 4`.
 4. **Hệ quả cho quyết định (b):** commit `0ec19fd` đứng vững. Test goal-kick
    fail không phản ánh sút hỏng hay engine hỏng — nó phản ánh sàn đo trên
    hành vi defect đã được fix.

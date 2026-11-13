@@ -1,0 +1,99 @@
+# Fix report vòng 2 — Design line-hold 4-2-3-1 (cycle-line-hold-2026-11-13)
+
+- **Ngày**: 13/11/2026
+- **Người sửa**: DESIGNER subagent (fix round 2)
+- **Ứng với**: `audit/vong-02/audit_2.md` (QC độc lập vòng 2 — FAIL, 12 findings
+  mở: F-02 PARTIALLY FIXED + 11 findings mới N-01..N-11: 3 major, 8 minor)
+- **Phạm vi sửa**: `DESIGN-LINE-HOLD-4231.md` (1336 → 1522 dòng) +
+  `audit/vong-01/fixReport_1.md` (chỉ thêm errata có ghi ngày, không sửa
+  nội dung cũ) + `LAP-10X-DESIGN.md` (vòng 14–16 + ghi chú sửa vòng 13).
+  Không sửa spec tactics, không chạm engine code, không commit/push/deploy.
+- **Instruction mirror đã đọc**: `~/workspace/instruction/` đồng bộ 2026-10-16
+  (ghi theo C15).
+
+## Chi tiết sửa
+
+| Finding | Nguyên nhân gốc | Cách sửa | File đã đổi | Verify (lệnh / bằng chứng) | Trạng thái |
+|---------|----------------|----------|-------------|-----------------------------|------------|
+| F-02 (blocker, phần còn lại) | Phần công khai + luật hình học đã xong ở round 1, nhưng cơ chế "đếm vào P4" không nối được với state machine: `lineState()` chỉ nhận độ dài, §4.4 bước 3 chỉ tính trạng thái theo độ dài so với L0 — không bước nào đánh giá diện tích tam giác động, nên một line ở độ dài nghỉ mà tam giác duy nhất suy biến vẫn bị tính là G trong khi §1.3 yêu cầu đếm vào P4 (xem N-01 — cùng một gốc, sửa chung) | Xem N-01: thêm đường implement động cho luật tam giác hình học — `lineState()` nhận diện tích trực tiếp từng tam giác topo (`triAreas` + `triOtherEdgesActive`), NGẮT-đứt quyết định bằng hình học, ghi đè trạng thái theo độ dài; §4.4 bước 3 tính diện tích từ vị trí perceived; §4.1 + §1.3 + §6.4 mục 2 cập nhật theo. Defect hình học ở anchor nghỉ (LDM—RDM—CAM = 0) vẫn tồn tại trong graph — việc loại bỏ hẳn defect (thêm line / đổi anchor pivot) vẫn thuộc tactics chat / Danny, không phải của design này; khác round 1 ở chỗ defect nay ĐẾM ĐƯỢC động vào P4 thay vì chỉ được ghi nhận bằng lời | `DESIGN-LINE-HOLD-4231.md` §1.3, §4.1, §4.4 bước 3/5, §6.1 (`triangleArea`, `lineState`, `LineHoldInput.geom`, `LineTraceRecorder`), §6.4 mục 2 | Python parse lại bảng §1.3: 10 tam giác duy nhất, diện tích khớp tính toán từ anchor thật, chỉ LDM—RDM—CAM = 0; `grep -n "triAreas\|triangleArea" DESIGN-LINE-HOLD-4231.md` → §1.3/§4.1/§4.4/§6.1 đầy đủ | đã sửa (cơ chế động hoàn chỉnh; defect gốc ở anchor vẫn mở theo thẩm quyền tactics — xem "Chưa sửa được") |
+| N-01 (major) | Luật tam giác hình học (§1.3) không có đường implement động; `lineState()` chỉ nhận độ dài; §4.4 bước 3 chỉ tính trạng thái theo độ dài so với L0; kiểm hình học chỉ tồn tại ở test tĩnh (§6.4 mục 2). Hệ quả: line ở độ dài nghỉ mà tam giác duy nhất suy biến được flow tính là G, trong khi P4 ghi "(NGẮT-đứt, §4.1)" cho cùng trường hợp — hai định nghĩa mâu thuẫn nhau trong cùng một design | **Đường implement động (chọn phương án: kiểm hình học sống trong `lineState()`, không sống trong recorder):** (a) §6.1 thêm hàm thuần `triangleArea(a, b, c)` (shoelace — cùng công thức bảng §1.3); (b) `lineState()` thêm 2 tham số `triAreas: number[]` (diện tích trực tiếp từng tam giác topo, theo đúng thứ tự §1.3) + `triOtherEdgesActive: boolean[]`; luật trong hàm: tính trạng thái theo độ dài trước, rồi một tam giác tính là ĐANG HOẠT ĐỘNG khi diện tích > B-17 và mọi cạnh còn lại đang hoạt động — không còn tam giác nào đang hoạt động → trả NGẮT-đứt, ghi đè trạng thái theo độ dài; (c) §4.4 bước 3 tính diện tích trực tiếp từng tam giác từ vị trí PERCEIVED của 3 đỉnh (cùng quy tắc trung bình 2 chiều như bước 2), bước 5 ghi diện tích vào trace; (d) `LineHoldInput` thêm field `geom: Map<LineKey, { areas, otherEdgesActive }>` — `lineHoldTick` tính diện tích rồi truyền giá trị thuần vào, module pure không tự đọc vị trí; recorder chỉ ghi lại diện tích + trạng thái đã tính để P4 đếm được từ trace; (e) §4.1 viết lại hàng NGẮT + định nghĩa triangle-break: độ dài vượt ngưỡng đứt (B-02) chỉ là tín hiệu nghi ngờ, KHÔNG phải điều kiện đủ để kết luận đứt; hình học quyết định NGẮT-đứt, độ dài quyết định GIỮ/CĂNG/CHÙNG, NGẮT-đứt có độ ưu tiên cao nhất (§4.3) nên hai luật không chồng nhau; (f) §1.3 luật tam giác thêm đoạn "đánh giá ĐỘNG"; §6.4 mục 2 thêm kiểm động. Ngưỡng "suy biến" lúc chạy là BLANK mới B-17 (diện tích tối thiểu tính là mở) — không dùng đúng 0 vì vị trí trực tiếp hầu như không thẳng hàng tuyệt đối | `DESIGN-LINE-HOLD-4231.md` §1.3, §4.1, §4.4, §6.1, §6.4 mục 2, §7.1 (B-17) | `grep -n "triAreas\|triangleArea\|geom:" DESIGN-LINE-HOLD-4231.md` → §1.3/§4.1/§4.4/§6.1/§6.4; đọc §4.1 sau sửa — NGẮT-đứt định nghĩa bằng hình học, mâu thuẫn với P4 đã hết (P4 "(NGẮT-đứt, §4.1)" nay trỏ đúng luật động); Python: chỉ LDM—RDM—CAM = 0 ở anchor | đã sửa |
+| N-02 (major) | Metric P1 (§5.7-P1, metric thành công chính) không đo được như viết: phân loại 4 mức "đúng hướng / chậm / sai hướng / không di chuyển" không có luật quyết định nào — không ngưỡng góc, không ngưỡng tốc độ/độ lớn, không định nghĩa "thứ hạng độ lớn". P1(a) tự nhận là vacuous ("phase mà cầu thủ 'tin'… luôn đúng theo định nghĩa") nên toàn bộ P1 dồn lên (b) — mà (b) lại không có luật phân loại | **(1) BỎ P1(a) làm mục đo (nói rõ, không giấu):** §2A.1 thêm đoạn "P1(a) cũ — ĐÃ BỎ": phase lấy từ `phaseAt` theo định nghĩa nên không có gì để chấm; P1 từ nay chỉ có MỘT mục đo duy nhất là phân loại chuyển động; "biết phase hiện tại" vẫn là một phần của ĐỊNH NGHĨA awareness nhưng không phải mục đo có điểm — awareness được chấm bằng hành động đúng với phase đó. **(2) Luật phân loại P1 (§2A.1):** với v_exp (kỳ vọng, B-14) và v_act (thực), θ = góc giữa hai vector, r = \|v_act\|/\|v_exp\|; kiểm tra theo thứ tự: (1) không di chuyển khi \|v_act\| < D_MIN; (2) sai hướng khi θ > θ_OK; (3) chậm khi θ ≤ θ_OK và r < r_OK; (4) đúng hướng khi θ ≤ θ_OK và r ≥ r_OK — một nhãn duy nhất cho mỗi lần đánh giá. Ba ngưỡng θ_OK / r_OK / D_MIN là BLANK mới B-18 (không đặt số ở v1), nhưng luật phân loại + công thức θ/r đã chốt nên hai measurer cho cùng một nhãn khi B-18 được đo xong. **(3) "Thứ hạng độ lớn" định nghĩa rõ:** thứ hạng của \|v_act\| trong tập 11 cầu thủ CÙNG ĐỘI, CÙNG PHASE (hạng 1 = dịch chuyển lớn nhất); không xếp hạng chéo đội, chéo phase, hay theo vai trò riêng lẻ. §5.7-P1 + §6.4 mục 4 trỏ về luật §2A.1 + B-18 | `DESIGN-LINE-HOLD-4231.md` §2A.1, §5.7-P1, §6.4 mục 4, §7.1 (B-18) | Đọc §2A.1 sau sửa — đủ luật phân loại (thứ tự kiểm tra + công thức θ/r + 3 ngưỡng BLANK) + định nghĩa tập xếp hạng + đoạn bỏ P1(a); `grep -n "P1(a)" DESIGN-LINE-HOLD-4231.md` → chỉ còn đoạn ghi bỏ (dòng ~291) | đã sửa |
+| N-03 (minor) | §6.1 `LINE_GRAPH_4231` định nghĩa graph thiếu 2 line mirror so với §3.8/§4.1 ("21 + 2 phase" = 23, ma trận có 25 hàng) | §6.1 sửa thành: 21 line (§1.2) + 2 line phase (§1.4) + 2 line mirror (§1.4/§3.8 — chỉ bật khi Q-01 chốt MC-lùi) = **25 line**, ghi chú bản cũ thiếu 2 mirror | `DESIGN-LINE-HOLD-4231.md` §6.1 | `grep -n "LINE_GRAPH_4231" DESIGN-LINE-HOLD-4231.md` → ghi 25 line; đối chiếu §3.8 (25 hàng) + §4.1 ("21 + 2 phase + 2 mirror") — 3 chỗ khớp nhau | đã sửa |
+| N-04 (minor) | `LinePrediction.predictedEvent` là string tự do, không có luật matching dự đoán ↔ sự kiện thật (P-a: phase label nào? P-c: run của ai, bắt đầu tick nào?) | Định danh sự kiện theo từng kind trong §6.1 `LinePrediction`: `"phase"` → `"phase:<PhaseLabel>"` (1 trong 6 label `types.ts`); sự kiện = tick đầu tiên `phaseAt` trả đúng label đó. `"ball"` → `"ball:<x>,<y>"` (điểm đến dự đoán, mét, home frame, 1 thập phân); sự kiện = cú kick tiếp theo của carrier (pass/shot/clearance); đúng khi kick trong chân trời B-15 VÀ vị trí bóng tới thực tế cách điểm dự đoán ≤ B-16 mét. `"run"` → `"run:<slot>:<bearing>"` (slot của runner + bearing dự đoán, độ 0–359); sự kiện = lần chạy off-ball (M1/M2) tiếp theo của đúng cầu thủ đó; đúng khi run bắt đầu trong chân trời B-15 VÀ hướng dịch chuyển thực tế trong 6 tick đầu lệch khỏi bearing dự đoán ≤ B-16 độ. Cả ba kind: hết chân trời B-15 mà sự kiện không xảy ra → `correct: false`, `eventTick: null`; `leadTicks = eventTick − predictedAtTick`. Luật matching này là thứ P2/P3 dùng để tính hit rate — T2 không tự phát minh cách khác | `DESIGN-LINE-HOLD-4231.md` §6.1 (`LinePrediction`) | Đọc §6.1 sau sửa — đủ 3 format + luật matching từng kind + quy tắc hết chân trời; B-15/B-16 đã có sẵn nay có đối tượng để áp (trước đây chỉ BLANK chân trời/ngưỡng mà không có định danh sự kiện) | đã sửa |
+| N-05 (minor) | §6.4 mục 4/5 "đầy đủ và trung thực" không có tiêu chí bao phủ — báo cáo bao nhiêu cầu thủ/phase thì tính là đủ không được định nghĩa | Thêm tiêu chí bao phủ vào cả hai mục: mục 4 — báo cáo phải nêu đủ **11 slot × mọi phase đã xuất hiện** trong các trận đo (phase xuất hiện ≥1 lần trong trace thì phải có hàng, kể cả khi kết quả là "không cầu thủ nào thiếu awareness ở phase này" — ghi rõ là không có, không bỏ trống); báo cáo chỉ nêu 2–3 cầu thủ thì KHÔNG đạt. Mục 5 — mọi prediction trong trace đều phải hạch toán (đúng + sai = tổng số prediction, không lấy mẫu); mọi lần đoán sai kèm đủ 4 trường (§2A.4) | `DESIGN-LINE-HOLD-4231.md` §6.4 mục 4, mục 5 | Đọc §6.4 mục 4/5 sau sửa — tiêu chí bao phủ có mặt ở cả hai mục, kiểm được bằng đếm hàng/số prediction trong báo cáo | đã sửa |
+| N-06 (minor) | §6.4 mục 6: tập seed cố định cho băng nhiễu không được nêu tên — hai lần chạy với tập seed khác nhau cho ra hai băng nhiễu khác nhau | Nêu tên tập seed cố định: **seeds [42, 1, 2, 3, 4, 5, 6, 7, 8, 9] — 10 seed × 1 trận full 90 phút (5400 s, 30 tps) mỗi seed**, cùng fixture `fixtures-mu-vs-arsenal.json`; baseline và line-hold chạy đúng cùng 10 seed này. Đây là tập seed đa-trận đã có trong engine (`engine/measure-goals-seeds.ts`, 10 seed, 5400 s — chính script đó ghi chú 5 seed là quá ít cho số bàn thắng, nên tập 10 seed được chọn làm chuẩn cho băng nhiễu), không phải tập bịa mới. Đổi tập seed = đổi định nghĩa nhiễu — mọi báo cáo A/B phải ghi rõ tập seed đã dùng | `DESIGN-LINE-HOLD-4231.md` §6.4 mục 6 | Đối chiếu `engine/measure-goals-seeds.ts:12` (`const seeds = [42, 1, 2, 3, 4, 5, 6, 7, 8, 9]`) + `:14-22` (`matchDurationSeconds: 5400`); đọc §6.4 mục 6 sau sửa — đủ seed + số trận + thời lượng + fixture | đã sửa |
+| N-07 (minor) | §4.4 flow header ghi "MỖI TICK" trong khi contract §6.2 chạy `lineHoldTick` mỗi 6 tick — implementer đọc header có thể implement per-tick | Header §4.4 viết lại: "MỖI CHU KỲ 6 TICK + MỖI LƯỢT STAGGER PER-PLAYER" — đánh giá line-state chạy ở `lineHoldTick` mỗi 6 tick (`tick % 6 === 0`, §6.2); vòng lặp per-player (§2A.0) chạy ở lượt stagger của từng cầu thủ; không bước nào chạy mỗi tick. Ghi rõ bản cũ ghi "MỖI TICK" là sai nhịp | `DESIGN-LINE-HOLD-4231.md` §4.4 header | `grep -n "MỖI TICK" DESIGN-LINE-HOLD-4231.md` → chỉ còn 1 hit là câu ghi chú bản cũ trong chính header đã sửa (dòng ~778); header mới ghi đúng nhịp 6 tick + stagger | đã sửa |
+| N-08 (minor) | Bảng diện tích §1.3 liệt kê cùng một tam giác hai lần mà không ghi chú — 11 hàng cho 10 tam giác duy nhất (LB—LCB—LDM vs LCB—LDM—LB, cùng 116 m²) | Xóa hàng trùng `LCB—LDM—LB | 116` (giữ `LB—LCB—LDM | 116`); bảng nay đúng 10 hàng = 10 tam giác duy nhất; thêm ghi chú "bản cũ liệt kê tam giác này hai lần dưới hai thứ tự viết khác nhau; hàng trùng đã xóa, không đổi số nào" | `DESIGN-LINE-HOLD-4231.md` §1.3 bảng diện tích | Python parse bảng §1.3 sau sửa: 10 hàng, 10 tam giác duy nhất, diện tích khớp tính toán từ anchor thật từng số (GK—LCB—RCB 152, LB—LCB—LDM 116, RCB—RDM—RB 228, CAM—LW—ST 165, CAM—ST—RW 165, LDM—CAM—LW 297, RDM—CAM—RW 143, LDM—LW—LB 467, RDM—RW—RB 453, LDM—RDM—CAM 0); không còn hàng trùng | đã sửa |
+| N-09 (minor) | §6.2 claim "≤ 5 tick tuổi" không bao phủ nhóm stagger `tick % 6 === 0` (index 0/6/12/18) — nhóm này đọc state cũ 6 tick vì `lineHoldTick` chạy SAU microDecide | **Chọn phương án đổi bound (không dời vị trí gọi):** §6.2 hàng `step(tick)` sửa thành "≤ 6 tick tuổi", giải thích nhóm `tick % 6 === 0` đọc state tính ở chu kỳ trước nên cũ đúng 6 tick; giữ nguyên thứ tự `lineHoldTick` SAU microDecide. Phương án dời `lineHoldTick` lên trước microDecide KHÔNG chọn — đổi thứ tự gọi là thay đổi contract §6.2 lớn hơn mà không cần thiết khi chỉ cần sửa bound cho đúng | `DESIGN-LINE-HOLD-4231.md` §6.2 hàng `step(tick)` | Đối chiếu `sim.ts:2099` (stagger `tick % 6 !== i % 6`) + `:2209` (microDecide trước movement loop) — nhóm index % 6 === 0 có lượt microDecide đúng tại tick `lineHoldTick` chạy sau, nên đọc state chu kỳ trước = cũ 6 tick; `grep "≤ 5 tick"` → chỉ còn câu ghi chú bản cũ trong chính hàng đã sửa | đã sửa |
+| N-10 (major) | Offset biến dạng neo theo phase + lực kéo về GIỮ không có công thức tính: §6.2 nói "offset tính từ line-state" nhưng line-state là phân loại, còn vị trí theo phase ở §3 chỉ là kênh/line định tính — không có bảng vị trí nghỉ theo phase, không có BLANK nào cho nó, không có hệ số kéo; §5.7-P5 đo "về vị trí nghỉ của phase mới" mà vị trí nghỉ đó không tồn tại dưới dạng số ở đâu | **(1) Bảng vị trí nghỉ `REST_POS[slot][phase]` (BLANK mới B-19):** §6.1 thêm bảng 11 slot × 6 phase, mỗi ô `(x, y)` theo mét, home frame, toàn bộ `null` ở v1 — không điền số. Mỗi ô phải thỏa mô tả kênh/line của slot đó ở phase đó trong §3 (vd ô `REST_POS[LDM][organised_defence]` phải nằm ở kênh TG — ràng buộc kiểm được, không phải số bịa). **Quy tắc nhất quán với B-01:** khi cả hai bảng đo xong, `L0[line][phase]` phải bằng khoảng cách giữa hai ô `REST_POS` của hai đầu mút — hai BLANK đo độc lập nhưng phải khớp nhau; lệch thì ghi vào báo cáo T3, không tự hiệu chỉnh. **(2) Chuyển định tính → metric (lookup, không phải công thức từ line-state):** offset = `REST_POS[slot][phase] − anchor[slot]` (§1.1); §6.2 hàng `adjustedAnchor` viết lại theo công thức này, xóa câu "offset tính từ line-state"; ở v1 khi B-19 còn `null`, offset = 0 (không bịa số thay thế). **(3) Lực kéo về GIỮ (§4.4 bước 6 + §6.2 hàng `intentTarget`):** với mỗi line ℓ của chính cầu thủ `p` đang CĂNG/CHÙNG, `e_ℓ = lenNow(ℓ) − L0[ℓ][phase]`; đóng góp `c_ℓ = −sign(e_ℓ) × (|e_ℓ| / 2) × û_ℓ` (û_ℓ = vector đơn vị từ `p` tới đầu kia của line — kéo về phía đầu kia khi CĂNG, đẩy ra khi CHÙNG; một nửa phần lệch vì đầu kia cũng chịu một nửa); mục tiêu cuối = `REST_POS[slot(p)][phase] + Σ_ℓ c_ℓ`. Tổng này là offset vào intent target, không phải dịch chuyển tức thời — độ dịch chuyển thực tế mỗi tick vẫn bị giới hạn bởi cap tốc độ/di chuyển sẵn có của engine (T2 không đổi cap nào). Ở v1 khi L0 còn BLANK thì dùng độ dài đầu phase làm mốc tạm như §6.1, ghi rõ là tạm. **(4) P5 đo được:** §5.7-P5 nay định nghĩa "đã về" = vị trí thật cách `REST_POS[slot][phase mới]` không quá B-20 mét (bán kính tới nơi, BLANK mới) | `DESIGN-LINE-HOLD-4231.md` §4.4 bước 6, §5.7-P5, §6.1 (`REST_POS`), §6.2 (`adjustedAnchor`, `intentTarget`), §7.1 (B-19, B-20) | Đọc §6.2 sau sửa — `adjustedAnchor` có công thức offset tra bảng, `intentTarget` có công thức lực kéo đầy đủ (e_ℓ, c_ℓ, tổng Σ); `grep -n "REST_POS" DESIGN-LINE-HOLD-4231.md` → §4.4/§5.7/§6.1/§6.2; §6.1 ghi rõ offset = 0 khi B-19 null (không bịa số); không còn câu "offset tính từ line-state" ngoài ghi chú sửa | đã sửa |
+| N-11 (minor) | §10 trích `anticipationContext` ở `sim.ts:1779` — field thực tế khai báo ở `:1781` (`:1779` là dòng comment) | Sửa cả 2 chỗ trích trong design: §2A.3 bảng reuse + §10 nguồn tham chiếu, `:1779` → `:1781`, ghi chú bản cũ trỏ vào dòng comment | `DESIGN-LINE-HOLD-4231.md` §2A.3, §10 | `awk 'NR>=1774 && NR<=1782' engine/src/sim.ts` — `:1779` là dòng comment "// updateAnticipation (step 6) owns this field…", field `private anticipationContext` khai báo ở `:1781`; `grep -n ":1779" DESIGN-LINE-HOLD-4231.md` → chỉ còn câu ghi chú bản cũ trong §10 | đã sửa |
+
+## Kiểm hồi quy (không mở lại finding vòng 1)
+
+- **Triangle:** Python parse lại bảng §1.2 → 21 edge; parse bảng diện tích
+  §1.3 sau sửa → 10 tam giác duy nhất, diện tích khớp từng số theo anchor
+  thật, chỉ LDM—RDM—CAM = 0. Không vỡ.
+- **Ma trận §3.8:** vẫn 25 hàng dữ liệu (21 + 2 phase + 2 mirror) — không
+  chạm §3.8 trong round này; 78 claim trạng thái §§3.1–3.6 đã kiểm ở vòng 2
+  không bị đụng tới (chỉ §6.1 sửa số đếm graph cho khớp ma trận).
+- **Trích dẫn code:** re-verify `anticipationContext` `:1781` bằng đọc trực
+  tiếp `sim.ts:1774-1782`; `microDecide` stagger `:2099` + gọi mỗi tick
+  `:2209` đọc lại cho N-09; seed set đối chiếu
+  `engine/measure-goals-seeds.ts:12` + `:14-22`.
+- **BLANK discipline:** quét số mới trong phần rework — 0 số bịa. Các số
+  mới xuất hiện đều là (a) định danh đã có trong engine (`tick % 6`, 5400 s,
+  10 seed từ `measure-goals-seeds.ts`), (b) công thức ký hiệu không số
+  (`|e_ℓ| / 2` là chia đôi theo luật đối xứng, không phải ngưỡng đo),
+  (c) BLANK mới B-17..B-20. Số "6 tick đầu" trong luật matching run (N-04)
+  là cửa sổ đánh giá lấy từ nhịp stagger 6 tick đã có, không phải ngưỡng đo
+  mới — ghi nhận để audit vòng 3 kiểm.
+- **Các finding vòng 1 đã đóng (F-01, F-03..F-15):** không section nào của
+  chúng bị sửa ngược — §2A/§5.7/§6.4 giữ nguyên khung LH-07; `defPhaseClock`
+  vẫn 8 occurrence; ma trận 25 hàng; `LINE_GRAPH_4231` nay đếm 25 line khớp
+  §3.8 (sửa N-03 làm tăng nhất quán, không giảm).
+
+## Chưa sửa được
+- **F-02 (phần gốc — defect hình học ở anchor nghỉ):** tam giác duy nhất
+  của LDM—RDM (LDM—RDM—CAM) vẫn suy biến diện tích 0 ở trạng thái nghỉ,
+  vì graph giữ nguyên 21 line (không thêm line vá). Đây là quyết định thuộc
+  tactics chat / Danny (thêm 1 line, hoặc quy định pivot tách ngang ngay từ
+  anchor) — không tự chọn ở design này. Khác round 1: defect nay có đường
+  implement động đầy đủ (N-01) nên được ĐẾM vào P4 trong lúc chạy thay vì
+  chỉ được ghi nhận bằng lời — phần "cơ chế quản lý" của F-02 đã đóng; phần
+  "loại bỏ defect" vẫn mở và không thuộc fix round này.
+- **Không có finding nào khác chưa sửa.** Các BLANK mới B-17..B-20 (cùng
+  B-01..B-16) không phải finding chưa sửa — chúng là đại lượng chờ đo từ
+  tracking thật theo luật BLANK, đã ghi nguồn đo + kế hoạch đo trong §7.1.
+
+## Đề nghị cho audit_3
+- Verify đường hình học động N-01 trên file sửa: `lineState()` có nhận
+  `triAreas` + `triOtherEdgesActive` và có ghi đè NGẮT-đứt khi hết tam giác
+  đang hoạt động không; §4.4 bước 3 có tính diện tích từ vị trí perceived
+  không; `LineHoldInput.geom` có đúng interface không; P4 có đếm được từ
+  trace (diện tích ghi trong recorder) không. Kiểm mâu thuẫn cũ đã hết:
+  line ở độ dài nghỉ + tam giác duy nhất suy biến → NGẮT-đứt, không phải G.
+- Verify luật phân loại P1 (N-02): thứ tự kiểm tra D_MIN → θ_OK → r_OK có
+  cho một nhãn duy nhất không; tập xếp hạng "11 cầu thủ cùng đội, cùng
+  phase" có nhất quán giữa §2A.1 và §5.7-P1 không; P1(a) cũ còn chỗ nào
+  được dùng làm mục đo không (chỉ còn đoạn ghi bỏ).
+- Verify N-10: công thức offset `REST_POS − anchor` và công thức lực kéo
+  `Σ −sign(e_ℓ)·(|e_ℓ|/2)·û_ℓ` có đủ để implementer tính được không (khi
+  B-19/B-01 còn null thì hành vi mặc định là gì); P5 có đo được không
+  (REST_POS + B-20); quy tắc nhất quán B-01↔B-19 có mặt không.
+- Kiểm hồi quy: ma trận 25 hàng, bảng diện tích 10 tam giác duy nhất,
+  `defPhaseClock` 8 occurrence, `anticipationContext` `:1781`, seed set
+  §6.4 mục 6 = [42, 1, 2, 3, 4, 5, 6, 7, 8, 9] × 5400 s.
+- Coi chừng: "6 tick đầu" trong luật matching run (N-04) là cửa sổ đánh giá
+  lấy từ nhịp stagger — audit vòng 3 xác nhận nó không phải ngưỡng đo lén;
+  và `|e_ℓ| / 2` trong công thức lực kéo là luật chia đôi đối xứng, không
+  phải hằng số tuning — nếu QC thấy cần BLANK riêng cho hệ số chia thì ghi
+  finding vòng 3.
+
+## Follow-up cho coordinator (KHÔNG thuộc fix round — parent/coordinator sở hữu)
+- **CYCLE-README.md — T1/T3 row** vẫn chưa đồng bộ REQ-LH-06/07 (đã nêu ở
+  fixReport_1 + audit vòng 2 §D; designer không tự sửa — đúng thẩm quyền).
+- **Errata fixReport_1** (xem file đó, mục cuối): 2 chỗ đếm/trích lệch nhỏ
+  do QC vòng 2 phát hiện — `defPhaseClock` "10 hit" (thực tế 8) và
+  `NGẮT-rest` "→ §3.4, §3.8, §4.1, §4.4" (chuỗi chính xác chỉ xuất hiện ở
+  3 dòng: §4.1 ×2 + §4.4 ×1; §3.4/§3.8 dùng dạng "N-rest"). Đã ghi errata
+  có ngày trong fixReport_1, không sửa nội dung cũ.

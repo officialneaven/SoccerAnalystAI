@@ -1,0 +1,199 @@
+{
+  "perSeed": [
+    {
+      "seed": 42,
+      "meanLeadSuccess": {
+        "n": 772,
+        "mean": 5.88,
+        "median": 4.849495954506693
+      },
+      "meanLeadByState": {
+        "sprint-run": {
+          "n": 288,
+          "mean": 8.12,
+          "median": 6.941199204166139
+        },
+        "jog-run": {
+          "n": 434,
+          "mean": 4.91,
+          "median": 4.2285376642944215
+        },
+        "no-live-run": {
+          "n": 50,
+          "mean": 1.43,
+          "median": 0
+        }
+      },
+      "exactDispSuccess": {
+        "n": 772,
+        "mean": 5.83,
+        "median": 4.7734698805985225
+      },
+      "sprintRunLong": {
+        "n": 220,
+        "mean": 9.71,
+        "staticN": 5,
+        "staticFrac": 0.023
+      }
+    },
+    {
+      "seed": 1,
+      "meanLeadSuccess": {
+        "n": 764,
+        "mean": 5.77,
+        "median": 4.460222653032261
+      },
+      "meanLeadByState": {
+        "sprint-run": {
+          "n": 288,
+          "mean": 8.1,
+          "median": 7.00559266277304
+        },
+        "jog-run": {
+          "n": 412,
+          "mean": 4.89,
+          "median": 4.026901931054825
+        },
+        "no-live-run": {
+          "n": 64,
+          "mean": 1,
+          "median": 0
+        }
+      },
+      "exactDispSuccess": {
+        "n": 764,
+        "mean": 5.7,
+        "median": 4.461375193424558
+      },
+      "sprintRunLong": {
+        "n": 214,
+        "mean": 9.89,
+        "staticN": 2,
+        "staticFrac": 0.009
+      }
+    },
+    {
+      "seed": 2,
+      "meanLeadSuccess": {
+        "n": 786,
+        "mean": 6.06,
+        "median": 4.993954876592312
+      },
+      "meanLeadByState": {
+        "sprint-run": {
+          "n": 305,
+          "mean": 8.18,
+          "median": 7.155627690921534
+        },
+        "jog-run": {
+          "n": 439,
+          "mean": 5.1,
+          "median": 4.189268556838844
+        },
+        "no-live-run": {
+          "n": 42,
+          "mean": 0.73,
+          "median": 0
+        }
+      },
+      "exactDispSuccess": {
+        "n": 786,
+        "mean": 6,
+        "median": 4.937743359504496
+      },
+      "sprintRunLong": {
+        "n": 236,
+        "mean": 9.64,
+        "staticN": 1,
+        "staticFrac": 0.004
+      }
+    }
+  ],
+  "reproduction": [
+    {
+      "seed": 42,
+      "digitForDigit": true,
+      "head": {
+        "goals": 4,
+        "shots": 24,
+        "passes": 772,
+        "passFail": 233,
+        "offsides": 18,
+        "throwIn": 35,
+        "notReached": 9,
+        "clearance": 30,
+        "passPct": 0.768,
+        "lockedSave": 0.667
+      },
+      "live": {
+        "goals": 4,
+        "shots": 24,
+        "passes": 772,
+        "passFail": 233,
+        "offsides": 18,
+        "throwIn": 35,
+        "notReached": 9,
+        "clearance": 30,
+        "passPct": 0.768,
+        "lockedSave": 0.667
+      }
+    },
+    {
+      "seed": 1,
+      "digitForDigit": true,
+      "head": {
+        "goals": 1,
+        "shots": 30,
+        "passes": 764,
+        "passFail": 230,
+        "offsides": 18,
+        "throwIn": 48,
+        "notReached": 18,
+        "clearance": 45,
+        "passPct": 0.769,
+        "lockedSave": 0.9
+      },
+      "live": {
+        "goals": 1,
+        "shots": 30,
+        "passes": 764,
+        "passFail": 230,
+        "offsides": 18,
+        "throwIn": 48,
+        "notReached": 18,
+        "clearance": 45,
+        "passPct": 0.769,
+        "lockedSave": 0.9
+      }
+    },
+    {
+      "seed": 2,
+      "digitForDigit": true,
+      "head": {
+        "goals": 4,
+        "shots": 25,
+        "passes": 786,
+        "passFail": 196,
+        "offsides": 14,
+        "throwIn": 42,
+        "notReached": 13,
+        "clearance": 38,
+        "passPct": 0.8,
+        "lockedSave": 0.692
+      },
+      "live": {
+        "goals": 4,
+        "shots": 25,
+        "passes": 786,
+        "passFail": 196,
+        "offsides": 14,
+        "throwIn": 42,
+        "notReached": 13,
+        "clearance": 38,
+        "passPct": 0.8,
+        "lockedSave": 0.692
+      }
+    }
+  ],
+  "pooledMeanLead": 5.9
+}
