@@ -28,6 +28,8 @@
 - `cycles/cycle-line-hold-2026-11-13/ab-linehold.json` — line-hold 10 seed (TBD).
 - `cycles/cycle-line-hold-2026-11-13/b21.json` — thí nghiệm B-21 (TBD).
 - `cycles/cycle-line-hold-2026-11-13/probe-contract.ts` — probe chẩn đoán fail contract (evidence).
+- `cycles/cycle-line-hold-2026-11-13/probe-trace-size.ts` — probe kích thước trace serialised (fix round 7, F-11 — đã commit trong ee7b290 nhưng §1 cũ không liệt kê).
+- **Fix round 7 (QC vong-07 → fixReport_7, xem `audit/vong-07/fixReport_7.md`):** `b21-fixed-sign.json` (B-21 chạy lại với dấu đã sửa), `ab-linehold-fixed-sign.json` (A/B g=0 với dấu đã sửa), `audit/vong-07/fixReport_7.md`. Log chạy (`b21-fixed-sign.log`, `ab-fixed-sign.log`, `lh-suite-fix7.log`, `probe-trace-size-fix7.log`) KHÔNG commit (`.gitignore` chặn `*.log`, như §9) — nằm trên disk trong cycle dir cho QC đọc.
 
 **Sửa (commit):**
 - `engine/src/sim.ts` — CHỈ các hook §6.2 (§3, hunk-by-hunk với số dòng).
@@ -50,7 +52,7 @@ Một nguồn sự thật duy nhất cho graph — không định nghĩa graph l
 | `triangleArea` | Shoelace, cùng công thức bảng §1.3 | §6.1 |
 | `phaseClock` / `defPhaseClock` | Clamp 0–300 / 0–240 tick | §3.6 |
 | `lineState` | §4.1 + §6.1 (xem §2.1) | §4, §6.1 |
-| `linePull` | `c_ℓ = −sign(e_ℓ) × g_pull × |e_ℓ| × û_ℓ`, e = lenNow − lenPhaseStart; BLANK → 0 cả hai đầu (R3-03) | §6.2 |
+| `linePull` | `c_ℓ = +sign(e_ℓ) × g_pull × |e_ℓ| × û_ℓ`, e = lenNow − lenPhaseStart; BLANK → 0 cả hai đầu (R3-03) — **FIX ROUND 7 (2026-11-13): dấu đã sửa từ −sign thành +sign theo quyết Danny (lời văn thắng); xem §8 OF-14 + fixReport_7** | §6.2 |
 | `slotForPlayer` | Position (+ anchor fixture cho DC: y<34 → LCB, còn lại RCB) → slot; null ngoài graph | §1.1 |
 | `phaseDeformationOffset` | `REST_POS − anchor`; toàn null v1 → `[0, 0]` | §6.2 |
 | `RunLogEntry` + `appendRunEntry` / `closeRunEntry` | Log run; close lần hai là no-op; tối đa 1 entry mở / cầu thủ | §6.1 R3-01c |
@@ -237,6 +239,12 @@ Tác dụng phụ ở gain cao (bằng chứng phụ, không phải verdict tố
 
 **Không gain nào được chọn hay hard-code ở đây** — và với kết quả này thì cũng không có gain nào ĐÁNG chọn cho tới khi OF-14 được quyết (công thức hay lời văn thắng). Code shipped giữ mặc định g_pull = 0.
 
+### 7.1 B-21 chạy lại — dấu đã sửa (fix round 7, 2026-11-13)
+
+- Lệnh: `node measure-line-hold-ab.ts <repo> b21-fixed-sign.json 0 b21` — cùng gains [0, 0.05, 0.1, 0.25, 0.5, 1.0] × seeds [42, 1, 2], cùng phương pháp với §7. Kết quả đầy đủ trong `b21-fixed-sign.json` (KHÔNG ghi đè `b21.json`).
+- **D9 đo theo nghĩa đen lần này** (`d9LiteralFromSamples`): chỉ line đã nhận kéo, đo ở chu kỳ tiếp theo; ở g=0 D9 là vacuous (null). Phép đo cũ giữ lại dưới tên `d9proxy` để đối chiếu.
+- Kết quả + quyết gain: **ĐÃ ĐIỀN (xem fixReport_7 mục B-21). Tóm tắt: D9 literal (a) 4.817 → 4.770 → 4.569 → 4.537 → 4.314 m và (b) 70.4% → 70.3% → 69.1% → 68.5% → 67.4% khi gain 0.05 → 1.0 (g=0 vacuous); giảm đơn điệu ở cả 3 seed — lực kéo restoring hoạt động đúng lời văn. Argmin theo luật design: g=1.0. Gain được chọn: g_pull = 0.25 (D9(a) 4.569, (b) 69.1%, play gần như trong băng; g=1.0 và g=0.5 lệch play — shots 26 / 20 vs băng 7–17). Mặc định shipped trong code GIỮ 0 trong vòng này (T3 đo g=0, probe T3 không truyền gain — đổi default sẽ lệch đo T3); đổi default thành 0.25 là follow-up một dòng sau QC vòng 08.**
+
 ## 8. Open findings / gaps (cho QC + Danny — không giấu, không tự quyết)
 
 | # | Gap | Trạng thái v1 | Cần ai quyết |
@@ -254,7 +262,9 @@ Tác dụng phụ ở gain cao (bằng chứng phụ, không phải verdict tố
 | OF-11 | **Set piece freeze (Q-05) chưa implement** — line-state trong set piece phải đóng băng + cờ `frozen` (§3.9). | v1 KHÔNG đóng băng (không có tín hiệu set-piece trong lineHoldTick). Ghi nhận là gap — design §6.1 không đưa freeze vào contract implement, chỉ nêu ở §3.9. | QC/Danny: có đưa freeze vào v1.1 không (cần tín hiệu set-piece nào?). |
 | OF-12 | **Hub loss (CAM vắng) ngoài phạm vi v1** (§3.9) — graph giả định 11v11. | Không xử lý (fixture suy biến thiếu slot chỉ được skip an toàn, không nối lại graph). | Ngoài phạm vi v1. |
 | OF-13 | **(a) `runLog`/`LinePrediction` từng chứa tham chiếu Player object → `JSON.stringify(result)` throw** (circular qua `runCarrier`) — bug thật của T2, tìm bằng probe đo kích thước trace (LAP-10X vòng 6). **(b) Trace serialised ~233 MB/trận 90 phút** (1.3M samples, phủ 5 Hz 96–97% vì cửa sổ ±10 s chồng nhau) — đúng luật cửa sổ của design nhưng không bounded trong thực tế. | (a) ĐÃ SỬA: identity plain (name+side), bỏ field `player: object`; regression test JSON stringify trong test 11. (b) Chưa đổi luật lấy mẫu — cần quyết: giảm mẫu / cap số samples / chỉ giữ summaries + transitions / chấp nhận. | QC xác nhận fix (a); Danny/QC quyết (b). |
-| OF-14 | **MÂU THUẪN TRONG DESIGN §6.2 — công thức lực kéo ngược dấu với lời văn (B-21 chứng minh bằng số).** Lời văn: "û_ℓ là vector đơn vị từ p tới đầu kia... (kéo p về phía đầu kia khi line CĂNG, đẩy ra khi line CHÙNG)". Công thức: `c_ℓ = −sign(e_ℓ) × g_pull × |e_ℓ| × û_ℓ`. Với CĂNG (e>0, line dài hơn mốc): lời văn đòi kéo về phía đầu kia (+û), công thức cho −û (đẩy ra xa). Với CHÙNG (e<0): lời văn đòi đẩy ra (−û), công thức cho +û (kéo vào). Công thức là anti-restoring ở cả hai chiều. Code T2 implement ĐÚNG CÔNG THỨC như viết (û = từ p tới đầu kia, đã đối chiếu `unitFrom` trong sim.ts), và B-21 đo đúng hệ quả: meanAbsE tăng đơn điệu 4.78 → 5.79 m khi gain 0 → 1.0, %\|e\| tăng 68.7% → 72.2%. | Không sửa code, không tự chọn phe (công thức hay lời văn thắng là quyết định của T1/Danny/QC). Không gain nào được chọn cho tới khi quyết xong. | **T1/Danny/QC — CHẶN cho mọi gain > 0.** Follow-up rẻ khi đã quyết: chạy lại B-21 với phía thắng để xem D9 có giảm không (không chạy trước khi quyết — đó là đổi công thức, không phải thí nghiệm gain). |
+| OF-14 | **MÂU THUẪN TRONG DESIGN §6.2 — công thức lực kéo ngược dấu với lời văn (B-21 chứng minh bằng số).** Lời văn: "û_ℓ là vector đơn vị từ p tới đầu kia... (kéo p về phía đầu kia khi line CĂNG, đẩy ra khi line CHÙNG)". Công thức: `c_ℓ = −sign(e_ℓ) × g_pull × |e_ℓ| × û_ℓ`. Với CĂNG (e>0, line dài hơn mốc): lời văn đòi kéo về phía đầu kia (+û), công thức cho −û (đẩy ra xa). Với CHÙNG (e<0): lời văn đòi đẩy ra (−û), công thức cho +û (kéo vào). Công thức là anti-restoring ở cả hai chiều. Code T2 implement ĐÚNG CÔNG THỨC như viết (û = từ p tới đầu kia, đã đối chiếu `unitFrom` trong sim.ts), và B-21 đo đúng hệ quả: meanAbsE tăng đơn điệu 4.78 → 5.79 m khi gain 0 → 1.0, %\|e\| tăng 68.7% → 72.2%. | **ĐÃ QUYẾT + ĐÃ SỬA fix round 7 (2026-11-13, Danny 19:36): lời văn thắng — công thức theo lời văn, restoring. `linePull` đổi thành `+sign(e)·g·\|e\|·û`; DESIGN §6.2 + hàng B-21 §7.1 sửa theo; lời văn §6.2 KHÔNG đổi; test `linePull` sửa cả số lẫn lời (F-03). B-21 chạy lại với dấu đã sửa: xem §7.1 + `b21-fixed-sign.json`. Hook `sim.ts` không cần đổi — `unitFrom` đã đúng định nghĩa û (đối chiếu fix round 7).** |
+| OF-15 | **F-02 (audit vong-07): không có quy tắc sinh prediction — KHÔNG tự bịa.** (Nội dung như OF-1; nhắc lại ở đây vì vòng fix 7 được lệnh để mở.) | Vẫn mở sau fix round 7 — theo lệnh, không bịa trigger. T3 không đo được P2/P3 cho tới khi có quy tắc sinh. | **Danny/QC — vẫn CHẶN cho tầng prediction.** |
+| OF-16 | **F-05 (audit vong-07): hiệu năng + trace — ĐÃ ĐO LẠI fix round 7, chưa tối ưu.** Trận 90 phút ~51–73 s CPU (~5.7× baseline ~9 s; wall A/B re-run 1,811 s/10 trận là số nhiễm tải tranh chấp — xem fixReport_7); suite đầy đủ ~31 phút (v1, lúc rỗi); trace probe lại fix round 7: lineHold 28.0 MB/600 s → **~252 MB/trận** (v1 ~233 MB, +8% do cờ `frozen` + `restDefenceWarnings`), runLog ~4.5 MB/trận; `perceivedMate` ~2.9M lần/trận đo thật (600 s: 321,850 → ×9 ≈ 2.90M), trong đó line-hold chiếm ~2.7M (50 cặp directed × 2 đội × 27,000 chu kỳ) — số 4.6M của audit vong-07 là sai số học (86 cặp không tồn tại: mọi cạnh tam giác đều là line nên chỉ có 50 cặp directed). Không tối ưu trong vòng này — là quyết riêng của Danny. | Chưa tối ưu; không làm perf tệ hơn (pull tính cùng chỗ, freeze còn bớt việc trong cửa sổ restart). | **Danny — quyết tối ưu hay chấp nhận (chỉ chạy đo lường / cap trace).** |
 
 ## 9. Commit
 
@@ -264,3 +274,11 @@ Tác dụng phụ ở gain cao (bằng chứng phụ, không phải verdict tố
 - **3 log suite (`lh-suite-baseline.log`, `lh-suite-fixed.log`, `lh-suite-final.log`) KHÔNG commit** — repo `.gitignore:32` chặn `*.log`; không force-add (không tự phá luật ignore). Log nằm trên disk trong cycle dir cho QC đọc; mọi con số đã nằm trong file .md + .json đã commit.
 - `git status` kiểm tra trước commit: chỉ các file §1 được stage; các change có sẵn (recal restarts.test.ts, DIAG/IMPLEMENT notes, FC27 queue, modern-football indexes, viewer timeline, untracked cycle khác) còn nguyên, không stage.
 - Không push, không deploy.
+
+### 9.1 Fix round 7 (QC vong-07 → fixReport_7, 2026-11-13)
+
+- Commit: TBD — ghi hash sau khi commit (trên HEAD `ee7b290`).
+- Stage tường minh: `engine/src/line-hold.ts`, `engine/src/sim.ts`, `engine/src/types.ts`, `engine/test/line-hold.test.ts`, `cycles/cycle-line-hold-2026-11-13/measure-line-hold-ab.ts`, `cycles/cycle-line-hold-2026-11-13/DESIGN-LINE-HOLD-4231.md`, `cycles/cycle-line-hold-2026-11-13/IMPLEMENT-LINE-HOLD.md` (file này), `cycles/cycle-line-hold-2026-11-13/b21-fixed-sign.json`, `cycles/cycle-line-hold-2026-11-13/ab-linehold-fixed-sign.json`, `cycles/cycle-line-hold-2026-11-13/audit/vong-07/fixReport_7.md`.
+- Lưu ý: `DESIGN-LINE-HOLD-4231.md` trước vòng này là untracked (T2 không commit nó trong ee7b290); vòng fix 7 stage nó vì quyết F-01 sống trong DESIGN §6.2 — QC vòng 08 cần thấy đổi design trong cùng commit với đổi code.
+- Log chạy vòng 7 (`b21-fixed-sign.log`, `ab-fixed-sign.log`, `lh-suite-fix7.log`, `lh-suite-fix7-killed.log`, `b21-fixed-sign-partial.log`, `probe-trace-size-fix7.log`) KHÔNG commit (`.gitignore` chặn `*.log`). Script chạy `run-fix7-chain.sh` là scratch, không commit.
+- Push: fast-forward only, sau khi `git ls-remote` xác nhận remote ở `507808f` hoặc `ee7b290`. Không deploy.

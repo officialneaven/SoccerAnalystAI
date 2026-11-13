@@ -1,0 +1,2461 @@
+{
+  "mode": "b21",
+  "gPull": 0,
+  "repoRoot": "/home/hatch/workspace/SoccerAnalystAI",
+  "seeds": [
+    42,
+    1,
+    2,
+    42,
+    1,
+    2,
+    42,
+    1,
+    2,
+    42,
+    1,
+    2,
+    42,
+    1,
+    2,
+    42,
+    1,
+    2
+  ],
+  "rows": [
+    {
+      "seed": 42,
+      "gPull": 0,
+      "score": "1-0",
+      "goals": 1,
+      "shots": 7,
+      "offsides": 12,
+      "fouls": 13,
+      "passes": 634,
+      "passFailed": 413,
+      "corners": 1,
+      "saves": 3,
+      "runSeconds": 218.6,
+      "lineHold": {
+        "transitions": 115463,
+        "breaks": 612,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 13,
+        "frozenSamples": 31050,
+        "samples": 1293875,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5329,
+            "transitions": 13014,
+            "breaks": 13,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5329,
+            "transitions": 12506,
+            "breaks": 23,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3734,
+            "transitions": 10612,
+            "breaks": 6,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 8070,
+            "transitions": 10965,
+            "breaks": 294,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 4165,
+            "transitions": 8902,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5313,
+            "transitions": 12151,
+            "breaks": 6,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5313,
+            "transitions": 12365,
+            "breaks": 16,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8288,
+            "transitions": 11430,
+            "breaks": 239,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3366,
+            "transitions": 10985,
+            "breaks": 5,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 4643,
+            "transitions": 10640,
+            "breaks": 6,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 279,
+            "transitions": 1055,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 171,
+            "transitions": 838,
+            "breaks": 2,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": null,
+        "pctIncreased": null,
+        "pairs": 0,
+        "pulledSamples": 0,
+        "blankSamples": 190239,
+        "note": "g_pull = 0 — no pull applied; D9 vacuous (no line received pull)"
+      },
+      "d9proxy": {
+        "meanAbsE": 4.915,
+        "samples": 1103636,
+        "blankSamples": 190239,
+        "incPairs": 747806,
+        "totalPairs": 1091182,
+        "pctIncreased": 68.5
+      },
+      "runLog": {
+        "entries": 17860,
+        "openAtEnd": 14,
+        "capCloses": 8143,
+        "byReason": {
+          "cap": 8143,
+          "anticipation-entry": 3614,
+          "carrier": 4412,
+          "store-drop": 1181,
+          "became-carrier": 248,
+          "m2-block": 248,
+          "open": 14
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "gPull": 0,
+      "score": "0-2",
+      "goals": 2,
+      "shots": 9,
+      "offsides": 12,
+      "fouls": 13,
+      "passes": 676,
+      "passFailed": 441,
+      "corners": 0,
+      "saves": 0,
+      "runSeconds": 207.5,
+      "lineHold": {
+        "transitions": 122149,
+        "breaks": 574,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 11,
+        "frozenSamples": 22950,
+        "samples": 1307800,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5314,
+            "transitions": 13629,
+            "breaks": 13,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5314,
+            "transitions": 13191,
+            "breaks": 10,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 4042,
+            "transitions": 9552,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 7756,
+            "transitions": 11073,
+            "breaks": 262,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3452,
+            "transitions": 10547,
+            "breaks": 9,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5588,
+            "transitions": 13387,
+            "breaks": 8,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5588,
+            "transitions": 13255,
+            "breaks": 14,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8342,
+            "transitions": 12174,
+            "breaks": 251,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 4315,
+            "transitions": 11054,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3786,
+            "transitions": 12261,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 262,
+            "transitions": 1059,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 241,
+            "transitions": 967,
+            "breaks": 0,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": null,
+        "pctIncreased": null,
+        "pairs": 0,
+        "pulledSamples": 0,
+        "blankSamples": 182996,
+        "note": "g_pull = 0 — no pull applied; D9 vacuous (no line received pull)"
+      },
+      "d9proxy": {
+        "meanAbsE": 4.682,
+        "samples": 1124804,
+        "blankSamples": 182996,
+        "incPairs": 760707,
+        "totalPairs": 1112367,
+        "pctIncreased": 68.4
+      },
+      "runLog": {
+        "entries": 18861,
+        "openAtEnd": 11,
+        "capCloses": 8393,
+        "byReason": {
+          "cap": 8393,
+          "anticipation-entry": 3923,
+          "store-drop": 1302,
+          "carrier": 4715,
+          "became-carrier": 276,
+          "m2-block": 241,
+          "open": 11
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "gPull": 0,
+      "score": "1-3",
+      "goals": 4,
+      "shots": 16,
+      "offsides": 11,
+      "fouls": 12,
+      "passes": 684,
+      "passFailed": 381,
+      "corners": 1,
+      "saves": 3,
+      "runSeconds": 99.6,
+      "lineHold": {
+        "transitions": 117793,
+        "breaks": 583,
+        "p4bWarnings": 10,
+        "restDefenceWarnings": 12,
+        "frozenSamples": 36050,
+        "samples": 1311625,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5127,
+            "transitions": 12233,
+            "breaks": 16,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5127,
+            "transitions": 11935,
+            "breaks": 12,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 3775,
+            "transitions": 9636,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 7918,
+            "transitions": 11248,
+            "breaks": 275,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3910,
+            "transitions": 11818,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5181,
+            "transitions": 11968,
+            "breaks": 8,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5181,
+            "transitions": 12031,
+            "breaks": 12,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8774,
+            "transitions": 11722,
+            "breaks": 248,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3568,
+            "transitions": 11764,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 4994,
+            "transitions": 11544,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 233,
+            "transitions": 1095,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 212,
+            "transitions": 799,
+            "breaks": 0,
+            "p4b": 10
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": null,
+        "pctIncreased": null,
+        "pairs": 0,
+        "pulledSamples": 0,
+        "blankSamples": 194283,
+        "note": "g_pull = 0 — no pull applied; D9 vacuous (no line received pull)"
+      },
+      "d9proxy": {
+        "meanAbsE": 4.99,
+        "samples": 1117342,
+        "blankSamples": 194283,
+        "incPairs": 757047,
+        "totalPairs": 1104726,
+        "pctIncreased": 68.5
+      },
+      "runLog": {
+        "entries": 18509,
+        "openAtEnd": 10,
+        "capCloses": 8450,
+        "byReason": {
+          "cap": 8450,
+          "anticipation-entry": 3616,
+          "store-drop": 1220,
+          "carrier": 4777,
+          "became-carrier": 261,
+          "m2-block": 175,
+          "open": 10
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "gPull": 0.05,
+      "score": "1-1",
+      "goals": 2,
+      "shots": 8,
+      "offsides": 18,
+      "fouls": 6,
+      "passes": 655,
+      "passFailed": 457,
+      "corners": 1,
+      "saves": 1,
+      "runSeconds": 181.2,
+      "lineHold": {
+        "transitions": 123176,
+        "breaks": 534,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 11,
+        "frozenSamples": 40050,
+        "samples": 1308200,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5590,
+            "transitions": 14198,
+            "breaks": 9,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5590,
+            "transitions": 13794,
+            "breaks": 18,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3530,
+            "transitions": 10598,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 7544,
+            "transitions": 10896,
+            "breaks": 265,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 3755,
+            "transitions": 9540,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5783,
+            "transitions": 13774,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5783,
+            "transitions": 14002,
+            "breaks": 7,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8083,
+            "transitions": 11628,
+            "breaks": 224,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 4607,
+            "transitions": 11518,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3295,
+            "transitions": 11346,
+            "breaks": 2,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 181,
+            "transitions": 756,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 259,
+            "transitions": 1126,
+            "breaks": 0,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.608,
+        "pctIncreased": 70.5,
+        "pairs": 778190,
+        "pulledSamples": 778190,
+        "blankSamples": 191422,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.71,
+        "samples": 1116778,
+        "blankSamples": 191422,
+        "incPairs": 751727,
+        "totalPairs": 1104120,
+        "pctIncreased": 68.1
+      },
+      "runLog": {
+        "entries": 18628,
+        "openAtEnd": 12,
+        "capCloses": 8330,
+        "byReason": {
+          "cap": 8330,
+          "anticipation-entry": 3768,
+          "carrier": 4778,
+          "store-drop": 1204,
+          "m2-block": 238,
+          "became-carrier": 298,
+          "open": 12
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "gPull": 0.05,
+      "score": "1-2",
+      "goals": 3,
+      "shots": 10,
+      "offsides": 10,
+      "fouls": 12,
+      "passes": 674,
+      "passFailed": 420,
+      "corners": 0,
+      "saves": 0,
+      "runSeconds": 251.9,
+      "lineHold": {
+        "transitions": 117680,
+        "breaks": 570,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 6,
+        "frozenSamples": 29150,
+        "samples": 1298875,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5271,
+            "transitions": 13306,
+            "breaks": 9,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5271,
+            "transitions": 12480,
+            "breaks": 21,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 3896,
+            "transitions": 9219,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 7589,
+            "transitions": 10529,
+            "breaks": 294,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3535,
+            "transitions": 10757,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5260,
+            "transitions": 12907,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5260,
+            "transitions": 12667,
+            "breaks": 12,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8880,
+            "transitions": 11865,
+            "breaks": 225,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 5000,
+            "transitions": 11524,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3703,
+            "transitions": 11093,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 158,
+            "transitions": 744,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 177,
+            "transitions": 589,
+            "breaks": 2,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.866,
+        "pctIncreased": 70.2,
+        "pairs": 778654,
+        "pulledSamples": 778654,
+        "blankSamples": 189898,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.939,
+        "samples": 1108977,
+        "blankSamples": 189898,
+        "incPairs": 747467,
+        "totalPairs": 1096153,
+        "pctIncreased": 68.2
+      },
+      "runLog": {
+        "entries": 17973,
+        "openAtEnd": 10,
+        "capCloses": 8034,
+        "byReason": {
+          "cap": 8034,
+          "anticipation-entry": 3589,
+          "carrier": 4730,
+          "store-drop": 1117,
+          "became-carrier": 289,
+          "m2-block": 204,
+          "open": 10
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "gPull": 0.05,
+      "score": "0-0",
+      "goals": 0,
+      "shots": 7,
+      "offsides": 15,
+      "fouls": 11,
+      "passes": 686,
+      "passFailed": 392,
+      "corners": 0,
+      "saves": 1,
+      "runSeconds": 277.7,
+      "lineHold": {
+        "transitions": 117866,
+        "breaks": 586,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 14,
+        "frozenSamples": 20050,
+        "samples": 1308550,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 4995,
+            "transitions": 12379,
+            "breaks": 6,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 4995,
+            "transitions": 11682,
+            "breaks": 19,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 4462,
+            "transitions": 10921,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 8376,
+            "transitions": 11600,
+            "breaks": 295,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3754,
+            "transitions": 11484,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 4992,
+            "transitions": 11958,
+            "breaks": 2,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 4992,
+            "transitions": 11869,
+            "breaks": 18,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8637,
+            "transitions": 11653,
+            "breaks": 233,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3629,
+            "transitions": 11642,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 4708,
+            "transitions": 10863,
+            "breaks": 8,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 300,
+            "transitions": 1108,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 160,
+            "transitions": 707,
+            "breaks": 0,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.978,
+        "pctIncreased": 70.4,
+        "pairs": 787702,
+        "pulledSamples": 787702,
+        "blankSamples": 192126,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 5.039,
+        "samples": 1116424,
+        "blankSamples": 192126,
+        "incPairs": 755409,
+        "totalPairs": 1103771,
+        "pctIncreased": 68.4
+      },
+      "runLog": {
+        "entries": 18951,
+        "openAtEnd": 11,
+        "capCloses": 8719,
+        "byReason": {
+          "cap": 8719,
+          "anticipation-entry": 3813,
+          "carrier": 4631,
+          "store-drop": 1316,
+          "became-carrier": 263,
+          "m2-block": 198,
+          "open": 11
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "gPull": 0.1,
+      "score": "1-0",
+      "goals": 1,
+      "shots": 13,
+      "offsides": 9,
+      "fouls": 12,
+      "passes": 637,
+      "passFailed": 451,
+      "corners": 1,
+      "saves": 3,
+      "runSeconds": 243.6,
+      "lineHold": {
+        "transitions": 124879,
+        "breaks": 520,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 19,
+        "frozenSamples": 29200,
+        "samples": 1319050,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5619,
+            "transitions": 13926,
+            "breaks": 12,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5619,
+            "transitions": 13625,
+            "breaks": 5,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3505,
+            "transitions": 11405,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 7031,
+            "transitions": 11021,
+            "breaks": 254,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 3327,
+            "transitions": 8985,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5718,
+            "transitions": 13458,
+            "breaks": 2,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5718,
+            "transitions": 13797,
+            "breaks": 12,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8632,
+            "transitions": 12549,
+            "breaks": 227,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 4090,
+            "transitions": 13066,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 4286,
+            "transitions": 10956,
+            "breaks": 2,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 199,
+            "transitions": 1153,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 256,
+            "transitions": 938,
+            "breaks": 0,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.583,
+        "pctIncreased": 70.5,
+        "pairs": 797229,
+        "pulledSamples": 797229,
+        "blankSamples": 188931,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.609,
+        "samples": 1130119,
+        "blankSamples": 188931,
+        "incPairs": 766583,
+        "totalPairs": 1117608,
+        "pctIncreased": 68.6
+      },
+      "runLog": {
+        "entries": 18451,
+        "openAtEnd": 16,
+        "capCloses": 8280,
+        "byReason": {
+          "cap": 8280,
+          "anticipation-entry": 3810,
+          "carrier": 4696,
+          "store-drop": 1152,
+          "m2-block": 210,
+          "became-carrier": 287,
+          "open": 16
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "gPull": 0.1,
+      "score": "0-2",
+      "goals": 2,
+      "shots": 7,
+      "offsides": 11,
+      "fouls": 14,
+      "passes": 690,
+      "passFailed": 402,
+      "corners": 0,
+      "saves": 0,
+      "runSeconds": 194.7,
+      "lineHold": {
+        "transitions": 117016,
+        "breaks": 599,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 7,
+        "frozenSamples": 26750,
+        "samples": 1297375,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5201,
+            "transitions": 12593,
+            "breaks": 14,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5201,
+            "transitions": 12501,
+            "breaks": 15,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 4134,
+            "transitions": 9571,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 7494,
+            "transitions": 10932,
+            "breaks": 250,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3134,
+            "transitions": 10657,
+            "breaks": 2,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5226,
+            "transitions": 12198,
+            "breaks": 9,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5226,
+            "transitions": 12243,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 9079,
+            "transitions": 12114,
+            "breaks": 283,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 5667,
+            "transitions": 11355,
+            "breaks": 11,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 226,
+            "transitions": 1086,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3257,
+            "transitions": 10893,
+            "breaks": 6,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 155,
+            "transitions": 873,
+            "breaks": 0,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.883,
+        "pctIncreased": 70.1,
+        "pairs": 769513,
+        "pulledSamples": 769513,
+        "blankSamples": 196226,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.975,
+        "samples": 1101149,
+        "blankSamples": 196226,
+        "incPairs": 743635,
+        "totalPairs": 1088275,
+        "pctIncreased": 68.3
+      },
+      "runLog": {
+        "entries": 19047,
+        "openAtEnd": 10,
+        "capCloses": 8781,
+        "byReason": {
+          "cap": 8781,
+          "anticipation-entry": 3762,
+          "store-drop": 1216,
+          "carrier": 4793,
+          "became-carrier": 260,
+          "m2-block": 225,
+          "open": 10
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "gPull": 0.1,
+      "score": "0-2",
+      "goals": 2,
+      "shots": 18,
+      "offsides": 7,
+      "fouls": 9,
+      "passes": 650,
+      "passFailed": 397,
+      "corners": 1,
+      "saves": 4,
+      "runSeconds": 188.1,
+      "lineHold": {
+        "transitions": 117258,
+        "breaks": 618,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 12,
+        "frozenSamples": 28450,
+        "samples": 1287000,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5096,
+            "transitions": 12279,
+            "breaks": 14,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5096,
+            "transitions": 12083,
+            "breaks": 28,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 5100,
+            "transitions": 11029,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 9052,
+            "transitions": 11702,
+            "breaks": 301,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3658,
+            "transitions": 11326,
+            "breaks": 2,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5087,
+            "transitions": 12295,
+            "breaks": 9,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5087,
+            "transitions": 12189,
+            "breaks": 17,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 7765,
+            "transitions": 11205,
+            "breaks": 235,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3182,
+            "transitions": 11033,
+            "breaks": 8,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 4407,
+            "transitions": 10266,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 294,
+            "transitions": 1082,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 176,
+            "transitions": 769,
+            "breaks": 0,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.845,
+        "pctIncreased": 70.3,
+        "pairs": 761192,
+        "pulledSamples": 761192,
+        "blankSamples": 192009,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.933,
+        "samples": 1094991,
+        "blankSamples": 192009,
+        "incPairs": 739105,
+        "totalPairs": 1081932,
+        "pctIncreased": 68.3
+      },
+      "runLog": {
+        "entries": 18563,
+        "openAtEnd": 11,
+        "capCloses": 8723,
+        "byReason": {
+          "cap": 8723,
+          "anticipation-entry": 3640,
+          "store-drop": 1203,
+          "carrier": 4527,
+          "m2-block": 219,
+          "became-carrier": 240,
+          "open": 11
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "gPull": 0.25,
+      "score": "1-0",
+      "goals": 1,
+      "shots": 10,
+      "offsides": 9,
+      "fouls": 12,
+      "passes": 706,
+      "passFailed": 409,
+      "corners": 1,
+      "saves": 5,
+      "runSeconds": 158.6,
+      "lineHold": {
+        "transitions": 118340,
+        "breaks": 552,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 15,
+        "frozenSamples": 30950,
+        "samples": 1288950,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5143,
+            "transitions": 12978,
+            "breaks": 7,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5143,
+            "transitions": 12620,
+            "breaks": 10,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3632,
+            "transitions": 11030,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 8687,
+            "transitions": 11629,
+            "breaks": 287,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 4820,
+            "transitions": 10979,
+            "breaks": 2,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5171,
+            "transitions": 12485,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5171,
+            "transitions": 12242,
+            "breaks": 17,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 7999,
+            "transitions": 11297,
+            "breaks": 215,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 294,
+            "transitions": 1361,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3844,
+            "transitions": 11347,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 3861,
+            "transitions": 9364,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 235,
+            "transitions": 1008,
+            "breaks": 0,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.527,
+        "pctIncreased": 69.1,
+        "pairs": 774811,
+        "pulledSamples": 774811,
+        "blankSamples": 187676,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.654,
+        "samples": 1101274,
+        "blankSamples": 187676,
+        "incPairs": 732331,
+        "totalPairs": 1088856,
+        "pctIncreased": 67.3
+      },
+      "runLog": {
+        "entries": 18190,
+        "openAtEnd": 9,
+        "capCloses": 8083,
+        "byReason": {
+          "cap": 8083,
+          "anticipation-entry": 3742,
+          "carrier": 4658,
+          "store-drop": 1199,
+          "m2-block": 229,
+          "became-carrier": 270,
+          "open": 9
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "gPull": 0.25,
+      "score": "0-0",
+      "goals": 0,
+      "shots": 8,
+      "offsides": 11,
+      "fouls": 8,
+      "passes": 649,
+      "passFailed": 409,
+      "corners": 0,
+      "saves": 2,
+      "runSeconds": 107.2,
+      "lineHold": {
+        "transitions": 116302,
+        "breaks": 681,
+        "p4bWarnings": 7,
+        "restDefenceWarnings": 18,
+        "frozenSamples": 42100,
+        "samples": 1288725,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5252,
+            "transitions": 12608,
+            "breaks": 25,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5252,
+            "transitions": 12566,
+            "breaks": 22,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 4446,
+            "transitions": 9677,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 8263,
+            "transitions": 11658,
+            "breaks": 315,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3526,
+            "transitions": 11097,
+            "breaks": 5,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5090,
+            "transitions": 11871,
+            "breaks": 5,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5090,
+            "transitions": 12160,
+            "breaks": 15,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8395,
+            "transitions": 11305,
+            "breaks": 278,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 4820,
+            "transitions": 10661,
+            "breaks": 7,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3425,
+            "transitions": 10782,
+            "breaks": 8,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 291,
+            "transitions": 1143,
+            "breaks": 1,
+            "p4b": 7
+          },
+          "away:build_up": {
+            "cycles": 150,
+            "transitions": 774,
+            "breaks": 0,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.531,
+        "pctIncreased": 68.8,
+        "pairs": 753267,
+        "pulledSamples": 753267,
+        "blankSamples": 185690,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.654,
+        "samples": 1103035,
+        "blankSamples": 185690,
+        "incPairs": 730193,
+        "totalPairs": 1090716,
+        "pctIncreased": 66.9
+      },
+      "runLog": {
+        "entries": 17714,
+        "openAtEnd": 8,
+        "capCloses": 8139,
+        "byReason": {
+          "cap": 8139,
+          "anticipation-entry": 3505,
+          "carrier": 4496,
+          "became-carrier": 245,
+          "store-drop": 1116,
+          "m2-block": 205,
+          "open": 8
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "gPull": 0.25,
+      "score": "0-3",
+      "goals": 3,
+      "shots": 11,
+      "offsides": 8,
+      "fouls": 13,
+      "passes": 669,
+      "passFailed": 424,
+      "corners": 0,
+      "saves": 3,
+      "runSeconds": 118.8,
+      "lineHold": {
+        "transitions": 118045,
+        "breaks": 583,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 14,
+        "frozenSamples": 28200,
+        "samples": 1309150,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5335,
+            "transitions": 13046,
+            "breaks": 11,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5335,
+            "transitions": 12622,
+            "breaks": 11,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 4085,
+            "transitions": 9433,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 7568,
+            "transitions": 11132,
+            "breaks": 287,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3295,
+            "transitions": 10004,
+            "breaks": 7,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5379,
+            "transitions": 12726,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5379,
+            "transitions": 12849,
+            "breaks": 16,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8718,
+            "transitions": 12070,
+            "breaks": 236,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3821,
+            "transitions": 11050,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 4736,
+            "transitions": 11401,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 161,
+            "transitions": 663,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 188,
+            "transitions": 1049,
+            "breaks": 0,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.65,
+        "pctIncreased": 69.3,
+        "pairs": 783232,
+        "pulledSamples": 783232,
+        "blankSamples": 191666,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.703,
+        "samples": 1117484,
+        "blankSamples": 191666,
+        "incPairs": 747517,
+        "totalPairs": 1104645,
+        "pctIncreased": 67.7
+      },
+      "runLog": {
+        "entries": 18472,
+        "openAtEnd": 11,
+        "capCloses": 8374,
+        "byReason": {
+          "cap": 8374,
+          "anticipation-entry": 3695,
+          "carrier": 4770,
+          "store-drop": 1140,
+          "m2-block": 212,
+          "became-carrier": 270,
+          "open": 11
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "gPull": 0.5,
+      "score": "1-1",
+      "goals": 2,
+      "shots": 9,
+      "offsides": 15,
+      "fouls": 5,
+      "passes": 674,
+      "passFailed": 411,
+      "corners": 3,
+      "saves": 4,
+      "runSeconds": 125,
+      "lineHold": {
+        "transitions": 119153,
+        "breaks": 611,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 13,
+        "frozenSamples": 46500,
+        "samples": 1318225,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5320,
+            "transitions": 13069,
+            "breaks": 16,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5320,
+            "transitions": 12817,
+            "breaks": 17,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3103,
+            "transitions": 10093,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 7497,
+            "transitions": 11067,
+            "breaks": 276,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 4258,
+            "transitions": 9939,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5403,
+            "transitions": 12616,
+            "breaks": 11,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5403,
+            "transitions": 12463,
+            "breaks": 13,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8780,
+            "transitions": 12147,
+            "breaks": 261,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3695,
+            "transitions": 11782,
+            "breaks": 6,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 4922,
+            "transitions": 11831,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 136,
+            "transitions": 621,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 163,
+            "transitions": 708,
+            "breaks": 1,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.426,
+        "pctIncreased": 68.4,
+        "pairs": 767548,
+        "pulledSamples": 767548,
+        "blankSamples": 201113,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.603,
+        "samples": 1117112,
+        "blankSamples": 201113,
+        "incPairs": 735131,
+        "totalPairs": 1104455,
+        "pctIncreased": 66.6
+      },
+      "runLog": {
+        "entries": 17944,
+        "openAtEnd": 7,
+        "capCloses": 8097,
+        "byReason": {
+          "cap": 8097,
+          "anticipation-entry": 3645,
+          "carrier": 4641,
+          "m2-block": 193,
+          "store-drop": 1064,
+          "became-carrier": 297,
+          "open": 7
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "gPull": 0.5,
+      "score": "1-3",
+      "goals": 4,
+      "shots": 17,
+      "offsides": 13,
+      "fouls": 16,
+      "passes": 640,
+      "passFailed": 408,
+      "corners": 3,
+      "saves": 4,
+      "runSeconds": 117.4,
+      "lineHold": {
+        "transitions": 115341,
+        "breaks": 674,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 17,
+        "frozenSamples": 57400,
+        "samples": 1301450,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5356,
+            "transitions": 12847,
+            "breaks": 13,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5356,
+            "transitions": 12462,
+            "breaks": 21,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 4881,
+            "transitions": 9736,
+            "breaks": 2,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 7964,
+            "transitions": 11462,
+            "breaks": 356,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 2833,
+            "transitions": 9071,
+            "breaks": 9,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5347,
+            "transitions": 12562,
+            "breaks": 10,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5347,
+            "transitions": 12121,
+            "breaks": 28,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8333,
+            "transitions": 11906,
+            "breaks": 214,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3421,
+            "transitions": 10822,
+            "breaks": 8,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 4620,
+            "transitions": 10237,
+            "breaks": 9,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 250,
+            "transitions": 1063,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 292,
+            "transitions": 1052,
+            "breaks": 3,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.576,
+        "pctIncreased": 68.6,
+        "pairs": 749010,
+        "pulledSamples": 749010,
+        "blankSamples": 196131,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.7,
+        "samples": 1105319,
+        "blankSamples": 196131,
+        "incPairs": 728356,
+        "totalPairs": 1092906,
+        "pctIncreased": 66.6
+      },
+      "runLog": {
+        "entries": 17362,
+        "openAtEnd": 6,
+        "capCloses": 7830,
+        "byReason": {
+          "cap": 7830,
+          "anticipation-entry": 3564,
+          "carrier": 4443,
+          "became-carrier": 267,
+          "store-drop": 1047,
+          "m2-block": 205,
+          "open": 6
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "gPull": 0.5,
+      "score": "2-2",
+      "goals": 4,
+      "shots": 20,
+      "offsides": 6,
+      "fouls": 13,
+      "passes": 660,
+      "passFailed": 397,
+      "corners": 1,
+      "saves": 3,
+      "runSeconds": 114.8,
+      "lineHold": {
+        "transitions": 116867,
+        "breaks": 615,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 9,
+        "frozenSamples": 22400,
+        "samples": 1292850,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5067,
+            "transitions": 12618,
+            "breaks": 14,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5067,
+            "transitions": 12378,
+            "breaks": 21,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 4111,
+            "transitions": 9527,
+            "breaks": 6,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 7940,
+            "transitions": 10800,
+            "breaks": 283,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3479,
+            "transitions": 10862,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5079,
+            "transitions": 12351,
+            "breaks": 5,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5079,
+            "transitions": 12315,
+            "breaks": 20,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8914,
+            "transitions": 11723,
+            "breaks": 254,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3566,
+            "transitions": 10716,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 5086,
+            "transitions": 10971,
+            "breaks": 6,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 262,
+            "transitions": 1179,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 350,
+            "transitions": 1427,
+            "breaks": 0,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.608,
+        "pctIncreased": 68.4,
+        "pairs": 775166,
+        "pulledSamples": 775166,
+        "blankSamples": 183990,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.752,
+        "samples": 1108860,
+        "blankSamples": 183990,
+        "incPairs": 734754,
+        "totalPairs": 1096663,
+        "pctIncreased": 67
+      },
+      "runLog": {
+        "entries": 18117,
+        "openAtEnd": 11,
+        "capCloses": 8368,
+        "byReason": {
+          "cap": 8368,
+          "anticipation-entry": 3732,
+          "carrier": 4406,
+          "store-drop": 1166,
+          "became-carrier": 242,
+          "m2-block": 192,
+          "open": 11
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "gPull": 1,
+      "score": "1-1",
+      "goals": 2,
+      "shots": 12,
+      "offsides": 14,
+      "fouls": 10,
+      "passes": 643,
+      "passFailed": 420,
+      "corners": 1,
+      "saves": 1,
+      "runSeconds": 48.8,
+      "lineHold": {
+        "transitions": 118623,
+        "breaks": 567,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 11,
+        "frozenSamples": 41050,
+        "samples": 1305000,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5472,
+            "transitions": 13305,
+            "breaks": 18,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5472,
+            "transitions": 13495,
+            "breaks": 11,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3633,
+            "transitions": 10047,
+            "breaks": 2,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 8292,
+            "transitions": 12051,
+            "breaks": 258,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5365,
+            "transitions": 12915,
+            "breaks": 6,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5365,
+            "transitions": 13113,
+            "breaks": 9,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 7871,
+            "transitions": 11423,
+            "breaks": 255,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 3776,
+            "transitions": 9289,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3823,
+            "transitions": 10904,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 4534,
+            "transitions": 10152,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 125,
+            "transitions": 541,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 272,
+            "transitions": 1388,
+            "breaks": 0,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.267,
+        "pctIncreased": 67.3,
+        "pairs": 778748,
+        "pulledSamples": 778748,
+        "blankSamples": 188623,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.398,
+        "samples": 1116377,
+        "blankSamples": 188623,
+        "incPairs": 724749,
+        "totalPairs": 1104157,
+        "pctIncreased": 65.6
+      },
+      "runLog": {
+        "entries": 16994,
+        "openAtEnd": 9,
+        "capCloses": 7734,
+        "byReason": {
+          "cap": 7734,
+          "anticipation-entry": 3406,
+          "carrier": 4449,
+          "m2-block": 195,
+          "became-carrier": 261,
+          "store-drop": 940,
+          "open": 9
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "gPull": 1,
+      "score": "3-2",
+      "goals": 5,
+      "shots": 26,
+      "offsides": 13,
+      "fouls": 15,
+      "passes": 668,
+      "passFailed": 426,
+      "corners": 1,
+      "saves": 4,
+      "runSeconds": 65.8,
+      "lineHold": {
+        "transitions": 122137,
+        "breaks": 603,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 19,
+        "frozenSamples": 39650,
+        "samples": 1305475,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5647,
+            "transitions": 13808,
+            "breaks": 25,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5647,
+            "transitions": 13503,
+            "breaks": 19,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 3984,
+            "transitions": 9801,
+            "breaks": 0,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 7354,
+            "transitions": 11653,
+            "breaks": 248,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3011,
+            "transitions": 10274,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5511,
+            "transitions": 13188,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5511,
+            "transitions": 13252,
+            "breaks": 19,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8488,
+            "transitions": 12460,
+            "breaks": 274,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 334,
+            "transitions": 1218,
+            "breaks": 2,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3461,
+            "transitions": 10959,
+            "breaks": 8,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 4693,
+            "transitions": 10356,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 359,
+            "transitions": 1665,
+            "breaks": 0,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.322,
+        "pctIncreased": 67.6,
+        "pairs": 776693,
+        "pulledSamples": 776693,
+        "blankSamples": 186611,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.414,
+        "samples": 1118864,
+        "blankSamples": 186611,
+        "incPairs": 731706,
+        "totalPairs": 1106862,
+        "pctIncreased": 66.1
+      },
+      "runLog": {
+        "entries": 18300,
+        "openAtEnd": 7,
+        "capCloses": 8172,
+        "byReason": {
+          "cap": 8172,
+          "anticipation-entry": 3913,
+          "carrier": 4525,
+          "became-carrier": 262,
+          "store-drop": 1203,
+          "m2-block": 218,
+          "open": 7
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "gPull": 1,
+      "score": "0-0",
+      "goals": 0,
+      "shots": 11,
+      "offsides": 20,
+      "fouls": 14,
+      "passes": 631,
+      "passFailed": 408,
+      "corners": 0,
+      "saves": 3,
+      "runSeconds": 57,
+      "lineHold": {
+        "transitions": 121576,
+        "breaks": 506,
+        "p4bWarnings": 0,
+        "restDefenceWarnings": 11,
+        "frozenSamples": 44650,
+        "samples": 1314300,
+        "summaries": 10800,
+        "predictions": 0,
+        "summaryByPhase": {
+          "home:attacking_transition": {
+            "cycles": 5221,
+            "transitions": 13364,
+            "breaks": 9,
+            "p4b": 0
+          },
+          "away:defensive_transition": {
+            "cycles": 5221,
+            "transitions": 12996,
+            "breaks": 2,
+            "p4b": 0
+          },
+          "home:organised_attack": {
+            "cycles": 3331,
+            "transitions": 8523,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "away:organised_defence": {
+            "cycles": 7698,
+            "transitions": 11388,
+            "breaks": 222,
+            "p4b": 0
+          },
+          "home:progression": {
+            "cycles": 3907,
+            "transitions": 11089,
+            "breaks": 3,
+            "p4b": 0
+          },
+          "home:defensive_transition": {
+            "cycles": 5336,
+            "transitions": 12808,
+            "breaks": 5,
+            "p4b": 0
+          },
+          "away:attacking_transition": {
+            "cycles": 5336,
+            "transitions": 12912,
+            "breaks": 13,
+            "p4b": 0
+          },
+          "home:organised_defence": {
+            "cycles": 8745,
+            "transitions": 12924,
+            "breaks": 242,
+            "p4b": 0
+          },
+          "away:organised_attack": {
+            "cycles": 4798,
+            "transitions": 10802,
+            "breaks": 1,
+            "p4b": 0
+          },
+          "away:progression": {
+            "cycles": 3678,
+            "transitions": 11229,
+            "breaks": 4,
+            "p4b": 0
+          },
+          "home:build_up": {
+            "cycles": 460,
+            "transitions": 2153,
+            "breaks": 2,
+            "p4b": 0
+          },
+          "away:build_up": {
+            "cycles": 269,
+            "transitions": 1388,
+            "breaks": 0,
+            "p4b": 0
+          }
+        }
+      },
+      "d9": {
+        "meanAbsEAfterPull": 4.354,
+        "pctIncreased": 67.4,
+        "pairs": 787929,
+        "pulledSamples": 787929,
+        "blankSamples": 183383,
+        "note": null
+      },
+      "d9proxy": {
+        "meanAbsE": 4.444,
+        "samples": 1130917,
+        "blankSamples": 183383,
+        "incPairs": 738814,
+        "totalPairs": 1118700,
+        "pctIncreased": 66
+      },
+      "runLog": {
+        "entries": 17566,
+        "openAtEnd": 10,
+        "capCloses": 7973,
+        "byReason": {
+          "cap": 7973,
+          "anticipation-entry": 3788,
+          "carrier": 4126,
+          "store-drop": 1171,
+          "became-carrier": 236,
+          "m2-block": 262,
+          "open": 10
+        }
+      }
+    }
+  ],
+  "summary": {
+    "goals": {
+      "mean": 2.11,
+      "min": 0,
+      "max": 5
+    },
+    "shots": {
+      "mean": 12.17,
+      "min": 7,
+      "max": 26
+    },
+    "offsides": {
+      "mean": 11.89,
+      "min": 6,
+      "max": 20
+    },
+    "fouls": {
+      "mean": 11.56,
+      "min": 5,
+      "max": 16
+    },
+    "passes": {
+      "mean": 662.56,
+      "min": 631,
+      "max": 706
+    },
+    "passFailed": {
+      "mean": 414.78,
+      "min": 381,
+      "max": 457
+    },
+    "corners": {
+      "mean": 0.83,
+      "min": 0,
+      "max": 3
+    },
+    "saves": {
+      "mean": 2.44,
+      "min": 0,
+      "max": 5
+    },
+    "d9ByGain": {
+      "0": {
+        "meanAbsEAfterPull": null,
+        "pctIncreased": null,
+        "pairs": 0,
+        "pulledSamples": 0,
+        "blankSamples": 567518,
+        "note": "g_pull = 0 — no pull applied; D9 vacuous (no line received pull)"
+      },
+      "1": {
+        "meanAbsEAfterPull": 4.314,
+        "pctIncreased": 67.4,
+        "pairs": 2343370,
+        "pulledSamples": 2343370,
+        "blankSamples": 558617,
+        "note": null
+      },
+      "0.05": {
+        "meanAbsEAfterPull": 4.817,
+        "pctIncreased": 70.4,
+        "pairs": 2344546,
+        "pulledSamples": 2344546,
+        "blankSamples": 573446,
+        "note": null
+      },
+      "0.1": {
+        "meanAbsEAfterPull": 4.77,
+        "pctIncreased": 70.3,
+        "pairs": 2327934,
+        "pulledSamples": 2327934,
+        "blankSamples": 577166,
+        "note": null
+      },
+      "0.25": {
+        "meanAbsEAfterPull": 4.569,
+        "pctIncreased": 69.1,
+        "pairs": 2311310,
+        "pulledSamples": 2311310,
+        "blankSamples": 565032,
+        "note": null
+      },
+      "0.5": {
+        "meanAbsEAfterPull": 4.537,
+        "pctIncreased": 68.5,
+        "pairs": 2291724,
+        "pulledSamples": 2291724,
+        "blankSamples": 581234,
+        "note": null
+      }
+    },
+    "d9ProxyByGain": {
+      "0": {
+        "meanAbsE": 4.862,
+        "pctIncreased": 68.5,
+        "samples": 3345782,
+        "blankSamples": 567518
+      },
+      "1": {
+        "meanAbsE": 4.419,
+        "pctIncreased": 65.9,
+        "samples": 3366158,
+        "blankSamples": 558617
+      },
+      "0.05": {
+        "meanAbsE": 4.896,
+        "pctIncreased": 68.2,
+        "samples": 3342179,
+        "blankSamples": 573446
+      },
+      "0.1": {
+        "meanAbsE": 4.839,
+        "pctIncreased": 68.4,
+        "samples": 3326259,
+        "blankSamples": 577166
+      },
+      "0.25": {
+        "meanAbsE": 4.67,
+        "pctIncreased": 67.3,
+        "samples": 3321793,
+        "blankSamples": 565032
+      },
+      "0.5": {
+        "meanAbsE": 4.685,
+        "pctIncreased": 66.7,
+        "samples": 3331291,
+        "blankSamples": 581234
+      }
+    }
+  }
+}

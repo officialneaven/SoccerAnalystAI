@@ -138,6 +138,37 @@ export const N_REST_CELLS: ReadonlySet<string> = new Set([
   "RDM—CAM|organised_defence",
 ]);
 
+// §4.3 rest-defence lock — the box whose break is a system error, not
+// normal deformation: a box line going NGẮT-đứt in an attacking phase
+// must raise a warning (audit vong-07 F-08).
+export const REST_DEFENCE_BOX: ReadonlySet<LineKey> = new Set([
+  "LCB—RCB", "LCB—LDM", "RCB—RDM", "LDM—RDM",
+]);
+// "Phase tấn công" (§4.3) — the design names attacking phases without
+// enumerating them; operationalised fix round 7 as the four labels whose
+// team holds the initiative (build_up / progression / organised_attack /
+// attacking_transition). Defensive phases (defensive_transition /
+// organised_defence) are NOT attacking: a box break there is expected
+// shape behaviour, not a lock violation. Flagged for QC challenge.
+export const ATTACKING_PHASES: ReadonlySet<PhaseLabel> = new Set([
+  "build_up", "progression", "organised_attack", "attacking_transition",
+]);
+
+// §3.9 / Q-05 — set-piece freeze: the Sim passes
+// `restartPending?.kind ?? null`; any live restartPending means the ball
+// is dead awaiting a restart kick, so line-state freezes at its
+// pre-set-piece value (samples flagged `frozen`). The freeze window is
+// the dead-ball window ONLY — once the kick is taken, open-play
+// evaluation resumes (the delivery flight after a corner/free-kick is
+// NOT frozen; whether it should be is an open question for T1, see
+// fixReport_7). restartPending kinds cover the design's set pieces
+// (corner, indirect_fk, throw_in — all throw-ins, the Sim does not mark
+// attacking vs defensive) plus goal_kick / dropped_ball, which are the
+// same dead-ball shape regime.
+export function isSetPieceFrozen(restartPendingKind: string | null): boolean {
+  return restartPendingKind !== null;
+}
+
 // ---------------------------------------------------------------- §6.1 BLANK tables
 // L0 — rest length per line per phase (B-01): ALL BLANK in v1.
 export const REST_LENGTH: Record<LineKey, Record<PhaseLabel, number | null>> =
@@ -220,8 +251,14 @@ export function lineState(
   return lengthState;
 }
 
-// §6.2 — pull force. c_ℓ = −sign(e_ℓ) × g_pull × |e_ℓ| × û_ℓ, with
+// §6.2 — pull force. c_ℓ = +sign(e_ℓ) × g_pull × |e_ℓ| × û_ℓ, with
 // e_ℓ = lenNow − lenPhaseStart (L0 BLANK → phase-start reference, §6.1).
+// Restoring per the §6.2 prose: CĂNG (e>0) pulls p TOWARD the other end
+// (+û), CHÙNG (e<0) pushes p AWAY (−û). FIX ROUND 7 (2026-11-13, Danny
+// decision): the formula as written in v1 had the opposite sign
+// (−sign) — anti-restoring in both directions — while the prose said
+// restoring; the prose wins, the formula follows it. The prose is
+// UNCHANGED; only this sign was wrong (audit vong-07 F-01).
 // A BLANK endpoint contributes 0 for BOTH ends (R3-03); only CĂNG/CHÙNG
 // lines pull. g_pull is B-21 — the v1 default is 0 (Sim config).
 export interface PullEntry {
@@ -239,7 +276,7 @@ export function linePull(entries: PullEntry[], gPull: number): [number, number] 
     if (e.blank) continue;
     if (e.state !== "CĂNG" && e.state !== "CHÙNG") continue;
     const d = e.lenNow - e.lenPhaseStart;
-    const c = -Math.sign(d) * gPull * Math.abs(d);
+    const c = Math.sign(d) * gPull * Math.abs(d);
     dx += c * e.ux;
     dy += c * e.uy;
   }
@@ -424,15 +461,20 @@ export function resolveBallPredictionOnPossessionLoss(
 // A run ending after full time → correct: null, note "run chưa kết thúc".
 // A run with zero net displacement has no direction to compare — it is
 // NOT an event (matching waits for the next run of the same player).
+// The net-displacement threshold is D_MIN of B-18 (BLANK): `net === 0`
+// stays as the documented least-invention fallback — do NOT invent a
+// number here; D_MIN is still BLANK (audit vong-07 F-07).
 // `correct` stays null on a match — the bearing tolerance B-16 is BLANK.
-// Returns "matched" | "unfinished" | "no-direction" | "not-a-run-entry".
+// Returns "matched" | "unfinished" | "no-direction" | "not-a-run-entry" |
+// "already-resolved" (a second call after resolution is a no-op, NOT a
+// fresh match — the old "matched" return was misleading, F-07).
 export function resolveRunPrediction(
   pred: LinePrediction,
   entry: RunLogEntry,
-): "matched" | "unfinished" | "no-direction" | "not-a-run-entry" {
+): "matched" | "unfinished" | "no-direction" | "not-a-run-entry" | "already-resolved" {
   if (pred.kind !== "run") return "not-a-run-entry";
   if (entry.playerName !== pred.playerName || entry.playerSide !== pred.playerSide) return "not-a-run-entry";
-  if (pred.eventTick !== null) return "matched"; // already resolved
+  if (pred.eventTick !== null) return "already-resolved"; // already resolved — no-op
   if (entry.endX === null || entry.endY === null) {
     pred.correct = null;
     pred.note = "run chưa kết thúc";
@@ -468,27 +510,20 @@ export function ballArrivalPoint(opts: {
 }
 
 // ---------------------------------------------------------------- per-player view + state
-// LineHoldInput (§6.1) — the data-plumbing boundary: everything the pure
-// module may read, as plain values. phaseAt / lastPossessionTick /
-// perceivedMate are Sim-private, so lineHoldTick computes them in Sim
-// and passes the VALUES (phase label, tick counts, perceived positions,
-// blank flags, triangle areas, other-edge flags) piecemeal to lineState()
-// / linePull() / triangleArea() — no Sim handle ever crosses this
-// boundary. `anticipation` is the P1 store (§2A.3), read-only, for the
-// P-b prediction input when generation lands.
-export interface LineHoldInput {
-  tick: number;
-  phaseByTeam: Record<TeamSide, PhaseLabel>;
-  attackClock: number;
-  defClock: number;
-  perceived: Map<LineKey, {
-    fromA: { x: number; y: number; blank: boolean };
-    fromB: { x: number; y: number; blank: boolean };
-  }>;
-  geom: Map<LineKey, { areas: number[]; otherEdgesActive: boolean[] }>;
-  anchors: Map<Slot, { x: number; y: number }>;
-  anticipation: { players: object[]; side: TeamSide } | null;
-}
+// Boundary note (audit vong-07 F-06 — `LineHoldInput` REMOVED fix round 7):
+// DESIGN §6.1 F-07 named a `LineHoldInput` type as the data-plumbing
+// boundary, but v1 never constructed it — `lineHoldTick` computes the
+// phase/clocks/perceived/geom values inline and passes them piecemeal as
+// plain values into the pure functions (lineState / linePull /
+// triangleArea), and no Sim handle ever crosses the boundary. That
+// piecemeal passing IS the boundary, documented in the module header and
+// IMPLEMENT §2.3.1; a dead type that nothing constructs only misleads
+// the next round into thinking it is used. Constructing it for real
+// would mean building the per-line perceived/geom maps eagerly in the
+// hot path (perf-sensitive, F-05) for zero behavioural gain. So the type
+// is removed, not wired; if a later version needs a single boundary
+// object, reintroduce it then and construct it at the boundary. The
+// design note for this removal lives in DESIGN §6.1 (F-07 bullet).
 export interface LineHoldViewLine {
   line: LineKey;
   state: LineStateValue;
@@ -554,6 +589,11 @@ export interface LineSample {
   lenPhaseStart: number;
   blank: boolean;
   triAreas: number[];
+  // §3.9 / Q-05 freeze flag (fix round 7): true while the ball is dead
+  // awaiting a restart — the state is the frozen pre-set-piece state,
+  // NOT a live measurement. D9 and any live-shape reading must exclude
+  // frozen samples.
+  frozen: boolean;
 }
 export interface LineSummary {
   tick: number;
@@ -570,6 +610,17 @@ export interface PhaseWarning {
   phase: PhaseLabel;
   areas: number[];
 }
+// §4.3 rest-defence lock warning (fix round 7, audit vong-07 F-08): a
+// box line (§4.3: LCB—RCB, LCB—LDM, RCB—RDM, LDM—RDM) going NGẮT-đứt
+// in an attacking phase. Counted into the metric, never stops the sim.
+export interface RestDefenceWarning {
+  tick: number;
+  team: TeamSide;
+  line: LineKey;
+  phase: PhaseLabel;
+  from: LineStateValue;
+  to: LineStateValue; // always "NGẮT-đứt"
+}
 type RingSample = LineSample & { committed: boolean };
 
 // Sampling policy (§5.7): 5 Hz (every lineHoldTick cycle) within ±10 s
@@ -581,6 +632,7 @@ export class LineTraceRecorder {
   samples: LineSample[] = [];
   summaries: LineSummary[] = [];
   phaseWarnings: PhaseWarning[] = [];
+  restDefenceWarnings: RestDefenceWarning[] = [];
   summaryByPhase: Record<string, { cycles: number; transitions: number; breaks: number; p4b: number }> = {};
   private ring: Array<{ tick: number; samples: RingSample[] }> = [];
   private lastPhase: Record<TeamSide, PhaseLabel | null> = { home: null, away: null };
@@ -607,6 +659,10 @@ export class LineTraceRecorder {
   recordPhaseWarning(w: PhaseWarning): void {
     this.phaseWarnings.push(w);
     this.summaryCell(w.team, w.phase).p4b += 1;
+  }
+
+  recordRestDefenceWarning(w: RestDefenceWarning): void {
+    this.restDefenceWarnings.push(w);
   }
 
   // One lineHoldTick cycle, both teams. `cycle` is the per-team list of
@@ -679,6 +735,7 @@ export class LineTraceRecorder {
     samples: LineSample[];
     summaries: LineSummary[];
     phaseWarnings: PhaseWarning[];
+    restDefenceWarnings: RestDefenceWarning[];
     summaryByPhase: Record<string, { cycles: number; transitions: number; breaks: number; p4b: number }>;
   } {
     return {
@@ -686,7 +743,85 @@ export class LineTraceRecorder {
       samples: this.samples,
       summaries: this.summaries,
       phaseWarnings: this.phaseWarnings,
+      restDefenceWarnings: this.restDefenceWarnings,
       summaryByPhase: this.summaryByPhase,
     };
   }
+}
+
+// ---------------------------------------------------------------- D9 literal (§5.7 — fix round 7, audit vong-07 F-04)
+// D9 LITERALLY: for each line ℓ that RECEIVED pull in a lineHoldTick
+// cycle, measure |e_ℓ| at the NEXT cycle (6 ticks later) and report:
+// (a) mean |e| remaining after one pull cycle; (b) share of pulled
+// lines whose |e| INCREASED after the pull (oscillation sign); (c) lines
+// not pulled because of a BLANK endpoint — separate bucket.
+// A line "received pull" in a cycle iff its recorded sample at that
+// cycle is CĂNG or CHÙNG, non-blank, unfrozen, and gPull > 0 (pull is
+// applied at each player's stagger turn from the latest state, ≤ 6 ticks
+// old — the cycle's recorded state is the pull's basis). At g = 0 no
+// line receives pull, so D9 is VACUOUS (nulls + note) — the old
+// d9FromSamples in measure-line-hold-ab.ts reported 68.7% "increased
+// after pull" at g = 0, which proves it measured drift, not D9; it is
+// kept in the script as `d9proxy` for continuity, never labelled D9.
+// Pairs are drawn only from the recorder's committed samples (±10 s
+// windows around phase switches, §5.7) — `pairs` reports how many such
+// pairs existed, so the coverage is visible. A pair is dropped when the
+// reference changes between cycles (lenPhaseStart differs — phase
+// switch) or either sample is blank/frozen.
+export function d9LiteralFromSamples(
+  samples: LineSample[] | undefined | null,
+  gPull: number,
+): {
+  meanAbsEAfterPull: number | null;
+  pctIncreased: number | null;
+  pairs: number;
+  pulledSamples: number;
+  blankSamples: number;
+  note: string | null;
+} {
+  let blankSamples = 0;
+  for (const s of samples ?? []) if (s.blank) blankSamples += 1;
+  if (!(gPull > 0)) {
+    return {
+      meanAbsEAfterPull: null, pctIncreased: null, pairs: 0,
+      pulledSamples: 0, blankSamples,
+      note: "g_pull = 0 — no pull applied; D9 vacuous (no line received pull)",
+    };
+  }
+  const byKey = new Map<string, Array<{ tick: number; e: number; state: LineStateValue; lenPhaseStart: number }>>();
+  for (const s of samples ?? []) {
+    if (s.blank || s.frozen) continue;
+    const k = `${s.team}:${s.line}`;
+    if (!byKey.has(k)) byKey.set(k, []);
+    byKey.get(k)!.push({
+      tick: s.tick,
+      e: Math.abs(s.lenNow - s.lenPhaseStart),
+      state: s.state,
+      lenPhaseStart: s.lenPhaseStart,
+    });
+  }
+  let sumAfter = 0;
+  let inc = 0;
+  let pairs = 0;
+  let pulledSamples = 0;
+  for (const arr of byKey.values()) {
+    arr.sort((a, b) => a.tick - b.tick);
+    for (let i = 1; i < arr.length; i++) {
+      if (arr[i].tick - arr[i - 1].tick !== 6) continue;
+      if (arr[i].lenPhaseStart !== arr[i - 1].lenPhaseStart) continue; // reference changed
+      if (arr[i - 1].state !== "CĂNG" && arr[i - 1].state !== "CHÙNG") continue; // no pull in that cycle
+      pulledSamples += 1;
+      pairs += 1;
+      sumAfter += arr[i].e;
+      if (arr[i].e > arr[i - 1].e) inc += 1;
+    }
+  }
+  return {
+    meanAbsEAfterPull: pairs ? +(sumAfter / pairs).toFixed(3) : null,
+    pctIncreased: pairs ? +(100 * inc / pairs).toFixed(1) : null,
+    pairs,
+    pulledSamples,
+    blankSamples,
+    note: pairs ? null : "no pull-cycle pairs in committed samples",
+  };
 }

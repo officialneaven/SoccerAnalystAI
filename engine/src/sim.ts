@@ -151,10 +151,13 @@ import { nearestCandidateIndex } from "./restart-takers.ts";
 // pure module — Sim passes plain values in, reads plain values out.
 import {
   LINE_GRAPH_4231,
+  REST_DEFENCE_BOX,
+  ATTACKING_PHASES,
   REST_LENGTH,
   appendRunEntry,
   closeRunEntry,
   createEmptyLineHoldState,
+  isSetPieceFrozen,
   lineKeyBetween,
   linePull,
   lineState,
@@ -991,8 +994,12 @@ export class Sim {
     // of the guard WITHOUT nulling runKind (it stays stale), so no
     // runKind = null site closes it; this hook closes it with "cap"
     // before the code below can issue() a new run in the same turn.
-    // (A run already nulled at :931/:934, or a continuing run that
-    // returned above, never reaches this hook with a live run.)
+    // (A run already nulled at :981/:986 — store-drop / m2-block in the
+    // guard above — or a continuing run that returned above, never
+    // reaches this hook with a live run. Other null sites: :899
+    // (possession/carrier invalidate), :940 (anticipation-entry cut),
+    // :2561 (became-carrier). Line numbers re-verified fix round 7;
+    // the old :931/:934 were pre-T2 numbers — audit vong-07 F-10.)
     if (
       p.runKind !== null &&
       dist(p.x, p.y, p.runStartX, p.runStartY) >= p.runCapM
@@ -2288,6 +2295,12 @@ export class Sim {
   //   field (R3-04a/R4-05); first cycle → true for every triangle.
   private lineHoldTick(tick: number): void {
     const gPull = this.config.lineHoldGPull ?? 0;
+    // §3.9 / Q-05 set-piece freeze (fix round 7, audit vong-07 F-09):
+    // while the ball is dead awaiting a restart kick, line-state
+    // freezes at its pre-set-piece value (samples flagged `frozen`,
+    // pull forced to [0,0] — no line-hold action on a dead ball).
+    // Match-global, not per-side: one dead ball freezes both teams.
+    const frozen = isSetPieceFrozen(this.restartPending?.kind ?? null);
     const cycle: Array<{ team: TeamSide; phase: PhaseLabel; samples: LineSample[] }> = [];
     for (const side of ["home", "away"] as TeamSide[]) {
       const phase = this.phaseAt(tick, side);
@@ -2335,7 +2348,12 @@ export class Sim {
         // Phase-start reference (§6.1): snapshot at the first cycle of
         // a phase (or the first cycle ever) — lenPhaseStart == lenNow
         // at the switch tick, so the length state starts at GIỮ.
-        if (this.lineHold.lastPhase[side] !== phase || !this.lineHold.phaseStartLen.has(key)) {
+        // Frozen cycles do NOT re-snapshot (the pre-set-piece reference
+        // stands); the first cycle ever still initialises the reference
+        // even while frozen — a reference is not a state evaluation.
+        if (!this.lineHold.phaseStartLen.has(key)) {
+          this.lineHold.phaseStartLen.set(key, lenNow);
+        } else if (!frozen && this.lineHold.lastPhase[side] !== phase) {
           this.lineHold.phaseStartLen.set(key, lenNow);
         }
         const lenPhaseStart = this.lineHold.phaseStartLen.get(key)!;
@@ -2387,10 +2405,14 @@ export class Sim {
           }
           triOtherEdgesActive.push(otherActive);
         }
-        // State: BLANK endpoint forces GIỮ-by-prior (§2) before the
-        // length/geometric rules; otherwise lineState() decides.
+        // State: FROZEN (§3.9/Q-05) holds the pre-set-piece state —
+        // no re-evaluation while the ball is dead. Otherwise a BLANK
+        // endpoint forces GIỮ-by-prior (§2) before the length/geometric
+        // rules; otherwise lineState() decides.
         let state: LineStateValue;
-        if (blank) {
+        if (frozen) {
+          state = this.lineHold.byLine.get(key)?.state ?? "GIỮ";
+        } else if (blank) {
           state = "GIỮ";
         } else {
           const prev = this.lineHold.byLine.get(key);
@@ -2405,21 +2427,34 @@ export class Sim {
             { tick, team: side, line: line.key, from: prevEntry.state, to: state, triAreas, otherEdgesActive: triOtherEdgesActive },
             phase,
           );
+          // §4.3 rest-defence lock (fix round 7, F-08): a box line
+          // breaking in an attacking phase warns — counted into the
+          // metric, never stops the sim. (Frozen cycles never reach
+          // here: the frozen state equals the previous state.)
+          if (state === "NGẮT-đứt" && REST_DEFENCE_BOX.has(line.key) && ATTACKING_PHASES.has(phase)) {
+            this.lineHoldRecorder.recordRestDefenceWarning(
+              { tick, team: side, line: line.key, phase, from: prevEntry.state, to: state },
+            );
+          }
           this.lineHold.byLine.set(key, { state, sinceTick: tick, candidate: state, candidateSinceTick: tick });
         }
         // P4b (§5.7): a phase/mirror line in KÍCH HOẠT whose EVERY
         // triangle is degenerate still warns (exempt from NGẮT-đứt,
-        // never silently 0 — §6.4 item 9).
-        if (line.kind !== "permanent" && state === "KÍCH HOẠT" && triAreas.length > 0 && triAreas.every((a) => a <= 0)) {
+        // never silently 0 — §6.4 item 9). Not evaluated while frozen:
+        // the frozen state is not a live geometric claim.
+        if (!frozen && line.kind !== "permanent" && state === "KÍCH HOẠT" && triAreas.length > 0 && triAreas.every((a) => a <= 0)) {
           this.lineHoldRecorder.recordPhaseWarning({ tick, team: side, line: line.key, phase, areas: triAreas });
         }
-        samples.push({ tick, team: side, line: line.key, state, lenNow, lenPhaseStart, blank, triAreas });
+        samples.push({ tick, team: side, line: line.key, state, lenNow, lenPhaseStart, blank, triAreas, frozen });
         // Per-player view lines (+ unit vector from the player to the
         // other end, as perceived by the player — for linePull).
         const unitFrom = (p: SimPlayer, perceivedOther: { x: number; y: number }): [number, number] => {
           const dx = perceivedOther.x - p.x;
           const dy = perceivedOther.y - p.y;
           const d = Math.hypot(dx, dy);
+          // 1e-9 is an ARITHMETIC GUARD (avoid divide-by-zero when the
+          // perceived other end coincides with p), not a tuning
+          // constant — see DESIGN §7.2 (audit vong-07 F-12).
           return d < 1e-9 ? [0, 0] : [dx / d, dy / d];
         };
         const [uxA, uyA] = unitFrom(aP, fromA);
@@ -2428,10 +2463,15 @@ export class Sim {
         pushViewLine(aP, { line: line.key, state, lenNow, lenRest, lenPhaseStart, blank, ux: uxA, uy: uyA });
         pushViewLine(bP, { line: line.key, state, lenNow, lenRest, lenPhaseStart, blank, ux: uxB, uy: uyB });
       }
-      this.lineHold.lastPhase[side] = phase;
+      // Frozen cycles do not advance lastPhase: a phase change during
+      // the dead ball is still a switch when play resumes, so the
+      // phase-start reference re-snapshots then (§3.9 freeze).
+      if (!frozen) this.lineHold.lastPhase[side] = phase;
       for (const p of members) {
         const lines = viewLines.get(p) ?? [];
-        const pull = linePull(lines, gPull);
+        // Frozen → no pull: the frozen state is not a live measurement
+        // and line-hold must not act on a dead ball (§3.9).
+        const pull: [number, number] = frozen ? [0, 0] : linePull(lines, gPull);
         this.lineHold.byPlayer.set(p, { lines, pull, prediction: null });
       }
       cycle.push({ team: side, phase, samples });

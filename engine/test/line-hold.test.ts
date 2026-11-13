@@ -12,6 +12,7 @@ import type { MatchConfig } from "../src/types.ts";
 import {
   LINE_GRAPH_4231,
   LINE_BY_KEY,
+  REST_DEFENCE_BOX,
   REST_LENGTH,
   REST_POS,
   SLOT_ANCHOR,
@@ -21,7 +22,9 @@ import {
   bearingDiff,
   closeRunEntry,
   createLinePrediction,
+  d9LiteralFromSamples,
   defPhaseClock,
+  isSetPieceFrozen,
   lineKeyBetween,
   linePull,
   lineState,
@@ -172,10 +175,16 @@ test("linePull: g_pull = 0 contributes 0; formula pulls toward GIỮ otherwise",
   const chùng = { state: "CHÙNG" as const, lenNow: 12, lenPhaseStart: 14, blank: false, ux: 1, uy: 0 };
   const giữ = { state: "GIỮ" as const, lenNow: 14, lenPhaseStart: 14, blank: false, ux: 1, uy: 0 };
   assert.deepEqual(linePull([căng, chùng], 0), [0, 0]);
-  // g=0.5, CĂNG e=+2 → c = −1 × 1 m toward the other end (−x here since û=+x).
-  assert.deepEqual(linePull([căng], 0.5), [-1, 0]);
-  // CHÙNG e=−2 → c = +1 × 1 m away from the other end.
-  assert.deepEqual(linePull([chùng], 0.5), [1, 0]);
+  // FIX ROUND 7 (F-01/F-03): the formula is RESTORING per the §6.2 prose
+  // (c = +sign(e)·g·|e|·û). CĂNG e=+2 → c = +1 × 1 m TOWARD the other
+  // end (+x here since û=+x); CHÙNG e=−2 → c = −1 × 1 m AWAY from the
+  // other end. The v1 test asserted the opposite vectors ([-1,0] /
+  // [+1,0]) with a comment that contradicted its own vector — the
+  // comment was itself the bug signal (audit vong-07 F-03).
+  // g=0.5, CĂNG e=+2 → c = +1 × 1 m toward the other end (+x here since û=+x).
+  assert.deepEqual(linePull([căng], 0.5), [1, 0]);
+  // CHÙNG e=−2 → c = −1 × 1 m away from the other end.
+  assert.deepEqual(linePull([chùng], 0.5), [-1, 0]);
   // GIỮ and BLANK lines never pull, even with a gain.
   assert.deepEqual(linePull([giữ], 0.5), [0, 0]);
   assert.deepEqual(linePull([{ ...căng, blank: true }], 0.5), [0, 0]);
@@ -247,6 +256,9 @@ test("prediction matching: bearing convention + phase/ball/run resolution", () =
   assert.equal(p3.eventTick, 110);
   assert.equal(p3.leadTicks, 10);
   assert.equal(p3.correct, null); // bearing tolerance B-16 BLANK
+  // Already-resolved: a second call is an explicit no-op, NOT a fresh
+  // match (fix round 7, F-07 — the old "matched" return was misleading).
+  assert.equal(resolveRunPrediction(p3, entry), "already-resolved");
   const p4 = createLinePrediction("Rashford", "home", "run", 100, "run:LW:45.0", null);
   const openEntry = { ...entry, endTick: null, endX: null, endY: null, endReason: null };
   assert.equal(resolveRunPrediction(p4, openEntry), "unfinished");
@@ -399,4 +411,105 @@ test("LineTraceRecorder: ±10 s 5 Hz window around switches + 1 Hz summaries", (
   // 1 Hz summaries exist (every 30 ticks).
   assert.ok(rec.summaries.length > 0);
   assert.ok(rec.summaries.every((s) => s.tick % 30 === 0));
+});
+
+// ---------------------------------------------------------------- fix round 7 (audit vong-07 F-04/F-08/F-09/F-13)
+test("d9LiteralFromSamples: literal D9 — only pulled lines, next cycle", () => {
+  const mk = (tick: number, line: string, state: never, lenNow: number, lenPhaseStart: number, blank = false, frozen = false) => ({
+    tick, team: "home" as const, line, state, lenNow, lenPhaseStart, blank, triAreas: [] as number[], frozen,
+  });
+  const samples = [
+    // Pulled pair, |e| shrinks 4 → 3.
+    mk(6, "GK—LCB", "CĂNG", 18, 14), mk(12, "GK—LCB", "CĂNG", 17, 14),
+    // Pulled pair, |e| grows 2 → 5.
+    mk(6, "GK—RCB", "CĂNG", 16, 14), mk(12, "GK—RCB", "CHÙNG", 9, 14),
+    // First sample GIỮ → no pull in that cycle → NOT a D9 pair.
+    mk(6, "LB—LCB", "GIỮ", 14, 14), mk(12, "LB—LCB", "CĂNG", 18, 14),
+    // CHÙNG first counts as pulled; |e| grows 4 → 6.
+    mk(6, "LCB—RCB", "CHÙNG", 10, 14), mk(12, "LCB—RCB", "CĂNG", 20, 14),
+    // Frozen second sample → excluded (not a live measurement).
+    mk(6, "RCB—RB", "CĂNG", 18, 14), mk(12, "RCB—RB", "CĂNG", 18, 14, false, true),
+    // Reference changed (phase switch) → excluded.
+    mk(6, "LB—LDM", "CĂNG", 18, 14), mk(12, "LB—LDM", "CĂNG", 19, 15),
+    // Gap ≠ 6 ticks → excluded.
+    mk(6, "LCB—LDM", "CĂNG", 18, 14), mk(18, "LCB—LDM", "CĂNG", 20, 14),
+    // BLANK sample → D9(c) bucket, never a pair.
+    mk(6, "LDM—RDM", "GIỮ", 20, 14, true),
+  ];
+  const d9 = d9LiteralFromSamples(samples as never[], 0.5);
+  assert.equal(d9.pairs, 3);
+  assert.equal(d9.pulledSamples, 3);
+  assert.equal(d9.meanAbsEAfterPull, 4.667); // (3 + 5 + 6) / 3
+  assert.equal(d9.pctIncreased, 66.7); // 2 of 3 grew
+  assert.equal(d9.blankSamples, 1);
+  assert.equal(d9.note, null);
+  // g = 0: no pull was applied, so D9 is vacuous — nulls, not a drift
+  // number dressed as D9 (the old proxy reported 68.7% here).
+  const d9zero = d9LiteralFromSamples(samples as never[], 0);
+  assert.equal(d9zero.meanAbsEAfterPull, null);
+  assert.equal(d9zero.pctIncreased, null);
+  assert.equal(d9zero.pairs, 0);
+  assert.equal(d9zero.blankSamples, 1);
+  assert.ok(d9zero.note && d9zero.note.includes("vacuous"));
+});
+
+test("isSetPieceFrozen: any live restartPending freezes; null does not", () => {
+  assert.equal(isSetPieceFrozen(null), false);
+  assert.equal(isSetPieceFrozen("corner"), true);
+  assert.equal(isSetPieceFrozen("indirect_fk"), true);
+  assert.equal(isSetPieceFrozen("throw_in"), true);
+  assert.equal(isSetPieceFrozen("goal_kick"), true);
+  assert.equal(isSetPieceFrozen("dropped_ball"), true);
+});
+
+test("LineTraceRecorder: rest-defence warnings export alongside phase warnings", () => {
+  const rec = new LineTraceRecorder();
+  rec.recordRestDefenceWarning({ tick: 600, team: "home", line: "LCB—RCB", phase: "progression", from: "CĂNG", to: "NGẮT-đứt" });
+  const out = rec.export();
+  assert.equal(out.restDefenceWarnings.length, 1);
+  assert.equal(out.restDefenceWarnings[0].line, "LCB—RCB");
+  assert.ok(REST_DEFENCE_BOX.has(out.restDefenceWarnings[0].line));
+});
+
+test("Sim level (fix round 7): blank → GIỮ-by-prior; frozen flag + no frozen transitions; rest-defence warnings shape", () => {
+  const sim: any = new Sim(fixture.home, fixture.away, config(42, 300));
+  const r = sim.run();
+  assert.ok(Array.isArray(r.lineHold.restDefenceWarnings));
+  // F-13: a line with a BLANK endpoint resolves to GIỮ regardless of
+  // length/geometry, pull = 0 — asserted on the Sim's own trace.
+  // Scope: LIVE evaluation only. A FROZEN sample carries the frozen
+  // pre-set-piece state (which may be CĂNG/CHÙNG) even when the current
+  // perception is blank — the freeze rule (§3.9) outranks the blank
+  // rule during the dead ball, because the state is held, not
+  // re-evaluated. (Caught by this test's first run: a frozen blank
+  // sample read CĂNG — correct behaviour, wrong assertion.)
+  let blankCount = 0;
+  let frozenBlankCount = 0;
+  for (const s of r.lineHold.samples) {
+    assert.equal(typeof s.frozen, "boolean", "every sample carries the freeze flag (F-09)");
+    if (s.blank && !s.frozen) {
+      blankCount += 1;
+      assert.equal(s.state, "GIỮ", `live blank sample ${s.team}:${s.line}@${s.tick} must be GIỮ-by-prior`);
+    }
+    if (s.blank && s.frozen) frozenBlankCount += 1;
+  }
+  assert.ok(blankCount > 0, "a 300 s match must contain live blank samples");
+  assert.ok(frozenBlankCount >= 0, "frozen-blank samples are counted, not asserted");
+  // F-09: frozen cycles record NO transitions (the state is held, not
+  // re-evaluated) and frozen samples exist in a 300 s match (restarts
+  // happen; the dead-ball window is real).
+  const transitionKeys = new Set(r.lineHold.transitions.map((t: any) => `${t.team}:${t.line}:${t.tick}`));
+  let frozenCount = 0;
+  for (const s of r.lineHold.samples) {
+    if (s.frozen) {
+      frozenCount += 1;
+      assert.ok(!transitionKeys.has(`${s.team}:${s.line}:${s.tick}`), `frozen sample ${s.team}:${s.line}@${s.tick} must not transition`);
+    }
+  }
+  assert.ok(frozenCount > 0, "a 300 s match must contain frozen samples");
+  // F-08: rest-defence warnings, if any, are box lines breaking to NGẮT-đứt.
+  for (const w of r.lineHold.restDefenceWarnings) {
+    assert.ok(REST_DEFENCE_BOX.has(w.line), `warning line ${w.line} must be a box line`);
+    assert.equal(w.to, "NGẮT-đứt");
+  }
 });

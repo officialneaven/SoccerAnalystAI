@@ -311,13 +311,15 @@ export interface MatchResult {
   tactical?: TacticalTeam[];
   // Line-hold (DESIGN-LINE-HOLD-4231.md §6.2): NEW in v1, additive only.
   // Shapes mirror engine/src/line-hold.ts (LineTransition / LineSample /
-  // LineSummary / PhaseWarning / LinePrediction / RunLogEntry) but are
-  // declared structurally here so types.ts stays dependency-free.
+  // LineSummary / PhaseWarning / RestDefenceWarning / LinePrediction /
+  // RunLogEntry) but are declared structurally here so types.ts stays
+  // dependency-free.
   lineHold?: {
     transitions: Array<{ tick: number; team: TeamSide; line: string; from: string; to: string; triAreas: number[]; otherEdgesActive: boolean[] }>;
-    samples: Array<{ tick: number; team: TeamSide; line: string; state: string; lenNow: number; lenPhaseStart: number; blank: boolean; triAreas: number[] }>;
+    samples: Array<{ tick: number; team: TeamSide; line: string; state: string; lenNow: number; lenPhaseStart: number; blank: boolean; frozen: boolean; triAreas: number[] }>;
     summaries: Array<{ tick: number; team: TeamSide; phase: PhaseLabel; counts: Record<string, number>; meanAbsE: number | null; blankLines: number }>;
     phaseWarnings: Array<{ tick: number; team: TeamSide; line: string; phase: PhaseLabel; areas: number[] }>;
+    restDefenceWarnings: Array<{ tick: number; team: TeamSide; line: string; phase: PhaseLabel; from: string; to: string }>;
     summaryByPhase: Record<string, { cycles: number; transitions: number; breaks: number; p4b: number }>;
     predictions: Array<{ playerName: string; playerSide: TeamSide; kind: string; predictedAtTick: number; predictedEvent: string; eventTick: number | null; correct: boolean | null; leadTicks: number | null; note: string | null }>;
   };

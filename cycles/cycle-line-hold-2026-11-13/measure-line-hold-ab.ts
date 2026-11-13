@@ -8,6 +8,10 @@
 //   chosen here; the choice is Danny/QC's).
 // Writes per-seed rows + summary to outJson; prints one line per match.
 // No tuning, no thresholds: bands are computed from the baseline run itself.
+// FIX ROUND 7: D9 is measured LITERALLY via d9LiteralFromSamples
+// (engine/src/line-hold.ts) — only lines that received pull, at the next
+// cycle. The old all-samples computation is kept as `d9proxy` (drift
+// proxy, NOT D9 — audit vong-07 F-04) for continuity with b21.json.
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { writeFileSync } from "node:fs";
@@ -21,6 +25,7 @@ const DEFAULT_SEEDS = [42, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const { Sim } = await import(pathToFileURL(join(repoRoot, "engine/src/sim.ts")).href);
 const { loadFixture } = await import(pathToFileURL(join(repoRoot, "engine/src/fixtures.ts")).href);
+const { d9LiteralFromSamples } = await import(pathToFileURL(join(repoRoot, "engine/src/line-hold.ts")).href);
 
 const fixture = loadFixture(join(repoRoot, "engine/fixtures-mu-vs-arsenal.json"));
 
@@ -28,10 +33,12 @@ function countEvents(r, type) {
   return r.events.filter((e) => e.type === type).length;
 }
 
-function d9FromSamples(samples) {
+// DRIFT PROXY (was mislabelled D9 in the v1 B-21 run — audit vong-07
+// F-04): mean |e| over ALL non-blank samples + share of ALL consecutive
+// 6-tick pairs where |e| increased. Kept only for continuity with
+// b21.json; never present it as D9(a)/(b).
+function d9ProxyFromSamples(samples) {
   // samples: [{tick, team, line, state, lenNow, lenPhaseStart, blank}]
-  // D9(a): mean |e| over non-blank samples. D9(b): share of consecutive
-  // 6-tick pairs (same team+line) where |e| increased. D9(c): blank count.
   const byKey = new Map();
   let sumAbs = 0;
   let n = 0;
@@ -98,12 +105,17 @@ function runOne(seed, gain) {
       transitions: lh.transitions.length,
       breaks: lh.transitions.filter((t) => t.to === "NGẮT-đứt").length,
       p4bWarnings: lh.phaseWarnings.length,
+      restDefenceWarnings: (lh.restDefenceWarnings ?? []).length,
+      frozenSamples: lh.samples.filter((s) => s.frozen).length,
       samples: lh.samples.length,
       summaries: lh.summaries.length,
       predictions: lh.predictions.length,
       summaryByPhase: lh.summaryByPhase,
     };
-    row.d9 = d9FromSamples(lh.samples);
+    // D9 LITERAL (§5.7): only lines that received pull, next cycle.
+    row.d9 = d9LiteralFromSamples(lh.samples, gain);
+    // Drift proxy (old method) — continuity with b21.json, NOT D9.
+    row.d9proxy = d9ProxyFromSamples(lh.samples);
   }
   if (r.runLog) {
     const byReason = {};
@@ -144,10 +156,25 @@ if (mode === "b21") {
     const sub = rows.filter((r) => r.gPull === gain && r.d9);
     if (sub.length) {
       summary.d9ByGain[String(gain)] = {
-        meanAbsE: +mean(sub.map((r) => r.d9.meanAbsE)).toFixed(3),
-        pctIncreased: +mean(sub.map((r) => r.d9.pctIncreased)).toFixed(1),
-        samples: sub.reduce((a, r) => a + r.d9.samples, 0),
+        meanAbsEAfterPull: sub[0].d9.meanAbsEAfterPull === null ? null : +mean(sub.map((r) => r.d9.meanAbsEAfterPull)).toFixed(3),
+        pctIncreased: sub[0].d9.pctIncreased === null ? null : +mean(sub.map((r) => r.d9.pctIncreased)).toFixed(1),
+        pairs: sub.reduce((a, r) => a + r.d9.pairs, 0),
+        pulledSamples: sub.reduce((a, r) => a + r.d9.pulledSamples, 0),
         blankSamples: sub.reduce((a, r) => a + r.d9.blankSamples, 0),
+        note: sub[0].d9.note,
+      };
+    }
+  }
+  // Drift proxy by gain (old method) — continuity with b21.json only.
+  summary.d9ProxyByGain = {};
+  for (const gain of [0, 0.05, 0.1, 0.25, 0.5, 1.0]) {
+    const sub = rows.filter((r) => r.gPull === gain && r.d9proxy);
+    if (sub.length) {
+      summary.d9ProxyByGain[String(gain)] = {
+        meanAbsE: +mean(sub.map((r) => r.d9proxy.meanAbsE)).toFixed(3),
+        pctIncreased: +mean(sub.map((r) => r.d9proxy.pctIncreased)).toFixed(1),
+        samples: sub.reduce((a, r) => a + r.d9proxy.samples, 0),
+        blankSamples: sub.reduce((a, r) => a + r.d9proxy.blankSamples, 0),
       };
     }
   }
