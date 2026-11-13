@@ -277,7 +277,8 @@ Tác dụng phụ ở gain cao (bằng chứng phụ, không phải verdict tố
 
 ### 9.1 Fix round 7 (QC vong-07 → fixReport_7, 2026-11-13)
 
-- Commit: TBD — ghi hash sau khi commit (trên HEAD `ee7b290`).
+- Commit chính: **`97f0b1e`** ("QC vong-07 fix: pull formula follows the prose (restoring, Danny 2026-11-13)"), trên HEAD `ee7b290`, đã push fast-forward (`507808f..97f0b1e`, remote xác nhận = `97f0b1e`).
+- Commit bổ sung (ghi hash vào fixReport §Commit + IMPLEMENT §9 sau khi push): TBD — ghi hash sau khi commit (chỉ 2 file .md, không đổi code).
 - Stage tường minh: `engine/src/line-hold.ts`, `engine/src/sim.ts`, `engine/src/types.ts`, `engine/test/line-hold.test.ts`, `cycles/cycle-line-hold-2026-11-13/measure-line-hold-ab.ts`, `cycles/cycle-line-hold-2026-11-13/DESIGN-LINE-HOLD-4231.md`, `cycles/cycle-line-hold-2026-11-13/IMPLEMENT-LINE-HOLD.md` (file này), `cycles/cycle-line-hold-2026-11-13/b21-fixed-sign.json`, `cycles/cycle-line-hold-2026-11-13/ab-linehold-fixed-sign.json`, `cycles/cycle-line-hold-2026-11-13/audit/vong-07/fixReport_7.md`.
 - Lưu ý: `DESIGN-LINE-HOLD-4231.md` trước vòng này là untracked (T2 không commit nó trong ee7b290); vòng fix 7 stage nó vì quyết F-01 sống trong DESIGN §6.2 — QC vòng 08 cần thấy đổi design trong cùng commit với đổi code.
 - Log chạy vòng 7 (`b21-fixed-sign.log`, `ab-fixed-sign.log`, `lh-suite-fix7.log`, `lh-suite-fix7-killed.log`, `b21-fixed-sign-partial.log`, `probe-trace-size-fix7.log`) KHÔNG commit (`.gitignore` chặn `*.log`). Script chạy `run-fix7-chain.sh` là scratch, không commit.
