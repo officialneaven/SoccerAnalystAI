@@ -233,7 +233,7 @@ Per-seed meanAbsE: g=0: 4.822 / 4.644 / 4.876; g=0.05: 4.718 / 4.721 / 4.913; g=
 
 ### Kết luận B-21: KHÔNG có gain nào làm D9 tốt hơn — lực kéo theo công thức làm |e| TỆ ĐI đơn điệu theo gain
 
-meanAbsE tăng từ 4.78 m (g=0) lên 5.79 m (g=1.0, +21%); tỉ lệ |e| tăng sau kéo tăng từ 68.7% lên 72.2%; blankSamples cũng tăng (189k → 211k). Đây không phải nhiễu (đơn điệu trên cả 3 seed, mọi chỉ số cùng chiều) — xem OF-14: **công thức lực kéo trong design mâu thuẫn với chính lời văn của nó** (công thức đẩy line RA XA mốc, lời văn nói kéo VỀ mốc). B-21 đã đo đúng cái công thức viết — và kết quả chứng minh công thức đó là anti-restoring.
+meanAbsE tăng từ 4.78 m (g=0) lên 5.79 m (g=1.0, +21%); tỉ lệ |e| tăng sau kéo tăng từ 68.7% lên 72.2%; blankSamples cũng tăng (189k → 211k). Đây không phải nhiễu (pooled đơn điệu — per-seed v1 có 1 lần giảm nhẹ, seed 42: 4.822 → 4.718 ở g=0.05; xem bảng trên) — xem OF-14: **công thức lực kéo trong design mâu thuẫn với chính lời văn của nó** (công thức đẩy line RA XA mốc, lời văn nói kéo VỀ mốc). B-21 đã đo đúng cái công thức viết — và kết quả chứng minh công thức đó là anti-restoring.
 
 Tác dụng phụ ở gain cao (bằng chứng phụ, không phải verdict tốt/xấu): passes giảm (seed 42: 634 → 611 ở g=1.0; seed 1: 676 → 576; seed 2: 684 → 637), offsides tăng (seed 42: 12 → 19; seed 2: 11 → 21) — lực kéo đủ mạnh để đổi play rõ rệt, theo hướng làm lệch khỏi mốc.
 
@@ -243,7 +243,7 @@ Tác dụng phụ ở gain cao (bằng chứng phụ, không phải verdict tố
 
 - Lệnh: `node measure-line-hold-ab.ts <repo> b21-fixed-sign.json 0 b21` — cùng gains [0, 0.05, 0.1, 0.25, 0.5, 1.0] × seeds [42, 1, 2], cùng phương pháp với §7. Kết quả đầy đủ trong `b21-fixed-sign.json` (KHÔNG ghi đè `b21.json`).
 - **D9 đo theo nghĩa đen lần này** (`d9LiteralFromSamples`): chỉ line đã nhận kéo, đo ở chu kỳ tiếp theo; ở g=0 D9 là vacuous (null). Phép đo cũ giữ lại dưới tên `d9proxy` để đối chiếu.
-- Kết quả + quyết gain: **ĐÃ ĐIỀN (xem fixReport_7 mục B-21). Tóm tắt: D9 literal (a) 4.817 → 4.770 → 4.569 → 4.537 → 4.314 m và (b) 70.4% → 70.3% → 69.1% → 68.5% → 67.4% khi gain 0.05 → 1.0 (g=0 vacuous); giảm đơn điệu ở cả 3 seed — lực kéo restoring hoạt động đúng lời văn. Argmin theo luật design: g=1.0. Gain được chọn: g_pull = 0.25 (D9(a) 4.569, (b) 69.1%, play gần như trong băng; g=1.0 và g=0.5 lệch play — shots 26 / 20 vs băng 7–17). Mặc định shipped trong code GIỮ 0 trong vòng này (T3 đo g=0, probe T3 không truyền gain — đổi default sẽ lệch đo T3); đổi default thành 0.25 là follow-up một dòng sau QC vòng 08.**
+- Kết quả + quyết gain: **ĐÃ ĐIỀN (xem fixReport_7 mục B-21). Tóm tắt: D9 literal (a) 4.817 → 4.770 → 4.569 → 4.537 → 4.314 m và (b) 70.4% → 70.3% → 69.1% → 68.5% → 67.4% khi gain 0.05 → 1.0 (g=0 vacuous); pooled giảm đơn điệu (per-seed (a) giảm 10/12 bước, seed 1 tăng nhẹ 2 lần ở mức nhiễu — xem fixReport_7 mục B-21) — lực kéo restoring hoạt động đúng lời văn. Argmin theo luật design: g=1.0. Gain được chọn: g_pull = 0.25 (D9(a) 4.569, (b) 69.1%, play gần như trong băng — chỉ 2 ô lệch nhẹ: passes 706 và goals 0 ở trận 0-0; g=1.0 và g=0.5 lệch play — shots 26 / 20 vs băng 7–17). Mặc định shipped trong code GIỮ 0 trong vòng này (T3 đo g=0, probe T3 không truyền gain — đổi default sẽ lệch đo T3); đổi default thành 0.25 là follow-up một dòng sau QC vòng 08. (Sửa theo QC8 Q8-01/Q8-02, 14/11.)**
 
 ## 8. Open findings / gaps (cho QC + Danny — không giấu, không tự quyết)
 

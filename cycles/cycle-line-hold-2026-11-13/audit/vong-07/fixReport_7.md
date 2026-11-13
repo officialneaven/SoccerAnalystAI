@@ -121,26 +121,37 @@ Phương pháp (giống hệt lần chạy gốc — `measure-line-hold-ab.ts` +
 | 0.5 | 4.537 | 68.5% | 2,291,724 | 581,234 |
 | 1.0 | **4.314** | **67.4%** | 2,343,370 | 558,617 |
 
-Per-seed D9(a) (thứ tự seed 42 / 1 / 2): g=0.05: 4.608 / 4.866 / 4.978; g=0.1: 4.583 / 4.883 / 4.845; g=0.25: 4.527 / 4.531 / 4.650; g=0.5: 4.426 / 4.576 / 4.608; g=1.0: 4.267 / 4.322 / 4.354 — **giảm đơn điệu theo gain ở cả 3 seed** (không phải nhiễu). D9(b) cũng giảm đơn điệu (70.4% → 67.4%).
+Per-seed D9(a) (thứ tự seed 42 / 1 / 2): g=0.05: 4.608 / 4.866 / 4.978; g=0.1: 4.583 / 4.883 / 4.845; g=0.25: 4.527 / 4.531 / 4.650; g=0.5: 4.426 / 4.576 / 4.608; g=1.0: 4.267 / 4.322 / 4.354 — **pooled giảm đơn điệu; per-seed (a) giảm ở 10/12 bước liên tiếp** (seed 42 và seed 2 giảm cả 4 bước; seed 1 tăng nhẹ 2 lần: 4.866 → 4.883 (+0,017, +0,4%) và 4.531 → 4.576 (+0,045, +1,0%), mức nhiễu). D9(b) pooled cũng giảm đơn điệu (70.4% → 67.4%). (Sửa theo QC8 Q8-01, 14/11: câu cũ "giảm đơn điệu theo gain ở cả 3 seed" sai với chính bảng này — per-seed không đơn điệu.)
 
 Đối chiếu proxy cũ (giữ tên `d9proxy`, KHÔNG phải D9): meanAbsE 4.862 (g=0) → 4.896 → 4.839 → 4.670 → 4.685 → 4.419 (g=1.0); % tăng 68.5% → 68.2% → 68.4% → 67.3% → 66.7% → 65.9%. Proxy cùng chiều với literal — nhưng lưu ý proxy ở g=0 là 4.862 trong khi lần chạy v1 là 4.781: khác vì freeze (F-09) đổi mẫu trong cửa sổ restart (frozen ~2.6% samples) — không phải lỗi, là hành vi mới theo thiết kế.
 
-### Tác dụng phụ lên play (băng baseline 10 seed, IMPLEMENT §6.1)
+### Tác dụng phụ lên play — bảng đầy đủ (sửa theo QC8 Q8-02, 14/11)
 
-Băng: goals [1,4], shots [7,17], offsides [8,18], fouls [8,15], passes [634,691], passFailed [381,441], corners [0,1], saves [0,5].
+Băng: goals [1,4], shots [7,17], offsides [8,18], fouls [8,15], passes [634,691], passFailed [381,441], corners [0,1], saves [0,5] (min-max 10 seed baseline, IMPLEMENT §6.1). Giá trị theo thứ tự seed 42 / 1 / 2; **in đậm = ngoài băng**.
 
-- g=0.05: shots 8/10/7, offs 18/10/15, passes 655/674/686 — **tất cả trong băng** (chỉ seed 2 hòa 0-0, goals 0 dưới băng — một trận hòa không bàn không phải tín hiệu).
-- g=0.1: shots 13/7/18 (seed 2: 18, +1 trên băng), offs 9/11/7 (seed 2: 7, −1 dưới băng), passes 637/690/650 — trong băng.
-- g=0.25: shots 10/8/11, offs 9/11/8 — trong băng; passes 706/649/669 (seed 42: 706, +15 trên băng max 691, ~2%).
-- g=0.5: shots 9/17/20 (seed 2: 20, trên băng), offs 15/13/6 (seed 2: 6, dưới băng), passes trong băng.
-- g=1.0: shots 12/**26**/11 (seed 1: 26, xa trên băng max 17), offs 14/13/**20** (seed 2: 20, trên băng), passes 643/668/631 (seed 2: 631, −3 dưới băng).
+| g_pull | goals | shots | offsides | fouls | passes | passFailed | corners | saves |
+|---|---|---|---|---|---|---|---|---|
+| 0.05 | 2 / 3 / **0** | 8 / 10 / 7 | 18 / 10 / 15 | **6** / 12 / 11 | 655 / 674 / 686 | **457** / 420 / 392 | 1 / 0 / 0 | 1 / 0 / 1 |
+| 0.1 | 1 / 2 / 2 | 13 / 7 / **18** | 9 / 11 / **7** | 12 / 14 / 9 | 637 / 690 / 650 | **451** / 402 / 397 | 1 / 0 / 1 | 3 / 0 / 4 |
+| 0.25 | 1 / **0** / 3 | 10 / 8 / 11 | 9 / 11 / 8 | 12 / 8 / 13 | **706** / 649 / 669 | 409 / 409 / 424 | 1 / 0 / 0 | 5 / 2 / 3 |
+| 0.5 | 2 / 4 / 4 | 9 / 17 / **20** | 15 / 13 / **6** | **5** / **16** / 13 | 674 / 640 / 660 | 411 / 408 / 397 | **3** / **3** / 1 | 4 / 4 / 3 |
+| 1.0 | 2 / **5** / **0** | 12 / **26** / 11 | 14 / 13 / **20** | 10 / 15 / 14 | 643 / 668 / **631** | 420 / 426 / 408 | 1 / 1 / 0 | 1 / 4 / 3 |
+
+Tất cả ô ngoài băng (đối chiếu từng hàng `b21-fixed-sign.json` với băng trên):
+- g=0.05: seed 42 fouls 6 (−2 dưới băng), passFailed 457 (+16 trên băng); seed 2 goals 0 (trận 0-0 — không tính là tín hiệu, xem quy ước dưới).
+- g=0.1: seed 42 passFailed 451 (+10); seed 2 shots 18 (+1), offsides 7 (−1).
+- g=0.25: seed 42 passes 706 (+15, ~2%); seed 1 goals 0 (trận 0-0 — không tính là tín hiệu).
+- g=0.5: seed 42 fouls 5 (−3), corners 3 (+2); seed 1 fouls 16 (+1), corners 3 (+2); seed 2 shots 20 (+3), offsides 6 (−2).
+- g=1.0: seed 1 goals 5 (+1), shots 26 (+9); seed 2 offsides 20 (+2), passes 631 (−3), goals 0 (trận 0-0 — không tính là tín hiệu).
+
+Quy ước: trận hòa 0-0 (goals 0, dưới băng min 1) không tính là tín hiệu lệch play — đã áp nhất quán ở g=0.05, g=0.25 và g=1.0. Lưu ý phương pháp: băng là min-max trên 10 seed baseline đối chiếu với 3 seed/gain, nên một ô lệch vài % (passes +2%, passFailed +16 trên ~440, fouls ±2) là bằng chứng yếu; chỉ các lệch lớn mới gánh kết luận — shots 26 (+53%), corners 3 (gấp 3 băng max), goals 5, offsides 20. Bảng đầy đủ này làm cho trường hợp chống g≥0.5 còn mạnh hơn bản cũ (corners 3, fouls 16 trước đây không được nêu); g=0.25 vẫn là gain sạch nhất (chỉ 2 ô lệch nhẹ, cả hai đều yếu).
 
 ### Quyết gain
 
-- **Cải thiện D9 là THẬT**: (a) và (b) đều giảm đơn điệu theo gain, nhất quán cả 3 seed — lực kéo restoring hoạt động đúng như lời văn. Đảo ngược hoàn toàn kết luận v1 (dấu sai làm |e| tệ đi đơn điệu).
+- **Cải thiện D9 là THẬT**: (a) và (b) pooled đều giảm đơn điệu theo gain (per-seed (a) giảm 10/12 bước, seed 1 tăng nhẹ 2 lần ở mức nhiễu — xem trên) — lực kéo restoring hoạt động đúng như lời văn. Đảo ngược hoàn toàn kết luận v1 (dấu sai làm |e| tệ đi đơn điệu).
 - **Argmin theo đúng luật chọn gain của design (hàng B-21 §7.1 — (a) nhỏ nhất mà (b) không tăng): g=1.0** (4.314 m / 67.4%).
 - **KHÔNG chọn g=1.0 làm gain ship.** Lý do: (1) (a) vẫn đang giảm ở biên phải của dải đã test — optimum có thể nằm NGOÀI 1.0, chưa test; (2) g=1.0 làm lệch play rõ (shots 26 vs băng 7–17, offsides 20 vs băng 8–18) — theo luật bao trùm LH-07 (trận sim phải đá như trận thật), một gain làm trận lệch khỏi băng thực tế thì không ship được dù D9 của nó tốt nhất; (3) g=0.5 cũng đã lệch (shots 20).
-- **Gain được chọn: g_pull = 0.25** — D9(a) 4.569 m (−5.1% so với g=0.05), D9(b) 69.1% (−1.3pp), play gần như trong băng (chỉ 1 ô passes +2% trên băng). Đây là điểm cân bằng tốt nhất trong dải đã test giữa cải thiện D9 và giữ play giống thật.
+- **Gain được chọn: g_pull = 0.25** — D9(a) 4.569 m (−5.1% so với g=0.05), D9(b) 69.1% (−1.3pp), play gần như trong băng (chỉ 2 ô lệch nhẹ: passes 706 seed 42 (+2%) và goals 0 seed 1 trong trận 0-0 — không tính là tín hiệu theo quy ước; xem bảng đầy đủ trên). Đây là điểm cân bằng tốt nhất trong dải đã test giữa cải thiện D9 và giữ play giống thật. (Sửa theo QC8 Q8-02, 14/11: câu cũ "chỉ 1 ô" bỏ sót goals 0.)
 - **Mặc định shipped trong code GIỮ g_pull=0 trong vòng này — KHÔNG đổi default.** Lý do cứng: T3 đang đo ở g=0 trên cùng checkout và probe của T3 (`probe-t3-perline.ts:25-32`) KHÔNG truyền `lineHoldGPull` — nó dựa vào default = 0. Đổi default ngay bây giờ sẽ âm thầm làm lệch mọi phép đo g=0 đang chạy của T3. Đổi default thành 0.25 là một dòng follow-up (`sim.ts`, `lineHoldGPull ?? 0` → `?? 0.25`) cho Danny/QC sau khi T3 xong + QC vòng 08 PASS. Quyết này ghi ở IMPLEMENT §7.1 + §8 OF-14.
 
 ## A/B g=0 — kiểm bit-identical — XONG 13/11 14:21 +07
