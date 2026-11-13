@@ -55,6 +55,11 @@ build/
 *.key
 *token*
 
+# Exception (2026-11-13): file 147 is a tactics dossier whose TITLE contains
+# "secret" (formation weaknesses) — verified safe, no credential content.
+# Without this negation the dossier would be silently left out of the repo.
+!modern-football/147-topcornerfooty-formation-secret-weakness.md
+
 # Snapshot sync records (agent-owned, live next to the checkout, not inside it)
 *.muse-github-snapshot-sync.json
 *.muse-github-snapshot-sync.json.tmp-*
