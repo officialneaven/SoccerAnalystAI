@@ -1,0 +1,141 @@
+{
+ "source": "SoccerTrack match 117093 half 1, frames 1500-16500 (10 min @25fps); GSR gsr-window-press-10min.json + ball-117093-1st.npz; same coords as measure_press_gsr.py",
+ "window": [
+  1500,
+  16500
+ ],
+ "frames_ball_known": 11315,
+ "frames_ball_unknown_excluded": 3686,
+ "threshold_players_one_team": 5,
+ "per_radius": {
+  "5.0": {
+   "clustered_frames": 27,
+   "clustered_pct": 0.239,
+   "max_count_one_team": 7,
+   "clustered_by_team": {
+    "LEFT": 0,
+    "RIGHT": 27
+   },
+   "hist_max_count": {
+    "0": 1314,
+    "1": 7725,
+    "2": 1845,
+    "3": 355,
+    "4": 49,
+    "5": 2,
+    "6": 20,
+    "7": 5
+   }
+  },
+  "8.0": {
+   "clustered_frames": 208,
+   "clustered_pct": 1.838,
+   "max_count_one_team": 10,
+   "clustered_by_team": {
+    "LEFT": 115,
+    "RIGHT": 93
+   },
+   "hist_max_count": {
+    "0": 171,
+    "1": 4898,
+    "2": 3787,
+    "3": 1748,
+    "4": 503,
+    "5": 117,
+    "6": 51,
+    "7": 8,
+    "8": 18,
+    "9": 11,
+    "10": 3
+   }
+  },
+  "10.0": {
+   "clustered_frames": 658,
+   "clustered_pct": 5.815,
+   "max_count_one_team": 10,
+   "clustered_by_team": {
+    "LEFT": 459,
+    "RIGHT": 257
+   },
+   "hist_max_count": {
+    "0": 61,
+    "1": 3135,
+    "2": 3813,
+    "3": 2660,
+    "4": 988,
+    "5": 402,
+    "6": 148,
+    "7": 68,
+    "8": 16,
+    "9": 6,
+    "10": 18
+   }
+  },
+  "15.0": {
+   "clustered_frames": 3120,
+   "clustered_pct": 27.574,
+   "max_count_one_team": 11,
+   "clustered_by_team": {
+    "LEFT": 2310,
+    "RIGHT": 1988
+   },
+   "hist_max_count": {
+    "1": 192,
+    "2": 2419,
+    "3": 3243,
+    "4": 2341,
+    "5": 1349,
+    "6": 816,
+    "7": 605,
+    "8": 228,
+    "9": 74,
+    "10": 7,
+    "11": 41
+   }
+  },
+  "20.0": {
+   "clustered_frames": 6487,
+   "clustered_pct": 57.331,
+   "max_count_one_team": 11,
+   "clustered_by_team": {
+    "LEFT": 5499,
+    "RIGHT": 4952
+   },
+   "hist_max_count": {
+    "1": 10,
+    "2": 244,
+    "3": 1609,
+    "4": 2965,
+    "5": 2325,
+    "6": 1206,
+    "7": 1426,
+    "8": 632,
+    "9": 521,
+    "10": 192,
+    "11": 185
+   }
+  },
+  "25.0": {
+   "clustered_frames": 10086,
+   "clustered_pct": 89.138,
+   "max_count_one_team": 11,
+   "clustered_by_team": {
+    "LEFT": 8875,
+    "RIGHT": 8918
+   },
+   "hist_max_count": {
+    "1": 4,
+    "2": 27,
+    "3": 298,
+    "4": 900,
+    "5": 2486,
+    "6": 2200,
+    "7": 1974,
+    "8": 1444,
+    "9": 737,
+    "10": 717,
+    "11": 528
+   }
+  }
+ }
+}

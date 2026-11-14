@@ -910,8 +910,8 @@ function p15Hermite(x0, x1, m0, m1, u){
                         "<button data-speed=\"2\">2x</button>\n    <button data-speed=\"4\">4x</button>", "H-4x")
     html = replace_once(html, "<span id=\"tlabel\">t = 0.0s / 10.0s</span>",
                         "<span id=\"tlabel\">t = 0:00 / 90:00</span>\n    <span id=\"scorelabel\" style=\"font-size:13px;font-weight:800;color:#fff\">MU 0–0 ARS</span>", "H-score")
-    html = replace_once(html, "<div class=\"row\"><span id=\"eventlabel\">Sự kiện: —</span><span id=\"syncnote\" style=\"font-size:11px;color:#ff9a9a\"></span></div>",
-                        "<div class=\"row\"><span id=\"eventlabel\">Sự kiện: —</span><span id=\"syncnote\" style=\"font-size:11px;color:#ff9a9a\"></span></div>\n  <div class=\"row\">Nhảy tới bàn thắng: <span id=\"goals\"></span></div>", "H-goals")
+    html = replace_once(html, "<div class=\"row\"><span id=\"eventlabel\">Sự kiện: —</span><span id=\"syncnote\" style=\"font-size:12px;color:#ff9a9a\"></span></div>",
+                        "<div class=\"row\"><span id=\"eventlabel\">Sự kiện: —</span><span id=\"syncnote\" style=\"font-size:12px;color:#ff9a9a\"></span></div>\n  <div class=\"row\">Nhảy tới bàn thắng: <span id=\"goals\"></span></div>", "H-goals")
     # P13 (2026-11-07, ba lenh khoa view): 3 nut goc xem canh nut toc do.
     # Synced into canonical demo-timeline.html 2026-11-07 07:17 UTC —
     # skip when already present (see replace_once_or_skip).

@@ -1,0 +1,157 @@
+{
+ "action_pool": [
+  {
+   "id": "R-L6",
+   "name": "Offside (passer-side filter, AMEND-E)",
+   "source": "PLAN-BO-SUNG-v2.md + cycle-l6-offside-2026-11-06/design-offball-runs-AMEND-E-DRAFT.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-L8",
+   "name": "Accel ramp (sau P0)",
+   "source": "PLAN-BO-SUNG-v2.md + cycle-l8-accel-ramp-2026-11-07/DRAFT-L8.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-PRESS",
+   "name": "Pressing gate",
+   "source": "PLAN-BO-SUNG-v2.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-SHOT",
+   "name": "Joint shot/save calibration",
+   "source": "PLAN-BO-SUNG-v2.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-RESTART",
+   "name": "Restart layer",
+   "source": "PLAN-BO-SUNG-v2.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-THIRD",
+   "name": "Third-man",
+   "source": "PLAN-BO-SUNG-v2.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-ATTR",
+   "name": "Attributes",
+   "source": "PLAN-BO-SUNG-v2.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-WING",
+   "name": "Wing (M1)",
+   "source": "PLAN-BO-SUNG-v2.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-FOUL",
+   "name": "Foul/advantage (chờ D-9)",
+   "source": "PLAN-BO-SUNG-v2.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-SCHEDULER",
+   "name": "Scheduler",
+   "source": "PLAN-BO-SUNG-v2.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-COMM",
+   "name": "Communication",
+   "source": "PLAN-BO-SUNG-v2.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-L9",
+   "name": "Inspire (PES 2021)",
+   "source": "PLAN-BO-SUNG-v2.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-L10",
+   "name": "Game-state machine 2 lớp (= R-GAMESTATE)",
+   "source": "PLAN-BO-SUNG-v2.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-HARNESS",
+   "name": "Harness (thiết kế xong, implement sau R-L8 pass hoặc nhánh (d))",
+   "source": "PLAN-BO-SUNG-v2.md",
+   "status": "queued"
+  },
+  {
+   "id": "R-ANALYTICS",
+   "name": "Analytics",
+   "source": "PLAN-BO-SUNG-v2.md",
+   "status": "queued"
+  }
+ ],
+ "current": {
+  "id": "P1",
+  "name": "FIFA plan P1 — Perception B3 + M1 anchor fix",
+  "next_on_report": "Báo cáo IMPLEMENT-P1.md về + QC độc lập rồi mới quyết merge/vòng tiếp (L6). Không merge khi chưa qua cổng.",
+  "note": "Một bước train = một vòng loop đầy đủ (đo → sửa → QC độc lập → A/B → giữ/revert). Harness chỉ điều phối và ghi nhận, không tự sửa code engine. Luật branch của ba (22:06): không chắc thì tạo branch mới mà so sánh, tối ưu nhất + chân thực nhất so với video thì lấy.",
+  "owner": "coordinator (P1 Perception)",
+  "reward": "—",
+  "started": "2026-11-09 00:21 +07",
+  "status": "in_progress — coordinator đang chạy"
+ },
+ "note": "Thứ tự đề xuất: P0 (đang chạy) → P1 → P2 → … → P8, theo PLAN-ENGINE-MISSING-FIFA.md. Không làm ngược thứ tự. Action pool từ plan v2 là tập có biên cho các bước sau.",
+ "proposed": [
+  {
+   "id": "P1",
+   "name": "Perception (scan + mental map)",
+   "prereq": "P0 pass",
+   "source": "PLAN-ENGINE-MISSING-FIFA.md"
+  },
+  {
+   "id": "P2",
+   "name": "Space (Voronoi / pitch control / lanes)",
+   "prereq": "P1 pass",
+   "source": "PLAN-ENGINE-MISSING-FIFA.md"
+  },
+  {
+   "id": "P3",
+   "name": "Decision (utility)",
+   "prereq": "P2 pass",
+   "source": "PLAN-ENGINE-MISSING-FIFA.md"
+  },
+  {
+   "id": "P4",
+   "name": "Conflict + GK",
+   "prereq": "P3 pass",
+   "source": "PLAN-ENGINE-MISSING-FIFA.md"
+  },
+  {
+   "id": "P5",
+   "name": "Locomotion redo",
+   "prereq": "P4 pass",
+   "source": "PLAN-ENGINE-MISSING-FIFA.md"
+  },
+  {
+   "id": "P6",
+   "name": "Restart",
+   "prereq": "P5 pass",
+   "source": "PLAN-ENGINE-MISSING-FIFA.md"
+  },
+  {
+   "id": "P7",
+   "name": "Harness (chính hệ này, hoàn thiện)",
+   "prereq": "P6 pass",
+   "source": "PLAN-ENGINE-MISSING-FIFA.md"
+  },
+  {
+   "id": "P8",
+   "name": "Feel",
+   "prereq": "P7 pass",
+   "source": "PLAN-ENGINE-MISSING-FIFA.md"
+  }
+ ],
+ "updated": "2026-11-09 00:21 +07",
+ "version": 1
+}

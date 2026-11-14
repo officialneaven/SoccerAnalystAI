@@ -176,8 +176,8 @@ const out = {
   meta: {
     version: "timeline-v1",
     kind: "SIMULATED_NOT_REAL_DATA",
-    title: `MU vs Arsenal — Mô phỏng FULL TRẬN (engine P1 step 7, commit 0ec19fd, seed ${seed})`,
-    source: `engine sim: fixtures-mu-vs-arsenal.json (FM84 2026-07-03), seed ${seed}, run 2026-11-12, engine P1 step 7 (perceived scoring DESIGN-P1 §6 + fix package F1–F4, commit 0ec19fd, branch feat/p1-perception; suite 188/189, goal-kick floor fail accepted temporarily per Danny decision (b) 2026-11-11), full match ${startSec}-${endSec}s`,
+    title: `MU vs Arsenal — Mô phỏng FULL TRẬN (engine line-hold T2, commit ee7b290, seed ${seed})`,
+    source: `engine sim: fixtures-mu-vs-arsenal.json (FM84 2026-07-03), seed ${seed}, run 2026-11-13, engine line-hold T2 (DESIGN-LINE-HOLD-4231 §6, commit ee7b290, branch feat/line-hold-4231; suite 206/209, 3 fails pre-existing; g_pull=0, A/B 10 seeds bit-identical to P1 baseline), full match ${startSec}-${endSec}s`,
     simulation_note: `MÔ PHỎNG — KHÔNG PHẢI TRẬN THẬT: trận đấu do engine mô phỏng từ fixture FM84 (seed ${seed}). Vị trí đội hình, số áo hiển thị và anim suy bằng logic, xem meta.fabrication. KHÔNG đưa output này vào CSDL số liệu thật.`,
     pitch_m: { length: 110, width: 68.95 },
     coord_note: "viewer-3d sim metres: x=length -55..55, z=width -34.5..34.5, y=sim ball height; sim pitch 110x68 mapped by demoX=simX-55, demoZ=simY-34",

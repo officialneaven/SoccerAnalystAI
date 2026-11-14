@@ -81,7 +81,7 @@ function runOne(seed, gain) {
     engineVersion: "0.7.0",
     datasetVersion: "fm84-2026-07-03",
     tacticVersion: "4-2-3-1-placeholder",
-    ...(gain !== 0 ? { lineHoldGPull: gain } : {}),
+    lineHoldGPull: gain,
   });
   const r = sim.run();
   const secs = +((Date.now() - t0) / 1000).toFixed(1);

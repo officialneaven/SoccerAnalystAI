@@ -23,7 +23,7 @@ lập cơ chế (pass_failed → GK 23 → 1); sàn goal-kick cần hiệu chu�
 | 5-QC | Fix QC P1 partial (B-01/B-02/R-01/R-02/R-04 + stall probes) | `5d9c940` | QC độc lập PASS 03:35 |
 | 6 | P1-REC (§5 anticipation/block/cap/store refresh) + hiệu chuẩn (a) T6/T7/T8 | `d6a4fdc` | 186 test, 185 pass, 1 fail (chỉ d3-gk đã biết) |
 | 6-QC | Fix QC bước 6 (R-01..R-04) + ghi hash | `3f43a41`, `53b4417` | QC độc lập PASS 07:29 |
-| 7 | P1-USE — perception trong quyết định (§6) | `0ec19fd` (gồm gói fix F1–F4, quyết (b) 11/11) | 189 test, 188 pass, **1 fail goal-kick (7 vs sàn >12, chấp nhận TẠM THỜI)** — xem `DIAG-STEP7-FIX.md` + `DIAG-SHOT-DROP.md` |
+| 7 | P1-USE — perception trong quyết định (§6) | `0ec19fd` (gồm gói fix F1–F4, quyết (b) 11/11) | 189 test, 188 pass, **1 fail goal-kick (7 vs sàn >12, chấp nhận TẠM THỜI)** — xem `DIAG-STEP7-FIX.md` + `DIAG-SHOT-DROP.md`. **Hiệu chuẩn 2026-11-12 (ba chốt hướng (a), 21:12): sàn mới >5** (đo được 7, còn 2 kick headroom); assert đã đổi trong `engine/test/restarts.test.ts:46`. **Cập nhật 2026-11-13 08:44: sàn >5 FAIL trên cây post-orbit** (đo thực tế 5); ba chốt sàn **>4** (đo được 5, còn 1 kick headroom); assert đã đổi `> 12` → `> 4` |
 
 ## Bước 6 — đã xong (hướng (a) HIỆU CHUẨN TEST, ba chọn 19:42 09/11)
 
@@ -139,6 +139,13 @@ Mở theo quyết định (b), chỉ đo + chẩn đoán, không sửa code:
 - **Sàn goal-kick cần hiệu chuẩn lại (hướng (a), chờ ba chốt).** Sàn >12
   hiệu chuẩn từ đo 26 trên engine L5b+§1+§2 (trước P1, true positions — không có defect F3); cây step-7 (có defect) đo 27. Phân phối engine fix:
   7 (cửa sổ test) / ~9,5 (quy từ 5400 s). Doc chẩn đoán không đặt sàn mới.
+  **Đã chốt 2026-11-12 21:12: sàn mới >5** (đo được 7, còn 2 kick
+  headroom, vẫn bắt sụt thảm về ~0–2); assert đã đổi trong
+  `engine/test/restarts.test.ts:46`.
+  **Cập nhật 2026-11-13 08:44: sàn >5 FAIL trên cây post-orbit** (đo thực tế
+  5 — số 7 đo trên cây pre-orbit cf8a346, fix orbit làm mất 2 goal-kick);
+  ba chốt sàn **>4** (đo được 5, còn 1 kick headroom); assert đã đổi
+  `> 12` → `> 4`.
 - Stall seed 3: gap 50.760 tick từ tick 3780, tự phá ~tick 54540 — chạy
   1800 s kết thúc trong stall, chạy 5400 s sống lại. Cơ chế phá stall
   thuộc vòng orbit, chưa xem.
@@ -206,10 +213,13 @@ Chưa chạy. Khi mở lại (sau vòng orbit + sau khi F1–F4 có quyết):
 cổng §8 (pass% ≥ 75,6%, offsides ≤ 4,5, throw-in [4,12], save
 [63,8%, 73,8%], mean lead ≤ 6,15 m, NOT_REACHED ≤ 12, suite foul-fields
 PASS, suite goal-kick floor PASS; P1-only: stand% < 44,2% trung bình
-3 seed, M1 0 wrong-flank frames). **Cổng goal-kick floor đang mở:**
-`DIAG-SHOT-DROP.md` chứng minh sàn >12 hiệu chuẩn từ đo 26 trên engine L5b+§1+§2 (trước P1, true positions — không có defect F3); cây step-7 (có defect) đo 27
-— cần quyết hiệu chuẩn lại (hướng (a)) trước khi A/B dùng cổng này, nếu
-không A/B sẽ fail cổng trên hành vi đã fix đúng. Falsification → STOP +
+3 seed, M1 0 wrong-flank frames). **Cổng goal-kick floor đã hiệu chuẩn
+2026-11-12 (ba chốt hướng (a), 21:12): sàn mới >5/4×1800 s** (sàn cũ >12
+hiệu chuẩn từ đo 26 trên engine L5b+§1+§2, trước P1, true positions —
+không có defect F3; cây step-7 (có defect) đo 27; engine fix đo 7 pre-orbit
+/ 5 post-orbit, ~9,5 quy 5400 s) — **cập nhật 2026-11-13 08:44: sàn >5 FAIL
+trên cây post-orbit (đo 5), ba chốt sàn >4** (đo được 5, còn 1 kick
+headroom); A/B dùng sàn mới này. Falsification → STOP +
 chẩn đoán; nghi phạm chính §6 → control branch `p1/true-score`.
 
 ## File tham chiếu

@@ -2294,7 +2294,7 @@ export class Sim {
   // - triOtherEdgesActive comes from the PREVIOUS cycle's byLine `state`
   //   field (R3-04a/R4-05); first cycle → true for every triangle.
   private lineHoldTick(tick: number): void {
-    const gPull = this.config.lineHoldGPull ?? 0;
+    const gPull = this.config.lineHoldGPull ?? 0.25;
     // §3.9 / Q-05 set-piece freeze (fix round 7, audit vong-07 F-09):
     // while the ball is dead awaiting a restart kick, line-state
     // freezes at its pre-set-piece value (samples flagged `frozen`,

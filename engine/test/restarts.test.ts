@@ -50,7 +50,17 @@ test("goal kicks lead to a GK distribution (or an 8s corner), never a stall", ()
   // Pinning one seed + one window (seed 42, 0 goal kicks in 1800s)
   // is the same fragile class as the foul test before it, so scan
   // 4 seeds like the throw-in test below and assert a total floor
-  // (12 < 26 measured, mean > 3 per window) instead of per-seed > 0.
+  // instead of per-seed > 0.
+  // RECAL 2026-11-12 (quyết (a) của Danny, 21:12): sàn cũ >12 hiệu
+  // chuẩn từ đo 26 trên engine L5b+§1+§2 (pre-P1, true positions —
+  // không có perception, không có defect F3, theo QC correction C-01);
+  // cây step-7 (có defect) đo 27 trên cùng cửa sổ. Engine đã fix đo
+  // 7 trên cửa sổ test (cây pre-orbit cf8a346), mean 7,1/trận trên
+  // 10 seed × 5400 s, ~9,5 quy từ rate 5400 s — nhưng cây post-orbit
+  // (HEAD 7945e00) đo 5: fix orbit làm mất 2 goal-kick (7 → 5).
+  // Sàn >5 (chốt 21:12) FAIL trên cây post-orbit vì assert nghiêm
+  // ngặt `> 5` (got 5). Sàn mới >4 (ba chốt 13/11 08:44): đo được 5,
+  // còn 1 kick headroom, vẫn bắt được sụt thảm về ~0–2.
   // The mechanism check per goal kick is UNCHANGED: the taking GK
   // must distribute (pass/pass_failed) within 600 ticks or an 8s
   // corner must fire.
@@ -62,7 +72,7 @@ test("goal kicks lead to a GK distribution (or an 8s corner), never a stall", ()
     total += gks.length;
     for (const g of gks) checked.push({ events: r.events, g });
   }
-  assert.ok(total > 12, `expected > 12 goal kicks across 4x1800s, got ${total}`);
+  assert.ok(total > 4, `expected > 4 goal kicks across 4x1800s, got ${total}`);
   for (const { events, g } of checked) {
     // Boundary guard (L5, 2026-11-06): the distribution check needs
     // a full 600-tick observation window. A goal kick inside the

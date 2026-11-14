@@ -1,0 +1,1577 @@
+{
+  "run_at": "2026-11-13 19:48 +07",
+  "watcher": "learning-watcher/watcher.py",
+  "version": 1,
+  "ep_coverage": {
+    "rows": [
+      {
+        "ep": 1,
+        "title": "Build-up vs High Press",
+        "file": "EP01-build-up-vs-high-press.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 2,
+        "title": "Positional Attack vs Low Block",
+        "file": "EP02-positional-attack-vs-low-block.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 3,
+        "title": "Transition & Counterattack",
+        "file": "EP03-transition-counterattack.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 4,
+        "title": "Wing Attack & Defensive Overload",
+        "file": "EP04-wing-attack-defensive-overload.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": 4,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 5,
+        "title": "Central Combination & Third-man Interaction",
+        "file": "EP05-central-combination-third-man.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 6,
+        "title": "Direct Play & Aerial Contest",
+        "file": "EP06-direct-play-aerial-contest.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 7,
+        "title": "Defensive Block & Pressing Trap",
+        "file": "EP07-defensive-block-pressing-trap.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 8,
+        "title": "Late-game Tactical Adaptation",
+        "file": "EP08-late-game-tactical-adaptation.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 9,
+        "title": "Set Pieces & Restart Interaction (có chỗ ghi Set Pieces & Restart)",
+        "file": "EP09-set-pieces-restart-interaction.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 10,
+        "title": "Offside, Advantage, Fouls & Referee Interaction",
+        "file": "EP10-offside-advantage-fouls-referee.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 11,
+        "title": "Goalkeeper as an Integrated Player Agent",
+        "file": "EP11-goalkeeper-integrated-player-agent.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 12,
+        "title": "Match-wide Multi-agent Coordination & Concurrency",
+        "file": "EP12-match-wide-multi-agent-coordination-concurrency.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": 4,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 13,
+        "title": "Match Rhythm, Decision Timing & Naturalness",
+        "file": "EP13-match-rhythm-decision-timing-naturalness.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 14,
+        "title": "Unified Match Scenario Matrix",
+        "file": "EP14-unified-match-scenario-matrix.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 15,
+        "title": "Integrated Full-match Stress Test",
+        "file": "EP15-integrated-full-match-stress-test.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 16,
+        "title": "Feature Integration & Traceability",
+        "file": "EP16-feature-integration-traceability.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 17,
+        "title": "Acceptance Gates cho toàn bộ engine",
+        "file": "EP17-acceptance-gates.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 18,
+        "title": "Thứ tự triển khai tích hợp",
+        "file": "EP18-thu-tu-trien-khai-tich-hop.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 19,
+        "title": "Match Realism Calibration System",
+        "file": "EP19-match-realism-calibration-system.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 20,
+        "title": "Reference Game Benchmark & Behavioural Mapping",
+        "file": "EP20-reference-game-benchmark-behavioural-mapping.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 21,
+        "title": "Match Data Intelligence & Event Analytics",
+        "file": "EP21-match-data-intelligence-event-analytics.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 22,
+        "title": "Player Identity, Attributes & Behavioural Personality",
+        "file": "EP22-player-identity-attributes-behavioural-personality.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": 1,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 23,
+        "title": "Opponent Behaviour & Tactical Personality",
+        "file": "EP23-opponent-behaviour-tactical-personality.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 24,
+        "title": "Data Model & State Ownership Contract",
+        "file": "EP24-data-model-state-ownership-contract.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 25,
+        "title": "Automated Scenario Harness & Simulation Laboratory",
+        "file": "EP25-automated-scenario-harness-simulation-laboratory.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": 4,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 26,
+        "title": "Engineering Implementation Contract",
+        "file": "EP26-engineering-implementation-contract.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 27,
+        "title": "Final Engine Acceptance & Release Readiness",
+        "file": "EP27-final-engine-acceptance-release-readiness.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": 2,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 28,
+        "title": "Tổng hợp kiến trúc Hybrid 11v11 (kèm tổng kết EP01–EP08)",
+        "file": "EP28-tong-hop-kien-truc-hybrid-11v11.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 29,
+        "title": "FULL TECHNICAL SPECIFICATION: SIMULATION TICK 30Hz / Simulation Tick",
+        "file": "EP29-simulation-tick-30hz.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 30,
+        "title": "DETERMINISTIC EVENT SCHEDULER & EVENT LIFECYCLE / Event Scheduler",
+        "file": "EP30-deterministic-event-scheduler-event-lifecycle.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 31,
+        "title": "CONTINUOUS COLLISION, PLAYER CONTACT & BALL CONTACT RESOLUTION / Collision & Contact",
+        "file": "EP31-continuous-collision-player-contact-ball-contact-resolution.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 32,
+        "title": "BALL PHYSICS, TRAJECTORY & BALL STATE SIMULATION / Ball Physics",
+        "file": "EP32-ball-physics-trajectory-ball-state.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 33,
+        "title": "PLAYER ACTION EXECUTION & ANIMATION-INDEPENDENT ACTION STATE",
+        "file": "EP33-player-action-execution-animation-independent-action-state.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 34,
+        "title": "Player Locomotion & Biomechanical Movement",
+        "file": "EP34-player-locomotion-biomechanical-movement.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 35,
+        "title": "Body Orientation, Foot Selection & Contact Geometry",
+        "file": "EP35-body-orientation-foot-selection-contact-geometry.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 36,
+        "title": "Advanced Dribbling & Ball-Carrying Intelligence",
+        "file": "EP36-advanced-dribbling-ball-carrying-intelligence.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": 6,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 37,
+        "title": "Passing Intelligence & Receiver Synchronization",
+        "file": "EP37-passing-intelligence-receiver-synchronization.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 38,
+        "title": "Shooting, Finishing & Rebound Intelligence",
+        "file": "EP38-shooting-finishing-rebound-intelligence.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 39,
+        "title": "Defensive Engagement, Tackle & Ball Recovery Intelligence",
+        "file": "EP39-defensive-engagement-tackle-ball-recovery-intelligence.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 40,
+        "title": "Goalkeeper Decision & Save Execution",
+        "file": "EP40-goalkeeper-decision-save-execution.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 41,
+        "title": "Match Officials, Foul, Advantage & Rule Enforcement Integration",
+        "file": "EP41-match-officials-foul-advantage-rule-enforcement-integration.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 42,
+        "title": "Set-piece Execution & Restart Interaction Engine",
+        "file": "EP42-set-piece-execution-restart-interaction-engine.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 43,
+        "title": "Full Match Causal Replay, Debugger & Interaction Explorer",
+        "file": "EP43-full-match-causal-replay-debugger-interaction-explorer.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 44,
+        "title": "Integrated Player-to-Player Communication & Team Coordination",
+        "file": "EP44-integrated-player-to-player-communication-team-coordination.md",
+        "status": "không có dòng TRẠNG THÁI",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ (suy ra: 0 dấu cắt thật)",
+        "trunc_lines": []
+      },
+      {
+        "ep": 45,
+        "title": "Match Tempo, Possession Rhythm & Natural Flow (khung 45.1–45.14; 45.6 nhận diện 6 kiểu nhịp: Neutralization, Press Recovery Impact, Momentum Surge, Control Decay, Possession Misalignment, Rotation / Unforced Pattern Shift)",
+        "file": "EP45-match-tempo-possession-rhythm-natural-flow.md",
+        "status": "ĐẦY ĐỦ.",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ",
+        "trunc_lines": []
+      },
+      {
+        "ep": 46,
+        "title": "Possession Structure, Passing Network & Circulation Intelligence (khung 46.1–46.14; PS01–PS12 + CI01–CI12 + PS-F01–F12 + PS-T01–T20; 8 loại PossessionStructureType; Support Network 9 loại; Passing Network với cạnh có điều kiện)",
+        "file": "EP46-possession-structure-passing-network-circulation-intelligence.md",
+        "status": "ĐẦY ĐỦ.",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ",
+        "trunc_lines": []
+      },
+      {
+        "ep": 47,
+        "title": "Spatial Control, Territory Dominance & Zone Ownership (đầy đủ 47.1–47.13)",
+        "file": "EP47-...-OUTLINE.md (đoạn cũ) + REPLY-NEW-01 (đoạn mới)",
+        "status": "OUTLINE (đoạn cũ) / FULL (đoạn mới)",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ — §47.13 có trong REPLY-NEW-01",
+        "trunc_lines": []
+      },
+      {
+        "ep": 48,
+        "title": "Numerical Superiority, Local Overloads & Interaction Advantage (NS01–NS10 + 48.1–48.10)",
+        "file": "REPLY-NEW-01-ep47-full-ep48-54.md",
+        "status": "đủ (đoạn mới)",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ — §48.10 có trong REPLY-NEW-01"
+      },
+      {
+        "ep": 49,
+        "title": "Defensive Line Intelligence, Offside Geometry & Space Behind (49.1–49.10; KHÔNG có bảng DL01–DL10 — chỉ có bảng so sánh Step-up/Drop-off ở 49.4 + bảng DL-F/DL-T)",
+        "file": "REPLY-NEW-01-ep47-full-ep48-54.md",
+        "status": "đủ (đoạn mới)",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ — §49.10 có trong REPLY-NEW-01"
+      },
+      {
+        "ep": 50,
+        "title": "Tactical Identity, Player Roles & Behavioral Consistency (50.1–50.9; KHÔNG có bảng TI01–TI09 — chỉ có bảng 4 lớp ở 50.2 + bảng PB-F/PB-T).",
+        "file": "REPLY-NEW-01-ep47-full-ep48-54.md",
+        "status": "đủ (đoạn mới)",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ — §50.9 có trong REPLY-NEW-01"
+      },
+      {
+        "ep": 51,
+        "title": "Match Rhythm Events, Natural Interruptions & Restart Flow (51.1–51.8; KHÔNG có bảng RE01–RE08 — chỉ có bảng MF-F/MF-T).",
+        "file": "REPLY-NEW-01-ep47-full-ep48-54.md",
+        "status": "đủ (đoạn mới)",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ — §51.8 có trong REPLY-NEW-01"
+      },
+      {
+        "ep": 52,
+        "title": "Substitution Intelligence, Squad Rotation & In-match Personnel Adaptation (52.1–52.7; mã là SUB-F01–F09/SUB-T01–T12, KHÔNG có SB01–SB07).",
+        "file": "REPLY-NEW-01-ep47-full-ep48-54.md",
+        "status": "đủ (đoạn mới)",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ — §52.7 có trong REPLY-NEW-01"
+      },
+      {
+        "ep": 53,
+        "title": "Player Fatigue, Load Accumulation & Physical Performance Degradation (53.1–53.8; 8 chiều tải là FL01–FL08, KHÔNG phải FT01–FT08)",
+        "file": "REPLY-NEW-01-ep47-full-ep48-54.md",
+        "status": "đủ (đoạn mới)",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ — §53.8 có trong REPLY-NEW-01"
+      },
+      {
+        "ep": 54,
+        "title": "Integrated Interaction Dependency Graph & Cross-System Conflict Resolution (54.1–54.8; nhóm xung đột là XC01–XC12 + bảng XC-F/XC-T, KHÔNG có IG01–IG08; nhãn duy nhất 'Critical Integration Layer').",
+        "file": "REPLY-NEW-01-ep47-full-ep48-54.md",
+        "status": "đủ (đoạn mới)",
+        "trunc_real": 0,
+        "trunc_declared": null,
+        "note": "đủ — §54.8 có trong REPLY-NEW-01"
+      }
+    ],
+    "roadmap": [
+      {
+        "ep": 55,
+        "title": "Match Event Causality & Statistical Truth (đầy đủ §55.1–§55.12; toàn văn: `nao-soccer-fulltext/EP55-match-event-causality-statistical-truth.md`)",
+        "status": "lộ trình — chưa viết"
+      },
+      {
+        "ep": 56,
+        "title": "Player Awareness, Scanning & Attention Budget — ADD_ONLY · NO_REGRESSION, Perception Intelligence (§56.1–§56.10: 56.1 Mục tiêu; 56.2 Phân biệt Ground Truth và Player Knowledge; 56.3 Attention Budget; 56.4 Scanning Behaviour; 56.5 Perception Memory; 56.6 Attention Switching; 56.7 Awareness Quality; 56.8 Failure Modes; 56.9 Test Matrix; 56.10 Acceptance Gates)",
+        "status": "lộ trình — chưa viết"
+      },
+      {
+        "ep": 57,
+        "title": "Adaptive Opponent Interaction & Tactical Counter-Adaptation (§57.1–§57.10: 57.1 Mục tiêu; 57.2 Adaptation Pipeline; 57.3 Opponent Behaviour Pattern; 57.4 Tactical Adaptation Proposal; 57.5 Counter-Adaptation; 57.6 Adaptation Confidence & Delay; 57.7 Adaptation Effectiveness; 57.8 Failure Modes; 57.9 Test Matrix; 57.10 Acceptance Gates)",
+        "status": "lộ trình — chưa viết"
+      },
+      {
+        "ep": 58,
+        "title": "Team Tactical Memory & Collective Learning (§58.1–§58.10: 58.1 Mục tiêu; 58.2 Memory Layers; 58.3 Tactical Memory Record; 58.4 Memory Formation; 58.5 Memory Retrieval; 58.6 Memory Sharing; 58.7 Memory Decay & Invalidation; 58.8 Failure Modes; 58.9 Test Matrix; 58.10 Acceptance Gates)",
+        "status": "lộ trình — chưa viết"
+      },
+      {
+        "ep": 59,
+        "title": "Match Realism Calibration Lab & Causal Benchmarking (§59.1–§59.10: 59.1 Mục tiêu; 59.2 Calibration Dimensions; 59.3 Reference Scenario Library; 59.4 Calibration Method; 59.5 Multi-seed Testing; 59.6 Distribution-based Acceptance; 59.7 Quality Gates; 59.8 Failure Modes; 59.9 Test Matrix; 59.10 Acceptance Gates)",
+        "status": "lộ trình — chưa viết"
+      },
+      {
+        "ep": 60,
+        "title": "Full Match Behavioral Acceptance & Simulation Release Contract (§60.1–§60.9: 60.1 Mục tiêu; 60.2 Full Match Acceptance Dimensions; 60.3 Full Match Scenario; 60.4 Full Match Trace; 60.5 Release Decision; 60.6 Definition of Done; 60.7 Failure Modes; 60.8 Final Acceptance Matrix; 60.9 Release Gates)",
+        "status": "lộ trình — chưa viết"
+      }
+    ],
+    "backfill_spots": [],
+    "backfill_total": 0,
+    "trunc_mismatch": [
+      "EP04: khai báo 4 chỗ, đếm được 0 dòng",
+      "EP12: khai báo 4 chỗ, đếm được 0 dòng",
+      "EP22: khai báo 1 chỗ, đếm được 0 dòng",
+      "EP25: khai báo 4 chỗ, đếm được 0 dòng",
+      "EP27: khai báo 2 chỗ, đếm được 0 dòng",
+      "EP36: khai báo 6 chỗ, đếm được 0 dòng"
+    ]
+  },
+  "c1": {
+    "id": "C1",
+    "name": "Mọi EP đều có file toàn văn hoặc ghi rõ outline-only",
+    "pass": true,
+    "fail_items": [],
+    "evidence": [
+      "nao-soccer-fulltext/ (58 file EP + 7 file REPLY)",
+      "REPLY-NEW-01: 63558 B, mtime 20:16",
+      "REPLY-NEW-01 TRẠNG THÁI: HOÀN TẤT.",
+      "EP không có dòng TRẠNG THÁI được suy là đủ từ 0 dấu cắt — chưa đối chiếu câu khẳng định trong header từng file"
+    ]
+  },
+  "c2": {
+    "id": "C2",
+    "name": "Mọi gap code đều có nhà (homed)",
+    "pass": true,
+    "fail_items": [],
+    "evidence": [
+      "PLAN-BO-SUNG-v2.md §5: 83/83 mã có nhà",
+      "mã lạ: không có",
+      "đối chiếu độc lập: Phụ lục V ghi '83/83 mã' (có trong file)"
+    ]
+  },
+  "c3": {
+    "id": "C3",
+    "name": "Mọi measurement đều có consumer",
+    "pass": true,
+    "fail_items": [],
+    "evidence": [
+      "PLAN-BO-SUNG-v2.md §2: 39/39 measurement có consumer"
+    ]
+  },
+  "c6": {
+    "id": "C6",
+    "name": "Không có measurement mồ côi",
+    "pass": true,
+    "fail_items": [],
+    "evidence": [
+      "đếm trong toàn bộ PLAN-BO-SUNG-v2.md: 39/39 measurement có ≥2 lần nhắc"
+    ]
+  },
+  "c4": {
+    "id": "C4",
+    "name": "Tiêu đề catalog khớp tiêu đề thật trên trang",
+    "pass": true,
+    "fail_items": [],
+    "evidence": [
+      "đối chiếu 47 tiêu đề EP01–EP47 (file toàn văn H1 vs catalog) + 7 tiêu đề EP48–EP54 (H1 trong REPLY-NEW-01 vs catalog)",
+      "EP01: tiêu đề H1 trong file EP01 (không phải §14 của REPLY-06)"
+    ]
+  },
+  "c5": {
+    "id": "C5",
+    "name": "Reply-map đúng (6=EP01, 7=EP02–EP18, 8=EP19–EP28, 9=EP29–EP33, 10=EP34–EP44, 11=EP45–EP47) + tổng số tin",
+    "pass": true,
+    "fail_items": [],
+    "evidence": [
+      "catalog ghi: 22 tin",
+      "đã xác minh: 11 trả lời ChatGPT (REPLY-01 (file); REPLY-02 (file); REPLY-03 (file); REPLY-04 (file); REPLY-05 (file); REPLY-06 (file); EP02 header: trả lời thứ bảy (EP02–EP18); EP19 header: trả lời thứ tám (EP19–EP28); EP29 header: trả lời thứ chín (EP29–EP33); EP34 header: trả lời thứ mười (EP34–EP44); EP47 header: trả lời thứ mười một sau tin 'Tiếp' 12:14 (EP45–EP47 outline))",
+      "tin người dùng: 11 (tin cuối 'Tiếp' 12:14; tin 'Tiếp' 10:53 ngăn EP33/EP34 — memory/2026-11-08.md phần 74 + EP47 header)",
+      "reply-map 6/7/8/9/10/11 trong catalog: đúng",
+      "lịch sử đếm sai: text view chỉ tải ~8 cặp tin mỗi lần nên đếm 16 (8+8), rồi reply map gộp 2 trả lời thành 1 nên đếm 20; đếm trực quan từng bong bóng 21:18–21:34 cho 22 tin"
+    ]
+  },
+  "c7": {
+    "id": "C7",
+    "name": "Không file toàn văn ĐANG LẤY DỞ quá hạn mà không có task chạy",
+    "pass": true,
+    "fail_items": [],
+    "evidence": [
+      "file ĐANG LẤY DỞ: không có",
+      "ngưỡng quá hạn: 2h (ước lượng nội bộ — 1 lần trích EP ~10–20 phút × vài lần thử lại; PROVISIONAL, chưa phải luật nhà)"
+    ]
+  },
+  "mapping": {
+    "verdicts": {
+      "B1": "KEEP",
+      "B2": "KEEP",
+      "B3": "MISSING",
+      "B4": "REFACTOR",
+      "B5": "REFACTOR",
+      "B6": "MISSING",
+      "B7": "MISSING",
+      "B8": "KEEP",
+      "B9": "REFACTOR",
+      "B10": "REFACTOR",
+      "B11": "REFACTOR",
+      "B12": "REFACTOR",
+      "B13": "REFACTOR",
+      "B14": "REFACTOR",
+      "B15": "REFACTOR",
+      "B16": "REFACTOR",
+      "B17": "REFACTOR",
+      "B18": "REFACTOR",
+      "B19": "KEEP",
+      "B20": "MISSING",
+      "B21": "KEEP",
+      "B22": "REFACTOR",
+      "B23": "REFACTOR",
+      "B24": "REFACTOR"
+    },
+    "counts": {
+      "KEEP": 5,
+      "REFACTOR": 15,
+      "REPLACE": 0,
+      "MISSING": 4,
+      "BLANK": 0
+    },
+    "total": 24,
+    "missing": [
+      "B3",
+      "B6",
+      "B7",
+      "B20"
+    ],
+    "evidence": "cycles/cycle-blueprint-map-2026-11-08/MAPPING.md"
+  },
+  "gates": {
+    "definitions": [
+      {
+        "evidence": "IMPLEMENT-L5c.md:190",
+        "formula": {
+          "center": 25.6,
+          "tol": 3.0,
+          "type": "band_center"
+        },
+        "hard": true,
+        "id": "shots",
+        "name": "Shots/trận",
+        "target": "25,6 ± 3",
+        "unit": "sút"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:191",
+        "formula": {
+          "scale": 2.0,
+          "target": 75.2,
+          "type": "ge"
+        },
+        "hard": true,
+        "id": "pass_pct",
+        "name": "Pass%",
+        "target": "giảm ≤ 2pp so với 77,2%",
+        "unit": "%"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:192",
+        "formula": {
+          "scale": 4.5,
+          "target": 4.5,
+          "type": "le"
+        },
+        "hard": true,
+        "id": "offsides",
+        "name": "Offsides/trận",
+        "target": "≤ 4,5",
+        "unit": "lần"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:193",
+        "formula": {
+          "hi": 12.0,
+          "lo": 4.0,
+          "scale": 12.0,
+          "type": "band"
+        },
+        "hard": true,
+        "id": "throwin",
+        "name": "Throw-in/trận",
+        "target": "[4, 12]",
+        "unit": "lần"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:195",
+        "formula": {
+          "hi": 73.8,
+          "lo": 63.8,
+          "scale": 5.0,
+          "type": "band"
+        },
+        "hard": true,
+        "id": "save_pct",
+        "name": "Save% (locked)",
+        "target": "[63,8%, 73,8%]",
+        "unit": "%"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:197",
+        "formula": {
+          "scale": 10.0,
+          "target": 10.0,
+          "type": "le"
+        },
+        "hard": true,
+        "id": "notreached",
+        "name": "NOT_REACHED/trận",
+        "target": "≤ 10",
+        "unit": "lần"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:198",
+        "formula": {
+          "scale": 40.0,
+          "target": 40.0,
+          "type": "le"
+        },
+        "hard": true,
+        "id": "stand",
+        "name": "Đứng yên (toàn đội)",
+        "target": "≤ 40%",
+        "unit": "%"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:199",
+        "formula": {
+          "scale": 49.4,
+          "target": 49.4,
+          "type": "le"
+        },
+        "hard": true,
+        "id": "recvstatic",
+        "name": "Receiver đứng yên",
+        "target": "≤ 49,4%",
+        "unit": "%"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:201",
+        "formula": {
+          "scale": 6.15,
+          "target": 6.15,
+          "type": "le"
+        },
+        "hard": true,
+        "id": "lead",
+        "name": "Mean lead (successful)",
+        "target": "≤ 6,15m",
+        "unit": "m"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:202",
+        "formula": {
+          "scale": 10.1,
+          "target": 10.1,
+          "type": "le"
+        },
+        "hard": true,
+        "id": "sprintlead",
+        "name": "Sprint-run mean lead",
+        "target": "≤ 10,1m",
+        "unit": "m"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:203",
+        "formula": {
+          "scale": 3.0,
+          "target": 3.0,
+          "type": "le"
+        },
+        "hard": true,
+        "id": "jn",
+        "name": "Offside JOINT_NEITHER / 3 seed",
+        "target": "≤ 3",
+        "unit": "cờ"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:204",
+        "formula": {
+          "scale": 5.0,
+          "target": 5.0,
+          "type": "le"
+        },
+        "hard": true,
+        "id": "rs",
+        "name": "Offside RETREAT_SLOW / 3 seed",
+        "target": "≤ 5",
+        "unit": "cờ"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:207",
+        "formula": {
+          "scale": 55.0,
+          "target": 55.0,
+          "type": "le"
+        },
+        "hard": true,
+        "id": "dfstand",
+        "name": "DF đứng yên",
+        "target": "≤ 55%",
+        "unit": "%"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:208",
+        "formula": {
+          "scale": 55.0,
+          "target": 55.0,
+          "type": "le"
+        },
+        "hard": true,
+        "id": "gkstand",
+        "name": "GK đứng yên",
+        "target": "≤ 55%",
+        "unit": "%"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:209",
+        "formula": {
+          "scale": 55.0,
+          "target": 55.0,
+          "type": "le"
+        },
+        "hard": true,
+        "id": "dfball",
+        "name": "DF có bóng đứng yên",
+        "target": "≤ 55%",
+        "unit": "%"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:210",
+        "formula": {
+          "scale": 55.0,
+          "target": 55.0,
+          "type": "le"
+        },
+        "hard": true,
+        "id": "gkball",
+        "name": "GK có bóng đứng yên",
+        "target": "≤ 55%",
+        "unit": "%"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:189",
+        "formula": {
+          "center": 2.4,
+          "tol": 0.5,
+          "type": "band_center"
+        },
+        "hard": false,
+        "id": "goals",
+        "name": "Goals/trận",
+        "target": "2,4 ± 0,5 (hướng, không dừng một mình)",
+        "unit": "bàn"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:196",
+        "formula": {
+          "scale": 100.0,
+          "target": 0.0,
+          "type": "ge"
+        },
+        "hard": false,
+        "id": "through",
+        "name": "Through-ball/trận",
+        "target": "> 0 (watch: không được giảm)",
+        "unit": "lần"
+      },
+      {
+        "evidence": "IMPLEMENT-L5c.md:200",
+        "formula": {
+          "hi": 4.5,
+          "lo": 4.0,
+          "scale": 4.5,
+          "type": "band"
+        },
+        "hard": false,
+        "id": "recvDisp",
+        "name": "recvDisp median (exact)",
+        "target": "watch [4,0, 4,5]m",
+        "unit": "m"
+      }
+    ],
+    "history": [
+      {
+        "note": "baseline 10 seed; chỉ 10/16 cổng có số liệu — không so trực tiếp với 3-seed",
+        "round": "PRE",
+        "seeds": 10,
+        "values": {
+          "dfball": 76.8,
+          "gkball": 81.3,
+          "goals": 2.4,
+          "notreached": 0,
+          "offsides": 3.9,
+          "pass_pct": 77.2,
+          "recvDisp": 0,
+          "recvstatic": 59.4,
+          "save_pct": 68.8,
+          "shots": 25.6,
+          "stand": 45.0,
+          "throwin": 7.0
+        },
+        "composite": 0.12,
+        "gates_measured": 10,
+        "hard_pass": 6,
+        "hard_fail": 4,
+        "errors": {
+          "dfball": 0.3963636363636363,
+          "gkball": 0.47818181818181815,
+          "notreached": 0.0,
+          "offsides": 0.0,
+          "pass_pct": 0.0,
+          "recvstatic": 0.20242914979757085,
+          "save_pct": 0.0,
+          "shots": 0.0,
+          "stand": 0.125,
+          "throwin": 0.0
+        }
+      },
+      {
+        "note": "control của A/B L5c; RS dùng số DIAG 18 (script đo 20, lệch ±2 ở biên)",
+        "round": "L5b",
+        "seeds": 3,
+        "values": {
+          "dfball": 74.6,
+          "dfstand": 58.8,
+          "gkball": 79.6,
+          "gkstand": 71.7,
+          "goals": 4.33,
+          "jn": 21,
+          "lead": 6.27,
+          "notreached": 0,
+          "offsides": 16.0,
+          "pass_pct": 79.3,
+          "recvDisp": 4.42,
+          "recvstatic": 24.6,
+          "rs": 18,
+          "save_pct": 69.8,
+          "shots": 34.0,
+          "sprintlead": 10.64,
+          "stand": 44.4,
+          "through": 131.7,
+          "throwin": 46.0
+        },
+        "composite": 1.072,
+        "gates_measured": 16,
+        "hard_pass": 4,
+        "hard_fail": 12,
+        "errors": {
+          "dfball": 0.35636363636363627,
+          "dfstand": 0.06909090909090904,
+          "gkball": 0.44727272727272716,
+          "gkstand": 0.3036363636363637,
+          "jn": 6.0,
+          "lead": 0.01951219512195109,
+          "notreached": 0.0,
+          "offsides": 2.5555555555555554,
+          "pass_pct": 0.0,
+          "recvstatic": 0.0,
+          "rs": 2.6,
+          "save_pct": 0.0,
+          "shots": 1.7999999999999996,
+          "sprintlead": 0.05346534653465356,
+          "stand": 0.10999999999999996,
+          "throwin": 2.8333333333333335
+        }
+      },
+      {
+        "note": "baseline hiện tại — live không đổi sau A/B; 12 PASS / 5 FAIL theo file (cổng 12 là DF BuildUp watch)",
+        "round": "L5c",
+        "seeds": 3,
+        "values": {
+          "dfball": 12.9,
+          "dfstand": 22.6,
+          "gkball": 50.6,
+          "gkstand": 52.4,
+          "goals": 3.67,
+          "jn": 2,
+          "lead": 6.31,
+          "notreached": 10.0,
+          "offsides": 14.33,
+          "pass_pct": 77.6,
+          "recvDisp": 5.2,
+          "recvstatic": 20.7,
+          "rs": 19,
+          "save_pct": 63.3,
+          "shots": 24.0,
+          "sprintlead": 9.75,
+          "stand": 28.8,
+          "through": 102.7,
+          "throwin": 59.0
+        },
+        "composite": 0.564,
+        "gates_measured": 16,
+        "hard_pass": 11,
+        "hard_fail": 5,
+        "errors": {
+          "dfball": 0.0,
+          "dfstand": 0.0,
+          "gkball": 0.0,
+          "gkstand": 0.0,
+          "jn": 0.0,
+          "lead": 0.026016260162601505,
+          "notreached": 0.0,
+          "offsides": 2.1844444444444444,
+          "pass_pct": 0.0,
+          "recvstatic": 0.0,
+          "rs": 2.8,
+          "save_pct": 0.1,
+          "shots": 0.0,
+          "sprintlead": 0.0,
+          "stand": 0.0,
+          "throwin": 3.9166666666666665
+        }
+      }
+    ],
+    "rewards": [
+      {
+        "from": "PRE",
+        "to": "L5b",
+        "delta_composite": -0.952,
+        "delta_hard_pass": -2
+      },
+      {
+        "from": "L5b",
+        "to": "L5c",
+        "delta_composite": 0.508,
+        "delta_hard_pass": 7
+      }
+    ],
+    "real_targets": {
+      "note": "Đích xa: đứng yên 7,5%, receiver tĩnh 17,1%, recvDisp 2,3m. Cổng cứng hiện tại là nấc trung gian (§7), không phải đích thật.",
+      "recvDisp": "median 2,3m (trận thật)",
+      "recvstatic": "17,1% (trận thật)",
+      "stand": "7,5% (trận thật)"
+    },
+    "current_round": "L5c",
+    "current_note": "Baseline = L5c (A/B 2026-11-07). Engine source trên disk đang ở trạng thái L8 (deadlock ở cổng suite, chưa A/B) — md5 snapshot do watcher đo mỗi lần chạy.",
+    "rs_note": "RS L5b dùng số DIAG 18 (script đo 20, lệch ±2 ở biên — IMPLEMENT-L5c.md:182-183); nếu dùng 20 thì composite L5b 1,072→~1,097, reward L5b→L5c +0,508→~+0,533.",
+    "engine_md5": {
+      "engine/src/sim.ts": "987513724b4c",
+      "engine/src/pass.ts": "cdc8186cb144",
+      "engine/src/offball.ts": "a2645f34f4f3",
+      "engine/src/throwin.ts": "3bf96fbb125b"
+    }
+  },
+  "policy": {
+    "entries": [
+      {
+        "action": "AMEND (taper + sửa khác)",
+        "evidence": "cycles/cycle-offball-l4-2026-11-04/ + cycles/cycle-diag-l4b-2026-11-05/",
+        "note": "Trượt cả 2 cổng (offside 39/41/34, throw-in 73/60/49, pass% còn 0,681/0,681/0,710). Chẩn đoán xong, revert sạch về pre-L4; suite 101/101. Giữ lại trong backups-l4/.",
+        "outcome": "REVERT",
+        "round": "L4",
+        "when": "2026-11-04 → 2026-11-05"
+      },
+      {
+        "action": "AMEND-B",
+        "evidence": "cycles/cycle-l5-velocity-2026-11-06/",
+        "note": "A/B trượt → chẩn đoán lỗi đơn vị (units bug) → revert.",
+        "outcome": "REVERT",
+        "round": "L5",
+        "when": "2026-11-06"
+      },
+      {
+        "action": "Sửa units (L5b)",
+        "evidence": "cycles/cycle-l5b-units-2026-11-06/",
+        "note": "Ba KEEP 2026-11-06 ~20:35 — quyết của người, ghi đè luật vòng cho riêng bước này. A/B của nó vẫn trượt 5 cổng.",
+        "outcome": "KEEP (quyết của ba)",
+        "round": "L5b",
+        "when": "2026-11-06"
+      },
+      {
+        "action": "AMEND-D §1 DAMP-LEAD + §2 WALL-HOLES + §3 BACK-LINE-RUNS",
+        "evidence": "cycles/cycle-l5c-diag-2026-11-06/IMPLEMENT-L5c.md (BƯỚC 5)",
+        "note": "12 PASS / 5 FAIL (mean lead, RS, save sát biên, throw-in, offsides tổng). Reward dương (composite 1,072 → 0,564; cổng cứng pass 4 → 11) NHƯNG cổng cứng trượt → DỪNG theo luật vòng: không 10-seed, không export/deploy. Live không đổi.",
+        "outcome": "STOPPED",
+        "reward": {
+          "delta_composite": 0.508,
+          "delta_hard_pass": 7
+        },
+        "round": "L5c",
+        "when": "2026-11-07"
+      },
+      {
+        "action": "Accel ramp — draft v8 (QC8 PASS), implement vào engine",
+        "evidence": "cycles/cycle-l8-accel-ramp-2026-11-07/DRAFT-L8.md",
+        "note": "Kẹt ở cổng suite: goal kick đầu tiên deadlock vĩnh viễn (GK Lammens đi vòng quanh bóng chết, không vào bán kính nhặt 1,5m; trận sống ~312s rồi chết). D-1 đã chốt (b) pivot tầm gần; nếu 1 vòng thất bại thì park L8, lấy L6. Bước này được thay bằng P0.",
+        "outcome": "BLOCKED → chuyển thành P0",
+        "round": "L8",
+        "when": "2026-11-07 → 2026-11-08 19:09"
+      },
+      {
+        "action": "FIFA plan P0 — L8 pivot (b) + run snap + T8 (draft v10, QC PASS, re-check 9/9)",
+        "evidence": "cycles/cycle-l8-accel-ramp-2026-11-07/IMPLEMENT-L8-v10.md + DIAG-L8-v10-REGRESSION.md",
+        "note": "STOP: mục tiêu chính ĐẠT — deadlock goal-kick hết (pickup 60 tick), T6 net +9,17/−9,16, suite 164/168. Nhưng hồi quy: stand 28,8%→46,2%, shots 14, goals 2,0, offsides 19,67, save 50%. Chẩn đoán ablation: ramp v1–v8 là nguồn hồi quy chính (ramp-only stand 79,3%); pivot là cứu cánh (bỏ pivot → 77,2%, trận gần chết); run snap chỉ đóng góp một phần (bỏ → 44,4%). G-L8-4 đo nhầm đối tượng (arm→walk p50 3,13s là chờ decision-layer; walk→fire p50 0,30s = ramp đạt); G-L8-4b lỗi hiệu chuẩn bảng/cổng (residual −0,166→+0,002 với cap per-player). Không 10-seed, không export/deploy, không revert. Engine giữ v10 (sim.ts d91d11b6…). Chờ ba quyết 1 trong 7 phương án.",
+        "outcome": "STOPPED",
+        "round": "P0",
+        "when": "2026-11-08 19:09 → 20:13"
+      },
+      {
+        "action": "Danny quyết phương án 6 — giữ v10 làm baseline mới",
+        "evidence": "cycles/cycle-l8-accel-ramp-2026-11-07/IMPLEMENT-L8-v10.md + DIAG-L8-v10-REGRESSION.md + chat P0 decision widget",
+        "note": "Baseline mới = v10 (sim.ts d91d11b6): stand 46,2%, shots 14, goals 2,0, pass 78,3%, offsides 19,67, throw-in 26,67, save 50%, mean lead 6,61, through-ball 83, NOT_REACHED 6,67; suite 164/168 (4 fails: 2 d3-gk đã biết + foul 12 vs >12 + goal-kick 12 vs >12). Goal-kick deadlock đã hết, T6 đúng dự báo. Mở: 2 floor-count >12, G-L8-4/G-L8-4b cần định nghĩa lại (đo nhầm đối tượng / lỗi hiệu chuẩn — không phải lỗi engine). Luật mới của ba (22:06): cái nào không chắc thì tạo branch mới mà so sánh, tối ưu nhất + chân thực nhất so với video thì lấy — chẩn đoán ramp bằng branch đã spawn (DIAG-RAMP-BRANCHES). Không 10-seed, không export/deploy ở bước này.",
+        "outcome": "DECIDED (option 6)",
+        "round": "P0-decision",
+        "when": "2026-11-08 22:06"
+      },
+      {
+        "action": "Chẩn đoán ramp bằng branch-and-compare (4 branch: novalow/noturncap/nosnapreset/slowdecel)",
+        "evidence": "cycles/cycle-ramp-branches-2026-11-08/DIAG-RAMP-BRANCHES.md + scratch-qc-ramp-branches.md (QC PASS)",
+        "note": "Turn-cap là thủ phạm chính (bỏ hẳn → stand 46,2%→29,9%, +94% khôi phục); vAllow thứ hai (+58%); snap-reset vô tội (+2%); TAU_DEC bị bác (−18%). Không branch nào qua đủ 8 cổng (tốt nhất 5/8). Không merge, không deploy, không push. Baseline commit 94697f0.",
+        "outcome": "DIAGNOSED (no change)",
+        "round": "DIAG-RAMP-BRANCHES",
+        "when": "2026-11-08 22:06 → 22:43"
+      },
+      {
+        "action": "Hiệu chuẩn turn-cap + vAllow (8 branch 1 biến + xác nhận 5 seed cho 2 branch đầu bảng)",
+        "evidence": "cycles/cycle-ramp-calibration-2026-11-08/CALIB-TURN-CAP.md + scratch-qc-calib-turn-cap.md (QC PASS, 4 lỗi nhỏ đã sửa)",
+        "note": "Tốt nhất turnk3 (TURN_K 2,0→3,0): stand 27,1% (3 seed) / 27,0% (5 seed), 5/8 cổng, goals ổn định 3,00. KHÔNG merge: trượt offsides 19,40, throw-in 39,60, save 58,3% (cổng cấu trúc). T5 là test artifact. Sàn stand ~27% (gấp ~3,6 lần thật). ABRAKE không đơn điệu + peakSpeedInstant cực đoan (de Ligt 146,75/66,92 m/s) cần chẩn đoán riêng.",
+        "outcome": "NO-MERGE",
+        "round": "CALIB-TURN-CAP",
+        "when": "2026-11-08 22:50 → 2026-11-09 00:01"
+      }
+    ],
+    "note": "Append-only: mỗi bước train xong ghi 1 dòng, không sửa dòng cũ. Outcome: KEEP / REVERT / STOPPED / BLOCKED / IN_FLIGHT. Reward ghi theo gates.json (composite + số cổng cứng pass). Quyết giữ/revert cuối cùng vẫn theo luật vòng (cổng cứng trượt → dừng), không theo reward số.",
+    "updated": "2026-11-08 20:14 +07",
+    "version": 1
+  },
+  "steps": {
+    "action_pool": [
+      {
+        "id": "R-L6",
+        "name": "Offside (passer-side filter, AMEND-E)",
+        "source": "PLAN-BO-SUNG-v2.md + cycle-l6-offside-2026-11-06/design-offball-runs-AMEND-E-DRAFT.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-L8",
+        "name": "Accel ramp (sau P0)",
+        "source": "PLAN-BO-SUNG-v2.md + cycle-l8-accel-ramp-2026-11-07/DRAFT-L8.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-PRESS",
+        "name": "Pressing gate",
+        "source": "PLAN-BO-SUNG-v2.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-SHOT",
+        "name": "Joint shot/save calibration",
+        "source": "PLAN-BO-SUNG-v2.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-RESTART",
+        "name": "Restart layer",
+        "source": "PLAN-BO-SUNG-v2.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-THIRD",
+        "name": "Third-man",
+        "source": "PLAN-BO-SUNG-v2.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-ATTR",
+        "name": "Attributes",
+        "source": "PLAN-BO-SUNG-v2.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-WING",
+        "name": "Wing (M1)",
+        "source": "PLAN-BO-SUNG-v2.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-FOUL",
+        "name": "Foul/advantage (chờ D-9)",
+        "source": "PLAN-BO-SUNG-v2.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-SCHEDULER",
+        "name": "Scheduler",
+        "source": "PLAN-BO-SUNG-v2.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-COMM",
+        "name": "Communication",
+        "source": "PLAN-BO-SUNG-v2.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-L9",
+        "name": "Inspire (PES 2021)",
+        "source": "PLAN-BO-SUNG-v2.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-L10",
+        "name": "Game-state machine 2 lớp (= R-GAMESTATE)",
+        "source": "PLAN-BO-SUNG-v2.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-HARNESS",
+        "name": "Harness (thiết kế xong, implement sau R-L8 pass hoặc nhánh (d))",
+        "source": "PLAN-BO-SUNG-v2.md",
+        "status": "queued"
+      },
+      {
+        "id": "R-ANALYTICS",
+        "name": "Analytics",
+        "source": "PLAN-BO-SUNG-v2.md",
+        "status": "queued"
+      }
+    ],
+    "current": {
+      "id": "P1",
+      "name": "FIFA plan P1 — Perception B3 + M1 anchor fix",
+      "next_on_report": "Báo cáo IMPLEMENT-P1.md về + QC độc lập rồi mới quyết merge/vòng tiếp (L6). Không merge khi chưa qua cổng.",
+      "note": "Một bước train = một vòng loop đầy đủ (đo → sửa → QC độc lập → A/B → giữ/revert). Harness chỉ điều phối và ghi nhận, không tự sửa code engine. Luật branch của ba (22:06): không chắc thì tạo branch mới mà so sánh, tối ưu nhất + chân thực nhất so với video thì lấy.",
+      "owner": "coordinator (P1 Perception)",
+      "reward": "—",
+      "started": "2026-11-09 00:21 +07",
+      "status": "in_progress — coordinator đang chạy"
+    },
+    "note": "Thứ tự đề xuất: P0 (đang chạy) → P1 → P2 → … → P8, theo PLAN-ENGINE-MISSING-FIFA.md. Không làm ngược thứ tự. Action pool từ plan v2 là tập có biên cho các bước sau.",
+    "proposed": [
+      {
+        "id": "P1",
+        "name": "Perception (scan + mental map)",
+        "prereq": "P0 pass",
+        "source": "PLAN-ENGINE-MISSING-FIFA.md"
+      },
+      {
+        "id": "P2",
+        "name": "Space (Voronoi / pitch control / lanes)",
+        "prereq": "P1 pass",
+        "source": "PLAN-ENGINE-MISSING-FIFA.md"
+      },
+      {
+        "id": "P3",
+        "name": "Decision (utility)",
+        "prereq": "P2 pass",
+        "source": "PLAN-ENGINE-MISSING-FIFA.md"
+      },
+      {
+        "id": "P4",
+        "name": "Conflict + GK",
+        "prereq": "P3 pass",
+        "source": "PLAN-ENGINE-MISSING-FIFA.md"
+      },
+      {
+        "id": "P5",
+        "name": "Locomotion redo",
+        "prereq": "P4 pass",
+        "source": "PLAN-ENGINE-MISSING-FIFA.md"
+      },
+      {
+        "id": "P6",
+        "name": "Restart",
+        "prereq": "P5 pass",
+        "source": "PLAN-ENGINE-MISSING-FIFA.md"
+      },
+      {
+        "id": "P7",
+        "name": "Harness (chính hệ này, hoàn thiện)",
+        "prereq": "P6 pass",
+        "source": "PLAN-ENGINE-MISSING-FIFA.md"
+      },
+      {
+        "id": "P8",
+        "name": "Feel",
+        "prereq": "P7 pass",
+        "source": "PLAN-ENGINE-MISSING-FIFA.md"
+      }
+    ],
+    "updated": "2026-11-09 00:21 +07",
+    "version": 1
+  },
+  "tasks": {
+    "note": "Danh sách việc THẬT, do parent/agent biên soạn. Watcher chỉ ĐỌC file này và gắn bằng chứng + đề xuất trạng thái; watcher KHÔNG tự sửa tasks.json. Trạng thái: pending / in_progress / blocked / done.",
+    "tasks": [
+      {
+        "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/PLAN-ENGINE-MISSING-FIFA.md",
+        "id": "T01",
+        "notes": "P0 lõi ĐÃ QUYẾT: ba chọn phương án 6 (22:06) — giữ v10 làm baseline mới (pivot b). M1 + 3 test nền + P0 exit check chuyển sang P1 (coordinator đang chạy, 2026-11-09 00:21). Chẩn đoán ramp + hiệu chuẩn turn-cap xong, QC PASS, không merge branch nào.",
+        "owner": "coordinator (FIFA plan)",
+        "source": "PLAN-ENGINE-MISSING-FIFA.md P0",
+        "status": "in_progress",
+        "title": "FIFA P0 — unblock + trust (L8 pivot b, M1, 3 test nền)"
+      },
+      {
+        "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/nao-soccer-fulltext/REPLY-NEW-01-ep47-full-ep48-54.md",
+        "id": "T02",
+        "notes": "Đã trích xong 2026-11-08 19:40: TRẠNG THÁI HOÀN TẤT, EP47 full §47.1–47.13 + EP48–EP54 đầy đủ + roadmap EP55–EP60 (62.467 B). Xác minh bằng watcher chạy lại (C1 PASS). Báo cáo browser task a1abb575 khi về vẫn cần append + cập nhật memory log (việc của parent, không thuộc T02).",
+        "owner": "parent (browser task a1abb575)",
+        "source": "Não Soccer (1) — chatgpt.com/c/6af00827",
+        "status": "done",
+        "title": "P0-1a: trích toàn văn EP52–EP54 + lộ trình EP55–EP60 (đoạn mới)"
+      },
+      {
+        "evidence": "cycles/cycle-l5c-diag-2026-11-06/IMPLEMENT-L5c.md",
+        "id": "T03",
+        "notes": "Chặn bởi L8/P0 — chỉ đo sau khi L8 xong.",
+        "owner": "parent",
+        "source": "IMPLEMENT-L5c.md BƯỚC 5",
+        "status": "blocked",
+        "title": "Đo lại các cổng mở L5c (throw-in, mean lead, NOT_REACHED breakdown)"
+      },
+      {
+        "evidence": "cycles/cycle-l5c-diag-2026-11-06/IMPLEMENT-L5c.md",
+        "id": "T04",
+        "notes": "A/B 3 seed dừng (12 PASS / 5 FAIL) — không export/deploy. Live vẫn L5b+§1, seed 8, MU 2–2 Arsenal.",
+        "owner": "parent",
+        "source": "IMPLEMENT-L5c.md BƯỚC 5",
+        "status": "blocked",
+        "title": "Deploy full engine L5c"
+      },
+      {
+        "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/audit-nao-soccer/PLAN-BO-SUNG-v2.md",
+        "id": "T05",
+        "notes": "D-1 đã chốt (b) 2026-11-08 19:09. D-2–D-9 chờ ba; D-3 chỉ quyết được sau khi M-20 chạy.",
+        "owner": "Danny",
+        "source": "PLAN-BO-SUNG-v2.md §6",
+        "status": "blocked",
+        "title": "Plan v2: quyết định D-2–D-9"
+      },
+      {
+        "evidence": "goals/socceranalystai-football-simulation/hidden_files/chatgpt-brain-watch-state.md",
+        "id": "T06",
+        "notes": "Chạy mỗi 30 phút; lần cuối 18:32–18:34 +07: vẫn 2 tin, không có gì mới, im lặng theo luật.",
+        "owner": "cron (goal socceranalystai-football-simulation)",
+        "source": "watch state file",
+        "status": "in_progress",
+        "title": "Watch cron chatgpt-brain-watch-30m (đoạn Não Soccer (1))"
+      },
+      {
+        "evidence": "SoccerAnalystAI/learning-watcher/",
+        "id": "T07",
+        "notes": "Watcher + gates + policy + steps + dashboard. Chưa QC độc lập.",
+        "owner": "learning-watcher build",
+        "source": "brief 2026-11-08 19:31 + mở rộng 19:35",
+        "status": "in_progress",
+        "title": "Harness RL + dashboard (hệ này)"
+      },
+      {
+        "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/nao-soccer-fulltext/",
+        "id": "T08",
+        "notes": "Số lượng do watcher đếm mỗi lần chạy. REPLY-01, REPLY-02 §3.2, EP04, EP12, EP22 §2, EP25 §2+§5, EP27 §3, EP36, EP45, EP46.",
+        "owner": "parent",
+        "source": "watcher C1 (đếm từ file toàn văn)",
+        "status": "pending",
+        "title": "[...] backfill: các chỗ toàn văn bị khung xem cắt ngắn"
+      },
+      {
+        "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/audit-nao-soccer/",
+        "id": "T09",
+        "notes": "Đầu vào: toàn văn đầy đủ + re-audit hẹp. Chưa mở.",
+        "owner": "coordinator (audit)",
+        "source": "PLAN-BO-SUNG-v2.md §7",
+        "status": "pending",
+        "title": "Re-audit v3 (sau khi P0-1a xong)"
+      },
+      {
+        "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/nao-soccer-EP-catalog.md (dòng 3)",
+        "id": "T10",
+        "notes": "Đã xác minh bằng ranh giới tin nhắn: trả lời 6=EP01, 7=EP02–EP18, 8=EP19–EP28, 9=EP29–EP44, 10=EP45–EP47 outline.",
+        "owner": "parent",
+        "source": "watcher C5",
+        "status": "pending",
+        "title": "Sửa catalog: '18 tin' → '20 tin (10 người dùng + 10 ChatGPT)'"
+      },
+      {
+        "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/BRAIN-SUMMARY.md",
+        "id": "T11",
+        "notes": "Tiêu đề thật đã verify: 'Player Action Execution & Animation-Independent Action State'.",
+        "owner": "parent",
+        "source": "watcher C4",
+        "status": "pending",
+        "title": "Sửa BRAIN-SUMMARY: tiêu đề EP33 cũ 'Full-Match Scenario Orchestration'"
+      },
+      {
+        "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/nao-soccer-fulltext/REPLY-05-player-level-spec-items-1-13.md",
+        "id": "T12",
+        "notes": "Dòng TRẠNG THÁI (dòng 5) mới là nguồn đúng — cả hai file đều ĐẦY ĐỦ. Chỉ sửa H1 cho khỏi nhầm.",
+        "owner": "parent",
+        "source": "watcher (doc hygiene)",
+        "status": "pending",
+        "title": "Sửa tiêu đề H1 cũ 'ĐANG LẤY DỞ, PHẦN 1' ở REPLY-05 và REPLY-06"
+      },
+      {
+        "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/PLAN-ENGINE-MISSING-FIFA.md",
+        "id": "T13",
+        "notes": "Hỏi từ 2026-11-08 18:59, chưa trả lời. Tạm dừng = vẫn để ChatGPT viết spec, không đưa EP55+ vào queue cho tới khi P0–P2 xong.",
+        "owner": "Danny",
+        "source": "PLAN-ENGINE-MISSING-FIFA.md",
+        "status": "blocked",
+        "title": "Quyết: có tạm dừng đưa EP55+ vào hàng đợi triển khai không"
+      },
+      {
+        "evidence": "cycles/cycle-camera-lock-2026-11-07/",
+        "id": "T14",
+        "notes": "P13 đang chạy pan; fixed-wide chỉ là 1 dòng (bỏ lerp). Chờ ba.",
+        "owner": "Danny",
+        "source": "P13 camera lock",
+        "status": "blocked",
+        "title": "Q3 camera: pan-theo-bóng hay fixed-wide"
+      },
+      {
+        "evidence": "cycles/cycle-blueprint-map-2026-11-08/chatgpt-brain/nao-soccer-fulltext/EP29-simulation-tick-30hz.md (dòng 3)",
+        "id": "T15",
+        "notes": "Header ghi trả lời 9 chứa EP29–EP47, mâu thuẫn với tách đã xác minh (9=EP29–EP44, 10=EP45–EP47 outline). Sửa cùng T10/T11.",
+        "owner": "parent",
+        "source": "watcher C5 (QC vòng 1, F4)",
+        "status": "pending",
+        "title": "Sửa header EP29: trả lời 9 chứa EP29–EP44 (không phải EP29–EP47)"
+      }
+    ],
+    "updated": "2026-11-08 19:35 +07",
+    "version": 1
+  },
+  "conditions": [
+    {
+      "id": "C1",
+      "name": "Mọi EP đều có file toàn văn hoặc ghi rõ outline-only",
+      "pass": true,
+      "fail_items": [],
+      "evidence": [
+        "nao-soccer-fulltext/ (58 file EP + 7 file REPLY)",
+        "REPLY-NEW-01: 63558 B, mtime 20:16",
+        "REPLY-NEW-01 TRẠNG THÁI: HOÀN TẤT.",
+        "EP không có dòng TRẠNG THÁI được suy là đủ từ 0 dấu cắt — chưa đối chiếu câu khẳng định trong header từng file"
+      ]
+    },
+    {
+      "id": "C2",
+      "name": "Mọi gap code đều có nhà (homed)",
+      "pass": true,
+      "fail_items": [],
+      "evidence": [
+        "PLAN-BO-SUNG-v2.md §5: 83/83 mã có nhà",
+        "mã lạ: không có",
+        "đối chiếu độc lập: Phụ lục V ghi '83/83 mã' (có trong file)"
+      ]
+    },
+    {
+      "id": "C3",
+      "name": "Mọi measurement đều có consumer",
+      "pass": true,
+      "fail_items": [],
+      "evidence": [
+        "PLAN-BO-SUNG-v2.md §2: 39/39 measurement có consumer"
+      ]
+    },
+    {
+      "id": "C4",
+      "name": "Tiêu đề catalog khớp tiêu đề thật trên trang",
+      "pass": true,
+      "fail_items": [],
+      "evidence": [
+        "đối chiếu 47 tiêu đề EP01–EP47 (file toàn văn H1 vs catalog) + 7 tiêu đề EP48–EP54 (H1 trong REPLY-NEW-01 vs catalog)",
+        "EP01: tiêu đề H1 trong file EP01 (không phải §14 của REPLY-06)"
+      ]
+    },
+    {
+      "id": "C5",
+      "name": "Reply-map đúng (6=EP01, 7=EP02–EP18, 8=EP19–EP28, 9=EP29–EP33, 10=EP34–EP44, 11=EP45–EP47) + tổng số tin",
+      "pass": true,
+      "fail_items": [],
+      "evidence": [
+        "catalog ghi: 22 tin",
+        "đã xác minh: 11 trả lời ChatGPT (REPLY-01 (file); REPLY-02 (file); REPLY-03 (file); REPLY-04 (file); REPLY-05 (file); REPLY-06 (file); EP02 header: trả lời thứ bảy (EP02–EP18); EP19 header: trả lời thứ tám (EP19–EP28); EP29 header: trả lời thứ chín (EP29–EP33); EP34 header: trả lời thứ mười (EP34–EP44); EP47 header: trả lời thứ mười một sau tin 'Tiếp' 12:14 (EP45–EP47 outline))",
+        "tin người dùng: 11 (tin cuối 'Tiếp' 12:14; tin 'Tiếp' 10:53 ngăn EP33/EP34 — memory/2026-11-08.md phần 74 + EP47 header)",
+        "reply-map 6/7/8/9/10/11 trong catalog: đúng",
+        "lịch sử đếm sai: text view chỉ tải ~8 cặp tin mỗi lần nên đếm 16 (8+8), rồi reply map gộp 2 trả lời thành 1 nên đếm 20; đếm trực quan từng bong bóng 21:18–21:34 cho 22 tin"
+      ]
+    },
+    {
+      "id": "C6",
+      "name": "Không có measurement mồ côi",
+      "pass": true,
+      "fail_items": [],
+      "evidence": [
+        "đếm trong toàn bộ PLAN-BO-SUNG-v2.md: 39/39 measurement có ≥2 lần nhắc"
+      ]
+    },
+    {
+      "id": "C7",
+      "name": "Không file toàn văn ĐANG LẤY DỞ quá hạn mà không có task chạy",
+      "pass": true,
+      "fail_items": [],
+      "evidence": [
+        "file ĐANG LẤY DỞ: không có",
+        "ngưỡng quá hạn: 2h (ước lượng nội bộ — 1 lần trích EP ~10–20 phút × vài lần thử lại; PROVISIONAL, chưa phải luật nhà)"
+      ]
+    }
+  ],
+  "verdict": "THÔNG",
+  "verdict_reason": "mọi condition đều pass"
+}

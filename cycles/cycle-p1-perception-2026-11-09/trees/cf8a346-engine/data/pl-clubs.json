@@ -1,0 +1,105 @@
+{
+ "source": "FM84 clubs-all filtered to PL",
+ "clubs": {
+  "AFC Bournemouth": {
+   "uid": 600,
+   "reputation": 6833,
+   "last_league_position": 6
+  },
+  "Arsenal": {
+   "uid": 602,
+   "reputation": 8759,
+   "last_league_position": 1
+  },
+  "Aston Villa": {
+   "uid": 603,
+   "reputation": 8500,
+   "last_league_position": 4
+  },
+  "Brentford": {
+   "uid": 617,
+   "reputation": 6805,
+   "last_league_position": 9
+  },
+  "Brighton & Hove Albion": {
+   "uid": 618,
+   "reputation": 7071,
+   "last_league_position": 8
+  },
+  "Burnley": {
+   "uid": 622,
+   "reputation": 5938,
+   "last_league_position": 19
+  },
+  "Chelsea": {
+   "uid": 630,
+   "reputation": 8281,
+   "last_league_position": 10
+  },
+  "Crystal Palace": {
+   "uid": 642,
+   "reputation": 7200,
+   "last_league_position": 15
+  },
+  "Everton": {
+   "uid": 649,
+   "reputation": 6974,
+   "last_league_position": 13
+  },
+  "Fulham": {
+   "uid": 654,
+   "reputation": 6993,
+   "last_league_position": 11
+  },
+  "Leeds United": {
+   "uid": 671,
+   "reputation": 6629,
+   "last_league_position": 14
+  },
+  "Liverpool": {
+   "uid": 676,
+   "reputation": 8864,
+   "last_league_position": 5
+  },
+  "Manchester City": {
+   "uid": 679,
+   "reputation": 9095,
+   "last_league_position": 2
+  },
+  "Manchester United": {
+   "uid": 680,
+   "reputation": 8733,
+   "last_league_position": 3
+  },
+  "Newcastle United": {
+   "uid": 688,
+   "reputation": 7664,
+   "last_league_position": 12
+  },
+  "Nottingham Forest": {
+   "uid": 692,
+   "reputation": 6819,
+   "last_league_position": 16
+  },
+  "Sunderland": {
+   "uid": 722,
+   "reputation": 6603,
+   "last_league_position": 7
+  },
+  "Tottenham Hotspur": {
+   "uid": 728,
+   "reputation": 7593,
+   "last_league_position": 17
+  },
+  "West Ham United": {
+   "uid": 735,
+   "reputation": 6216,
+   "last_league_position": 18
+  },
+  "Wolverhampton Wanderers": {
+   "uid": 740,
+   "reputation": 6076,
+   "last_league_position": 20
+  }
+ }
+}

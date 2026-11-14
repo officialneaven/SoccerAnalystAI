@@ -184,6 +184,13 @@ function applyCamView(){
   }
 }
 document.querySelectorAll('[data-camview]').forEach(b => { b.onclick = () => setCamView(b.dataset.camview); });
+// SHAPE (2026-11-13): toggle for the line overlay — ON by default.
+const shapeToggleBtn = document.getElementById('shapeToggle');
+if (shapeToggleBtn) shapeToggleBtn.onclick = () => {
+  shapeVisible = !shapeVisible;
+  shapeToggleBtn.textContent = shapeVisible ? '🔗 Shape: Bật' : '🔗 Shape: Tắt';
+  shapeToggleBtn.classList.toggle('active', shapeVisible);
+};
 scene.add(new THREE.HemisphereLight(0xffffff, 0x2e7d32, 0.9));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6);
 sun.position.set(60, 90, 30);
@@ -331,6 +338,172 @@ function updateBallSync(){
   return out;
 }
 
+// SHAPE — line-hold graph overlay (2026-11-13, v1).
+// 21 PERMANENT lines only (DESIGN-LINE-HOLD-4231.md §1.2 — the set
+// matches the task's 21-list exactly; cross-checked vs the 4-2-1-3
+// reference drawing shape-4-2-1-3-Lines.html — its TEXT labels
+// enumerate 18 unique pairs (LCB—RCB and ST—RW appear only as SVG
+// geometry, not as text), the DESIGN's 21 is used as source of truth.
+// NO phase lines, NO mirror lines in v1. NO state colour: the live
+// timeline JSON carries no lineHold field (grep: 0 matches), so there
+// is nothing to colour by — v1 lines were neutral white ribbons
+// (width 0.4 m, y=0.06). V2 (2026-11-14, ba feedback "Line mỏng có
+// outer glow hoặc shadows. Theo màu đội bóng ko phải màu trắng"):
+// thin core 0.14 m + outer glow halo 0.8 m (linear-gradient texture,
+// AdditiveBlending), coloured per team (SHAPE_TEAM_COLOR below).
+// Updated every frame from the players' DISPLAYED positions
+// (P15-eased), so they follow the interpolation. Slot resolution is by engine position code +
+// kickoff geometry for the two DCs, NOT by name; names are only a
+// runtime sanity check (console warning on mismatch).
+const SHAPE_LINES = [
+  ['GK', 'LCB'], ['GK', 'RCB'], ['LB', 'LCB'], ['LCB', 'RCB'], ['RCB', 'RB'],
+  ['LB', 'LDM'], ['LCB', 'LDM'], ['RCB', 'RDM'], ['RB', 'RDM'], ['LDM', 'RDM'],
+  ['LDM', 'CAM'], ['RDM', 'CAM'], ['LB', 'LW'], ['RB', 'RW'], ['LDM', 'LW'],
+  ['RDM', 'RW'], ['CAM', 'LW'], ['CAM', 'ST'], ['CAM', 'RW'], ['LW', 'ST'],
+  ['ST', 'RW'],
+];
+const SHAPE_POS2SLOT = { GK: 'GK', DL: 'LB', DR: 'RB', DM: 'LDM', MC: 'RDM', AML: 'LW', AMC: 'CAM', AMR: 'RW', STC: 'ST' };
+// SHAPE v2 colours (2026-11-14): team tokens from the v8.9 standalone
+// viewer (:root in tactical-lab-matchviewer-real-v8-9-p1s7.html):
+// --team-mu #dc2626 (red), --team-ars #f59e0b (amber = Arsenal away
+// yellow, decided in v6 "Arsenal in away yellow"; P12 comment in this
+// file also calls the Arsenal shirt "áo vàng"). NOT KITS[team][3] in
+// this file: KITS MU=0xd00027, ARS=0xEF0107 — BOTH RED, so lines of the
+// two teams would be indistinguishable where they cross mid-pitch
+// (exactly what ba criticised in v1: both white, unreadable).
+// MU line red #dc2626 is the same family as KITS MU red.
+const SHAPE_TEAM_COLOR = { MU: 0xdc2626, ARS: 0xf59e0b };
+const SHAPE_CORE_WIDTH = 0.14; // thin core (v1: 0.4 m)
+const SHAPE_GLOW_WIDTH = 0.8; // outer-glow halo width
+const SHAPE_CORE_Y = 0.075;
+const SHAPE_GLOW_Y = 0.055;
+function makeLineGlowTexture(hex){
+  // Linear gradient across the line width (canvas Y = plane local Y =
+  // across the ribbon): transparent at both edges, peak at centre.
+  // Symmetric, so canvas flipY does not matter. Reuses the file's
+  // makeGlowTexture pattern (ballGlow / cursor triGlow, Additive).
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const g = c.getContext('2d');
+  const [r, gg, b] = hexRgb(hex);
+  const grad = g.createLinearGradient(0, 0, 0, 64);
+  grad.addColorStop(0, `rgba(${r},${gg},${b},0)`);
+  grad.addColorStop(0.35, `rgba(${r},${gg},${b},0.30)`);
+  grad.addColorStop(0.5, `rgba(${r},${gg},${b},0.45)`);
+  grad.addColorStop(0.65, `rgba(${r},${gg},${b},0.30)`);
+  grad.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+  g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+let shapeSlotByTeam = null; // { MU: { GK: id, LCB: id, ... }, ARS: {...} }
+let shapeGroup = null;
+let shapeVisible = true;
+function buildShapeSlots(){
+  shapeSlotByTeam = {};
+  const f0 = timeline.frames[0];
+  const posAt0 = {};
+  for (const fp of f0.players) posAt0[fp.id] = fp;
+  for (const team of [...new Set(timeline.players.map(p => p.team))]){
+    const members = timeline.players.filter(p => p.team === team);
+    const gk = members.find(p => p.position === 'GK');
+    const dir = gk && posAt0[gk.id] && posAt0[gk.id].x < 0 ? 1 : -1; // attack direction: GK at -x attacks +x
+    const slot = {};
+    // Two DCs: LCB is the one on the team's LEFT when facing the
+    // attack direction (left = -z when attacking +x, +z when -x).
+    const dcs = members.filter(p => p.position === 'DC')
+      .sort((a, b) => ((posAt0[a.id] ? posAt0[a.id].z : 0) * dir) - ((posAt0[b.id] ? posAt0[b.id].z : 0) * dir));
+    if (dcs[0]) slot.LCB = dcs[0].id;
+    if (dcs[1]) slot.RCB = dcs[1].id;
+    for (const pd of members){
+      const s = SHAPE_POS2SLOT[pd.position];
+      if (s) slot[s] = pd.id;
+    }
+    shapeSlotByTeam[team] = slot;
+    const expect = { MU: { LCB: 'de Ligt', RCB: 'Yoro' }, ARS: { LCB: 'Saliba', RCB: 'Gabriel' } }[team];
+    if (expect){
+      for (const [sl, nm] of Object.entries(expect)){
+        const got = timeline.players.find(p => p.id === slot[sl]);
+        if (!got || !(got.name || '').includes(nm)) console.warn('[shape] slot mismatch', team, sl, 'got', got && got.name, 'expected', nm);
+      }
+    }
+  }
+}
+function buildShapeLines(){
+  shapeGroup = new THREE.Group();
+  shapeGroup.name = 'shapeLines';
+  for (const team of Object.keys(shapeSlotByTeam)){
+    const color = SHAPE_TEAM_COLOR[team] ?? 0xffffff;
+    const coreMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false });
+    const glowMat = new THREE.MeshBasicMaterial({ map: makeLineGlowTexture(color), transparent: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
+    for (const [a, b] of SHAPE_LINES){
+      const core = new THREE.Mesh(new THREE.PlaneGeometry(1, SHAPE_CORE_WIDTH), coreMat);
+      core.rotation.order = 'YXZ';
+      core.userData = { team, a, b, layer: 'core' };
+      core.frustumCulled = false;
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, SHAPE_GLOW_WIDTH), glowMat);
+      glow.rotation.order = 'YXZ';
+      glow.userData = { team, a, b, layer: 'glow' };
+      glow.frustumCulled = false;
+      shapeGroup.add(core, glow);
+    }
+  }
+  scene.add(shapeGroup);
+}
+function updateShapeLines(){
+  if (!shapeGroup || !timeline) return;
+  shapeGroup.visible = shapeVisible;
+  if (!shapeVisible) return;
+  for (const m of shapeGroup.children){
+    const { team, a, b, layer } = m.userData;
+    const slot = shapeSlotByTeam[team];
+    const pa = slot && players[slot[a]], pb = slot && players[slot[b]];
+    if (!pa || !pb){ m.visible = false; continue; }
+    const ax = pa.group.position.x, az = pa.group.position.z;
+    const bx = pb.group.position.x, bz = pb.group.position.z;
+    const dx = bx - ax, dz = bz - az;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.05){ m.visible = false; continue; }
+    m.visible = true;
+    m.position.set((ax + bx) / 2, layer === 'core' ? SHAPE_CORE_Y : SHAPE_GLOW_Y, (az + bz) / 2);
+    // Plane length is local +x; rotation YXZ: Ry(θ) after Rx(-90°)
+    // maps +x to (cosθ, 0, -sinθ), so θ = atan2(-dz, dx).
+    m.rotation.x = -Math.PI / 2;
+    m.rotation.y = Math.atan2(-dz, dx);
+    m.scale.set(len, 1, 1);
+  }
+}
+// Label deconfliction (2026-11-13): second pass ONLY — the positioning
+// loop above is untouched. Labels whose boxes overlap are pushed DOWN
+// in screen space (cap 150px so they stay near their player); the
+// push is recomputed every frame from the current screen positions.
+function deconflictLabels(){
+  const items = [];
+  for (const id in players){
+    const p = players[id], el = p.labelEl;
+    if (!el || el.style.display === 'none') continue;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (!w || !h) continue;
+    const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(el.style.transform);
+    if (!m) continue;
+    items.push({ el, cx: parseFloat(m[1]), top: parseFloat(m[2]), w, h });
+  }
+  items.sort((a, b) => a.top - b.top);
+  const placed = [];
+  for (const it of items){
+    let top = it.top;
+    for (const q of placed){
+      // SHAPE (2026-11-13 fix): factor 0.9 left up to ~5px of edge overlap
+      // undetected (diag [de Ligt, Fernandes] xOverlap 2.1). Full half-width
+      // sum + 2px margin so any real touch triggers a push.
+      const xOverlap = Math.abs(it.cx - q.cx) < (it.w + q.w) / 2 + 2;
+      const yOverlap = top < q.top + q.h + 2 && top + it.h > q.top;
+      if (xOverlap && yOverlap) top = q.top + q.h + 2;
+    }
+    const push = Math.min(top - it.top, 150);
+    it.el.style.transform = `translate(${it.cx}px, ${it.top + push}px) translateX(-50%)`;
+    placed.push({ cx: it.cx, top: it.top + push, w: it.w, h: it.h });
+  }
+}
+
 const dracoLoader = new DRACOLoader();
 dracoLoader.setDecoderPath('./libs/draco/');
 const stadiumLoader = new GLTFLoader();
@@ -355,11 +528,16 @@ const tlabel = document.getElementById('tlabel');
 const phaselabel = document.getElementById('phaselabel');
 const eventlabel = document.getElementById('eventlabel');
 btnPlay.onclick = () => { playing = !playing; btnPlay.textContent = playing ? '⏸ Tạm dừng' : '▶ Phát'; };
+// SHAPE/banner (2026-11-13): the HUD starts COLLAPSED — only a small
+// "MÔ PHỎNG" pill + the toggle button, so it never covers the pitch.
+// One click expands to the full banner (title + warning + status +
+// detail); one more click collapses it again.
 document.getElementById('hudToggle').onclick = (e) => {
+  const hud = document.getElementById('hud');
   const d = document.getElementById('hudDetail');
-  const open = d.style.display !== 'none';
-  d.style.display = open ? 'none' : 'block';
-  e.target.textContent = open ? 'Mở rộng' : 'Thu gọn';
+  const collapsed = hud.classList.toggle('collapsed');
+  d.style.display = collapsed ? 'none' : 'block';
+  e.target.textContent = collapsed ? 'Mở rộng' : 'Thu gọn';
 };
 document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => {
   speed = parseFloat(b.dataset.speed);
@@ -545,6 +723,16 @@ window.__demo = {
     return out;
   },
 };
+// SHAPE (2026-11-13): probe + toggle API, added AFTER the literal so
+// the deploy P14-demo patch anchor above is untouched.
+window.__demo.setShapeVisible = (v) => {
+  shapeVisible = !!v;
+  const b = document.getElementById('shapeToggle');
+  if (b){ b.textContent = shapeVisible ? '🔗 Shape: Bật' : '🔗 Shape: Tắt'; b.classList.toggle('active', shapeVisible); }
+};
+window.__demo.getShapeVisible = () => shapeVisible;
+window.__demo.getShapeSlots = () => shapeSlotByTeam;
+window.__demo.getShapeLineCount = () => (!shapeVisible || !shapeGroup ? 0 : shapeGroup.children.filter(m => m.visible && m.userData.layer === 'core').length);
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -570,6 +758,7 @@ function animate(){
   for (const id in players) players[id].mixer.update(playing ? dt * speed : 0);
   applyCamView(); // P13: locked views follow the ball every frame
   controls.update();
+  updateShapeLines(); // SHAPE: ribbons follow the displayed (P15-eased) positions
   for (const id in players){
     const p = players[id], el = p.labelEl, obj = p.group;
     _v.set(obj.position.x, 0.2, obj.position.z).project(camera);
@@ -588,9 +777,17 @@ function animate(){
     const rbY = (-_rb.y * 0.5 + 0.5) * window.innerHeight;
     const fs = Math.max(11, Math.min(22, H * 0.30));
     const gap = Math.max(4, H * 0.12);
+    // SHAPE (2026-11-13 fix): hide labels whose rendered centre is off-screen
+    // (tv view / portrait overhead leave most players outside the frustum;
+    // their labels sat at absurd coords e.g. x=-619, y=3293 and polluted
+    // deconfliction + overlap measurement). 60px margin keeps labels that
+    // only peek over the edge.
+    const ly = Math.max(sy, rbY) + gap;
+    if (sx < -60 || sx > window.innerWidth + 60 || ly < -60 || ly > window.innerHeight + 60){ el.style.display = 'none'; continue; }
     el.style.fontSize = fs.toFixed(0) + 'px';
-    el.style.transform = `translate(${sx}px, ${Math.max(sy, rbY) + gap}px) translateX(-50%)`;
+    el.style.transform = `translate(${sx}px, ${ly}px) translateX(-50%)`;
   }
+  deconflictLabels(); // SHAPE: push overlapping name labels apart (second pass only)
   renderer.render(scene, camera);
 }
 
@@ -663,6 +860,9 @@ function animate(){
       labelLayer.appendChild(el);
       players[pd.id] = { group: p, mixer, labelEl: el, actionEl: ac, phaseEl: ph, outcomeEl: oc, errEl: er, curAnim: null, level };
     });
+    // SHAPE (2026-11-13): build slot map + line ribbons once players exist.
+    buildShapeSlots();
+    buildShapeLines();
     // Bang Squad kieu FM: 1 doi hien tai, 11 cot; khoi trai "Squad" +
     // nut doi doi; moi cot: badge so ao (nen mau kit) + ten + vach
     // nang luong 4 nac V3. Thu tu: GK truoc, roi hau ve -> tien dao

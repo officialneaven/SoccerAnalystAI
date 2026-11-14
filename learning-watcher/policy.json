@@ -1,0 +1,83 @@
+{
+ "entries": [
+  {
+   "action": "AMEND (taper + sửa khác)",
+   "evidence": "cycles/cycle-offball-l4-2026-11-04/ + cycles/cycle-diag-l4b-2026-11-05/",
+   "note": "Trượt cả 2 cổng (offside 39/41/34, throw-in 73/60/49, pass% còn 0,681/0,681/0,710). Chẩn đoán xong, revert sạch về pre-L4; suite 101/101. Giữ lại trong backups-l4/.",
+   "outcome": "REVERT",
+   "round": "L4",
+   "when": "2026-11-04 → 2026-11-05"
+  },
+  {
+   "action": "AMEND-B",
+   "evidence": "cycles/cycle-l5-velocity-2026-11-06/",
+   "note": "A/B trượt → chẩn đoán lỗi đơn vị (units bug) → revert.",
+   "outcome": "REVERT",
+   "round": "L5",
+   "when": "2026-11-06"
+  },
+  {
+   "action": "Sửa units (L5b)",
+   "evidence": "cycles/cycle-l5b-units-2026-11-06/",
+   "note": "Ba KEEP 2026-11-06 ~20:35 — quyết của người, ghi đè luật vòng cho riêng bước này. A/B của nó vẫn trượt 5 cổng.",
+   "outcome": "KEEP (quyết của ba)",
+   "round": "L5b",
+   "when": "2026-11-06"
+  },
+  {
+   "action": "AMEND-D §1 DAMP-LEAD + §2 WALL-HOLES + §3 BACK-LINE-RUNS",
+   "evidence": "cycles/cycle-l5c-diag-2026-11-06/IMPLEMENT-L5c.md (BƯỚC 5)",
+   "note": "12 PASS / 5 FAIL (mean lead, RS, save sát biên, throw-in, offsides tổng). Reward dương (composite 1,072 → 0,564; cổng cứng pass 4 → 11) NHƯNG cổng cứng trượt → DỪNG theo luật vòng: không 10-seed, không export/deploy. Live không đổi.",
+   "outcome": "STOPPED",
+   "reward": {
+    "delta_composite": 0.508,
+    "delta_hard_pass": 7
+   },
+   "round": "L5c",
+   "when": "2026-11-07"
+  },
+  {
+   "action": "Accel ramp — draft v8 (QC8 PASS), implement vào engine",
+   "evidence": "cycles/cycle-l8-accel-ramp-2026-11-07/DRAFT-L8.md",
+   "note": "Kẹt ở cổng suite: goal kick đầu tiên deadlock vĩnh viễn (GK Lammens đi vòng quanh bóng chết, không vào bán kính nhặt 1,5m; trận sống ~312s rồi chết). D-1 đã chốt (b) pivot tầm gần; nếu 1 vòng thất bại thì park L8, lấy L6. Bước này được thay bằng P0.",
+   "outcome": "BLOCKED → chuyển thành P0",
+   "round": "L8",
+   "when": "2026-11-07 → 2026-11-08 19:09"
+  },
+  {
+   "action": "FIFA plan P0 — L8 pivot (b) + run snap + T8 (draft v10, QC PASS, re-check 9/9)",
+   "evidence": "cycles/cycle-l8-accel-ramp-2026-11-07/IMPLEMENT-L8-v10.md + DIAG-L8-v10-REGRESSION.md",
+   "note": "STOP: mục tiêu chính ĐẠT — deadlock goal-kick hết (pickup 60 tick), T6 net +9,17/−9,16, suite 164/168. Nhưng hồi quy: stand 28,8%→46,2%, shots 14, goals 2,0, offsides 19,67, save 50%. Chẩn đoán ablation: ramp v1–v8 là nguồn hồi quy chính (ramp-only stand 79,3%); pivot là cứu cánh (bỏ pivot → 77,2%, trận gần chết); run snap chỉ đóng góp một phần (bỏ → 44,4%). G-L8-4 đo nhầm đối tượng (arm→walk p50 3,13s là chờ decision-layer; walk→fire p50 0,30s = ramp đạt); G-L8-4b lỗi hiệu chuẩn bảng/cổng (residual −0,166→+0,002 với cap per-player). Không 10-seed, không export/deploy, không revert. Engine giữ v10 (sim.ts d91d11b6…). Chờ ba quyết 1 trong 7 phương án.",
+   "outcome": "STOPPED",
+   "round": "P0",
+   "when": "2026-11-08 19:09 → 20:13"
+  },
+  {
+   "action": "Danny quyết phương án 6 — giữ v10 làm baseline mới",
+   "evidence": "cycles/cycle-l8-accel-ramp-2026-11-07/IMPLEMENT-L8-v10.md + DIAG-L8-v10-REGRESSION.md + chat P0 decision widget",
+   "note": "Baseline mới = v10 (sim.ts d91d11b6): stand 46,2%, shots 14, goals 2,0, pass 78,3%, offsides 19,67, throw-in 26,67, save 50%, mean lead 6,61, through-ball 83, NOT_REACHED 6,67; suite 164/168 (4 fails: 2 d3-gk đã biết + foul 12 vs >12 + goal-kick 12 vs >12). Goal-kick deadlock đã hết, T6 đúng dự báo. Mở: 2 floor-count >12, G-L8-4/G-L8-4b cần định nghĩa lại (đo nhầm đối tượng / lỗi hiệu chuẩn — không phải lỗi engine). Luật mới của ba (22:06): cái nào không chắc thì tạo branch mới mà so sánh, tối ưu nhất + chân thực nhất so với video thì lấy — chẩn đoán ramp bằng branch đã spawn (DIAG-RAMP-BRANCHES). Không 10-seed, không export/deploy ở bước này.",
+   "outcome": "DECIDED (option 6)",
+   "round": "P0-decision",
+   "when": "2026-11-08 22:06"
+  },
+  {
+   "action": "Chẩn đoán ramp bằng branch-and-compare (4 branch: novalow/noturncap/nosnapreset/slowdecel)",
+   "evidence": "cycles/cycle-ramp-branches-2026-11-08/DIAG-RAMP-BRANCHES.md + scratch-qc-ramp-branches.md (QC PASS)",
+   "note": "Turn-cap là thủ phạm chính (bỏ hẳn → stand 46,2%→29,9%, +94% khôi phục); vAllow thứ hai (+58%); snap-reset vô tội (+2%); TAU_DEC bị bác (−18%). Không branch nào qua đủ 8 cổng (tốt nhất 5/8). Không merge, không deploy, không push. Baseline commit 94697f0.",
+   "outcome": "DIAGNOSED (no change)",
+   "round": "DIAG-RAMP-BRANCHES",
+   "when": "2026-11-08 22:06 → 22:43"
+  },
+  {
+   "action": "Hiệu chuẩn turn-cap + vAllow (8 branch 1 biến + xác nhận 5 seed cho 2 branch đầu bảng)",
+   "evidence": "cycles/cycle-ramp-calibration-2026-11-08/CALIB-TURN-CAP.md + scratch-qc-calib-turn-cap.md (QC PASS, 4 lỗi nhỏ đã sửa)",
+   "note": "Tốt nhất turnk3 (TURN_K 2,0→3,0): stand 27,1% (3 seed) / 27,0% (5 seed), 5/8 cổng, goals ổn định 3,00. KHÔNG merge: trượt offsides 19,40, throw-in 39,60, save 58,3% (cổng cấu trúc). T5 là test artifact. Sàn stand ~27% (gấp ~3,6 lần thật). ABRAKE không đơn điệu + peakSpeedInstant cực đoan (de Ligt 146,75/66,92 m/s) cần chẩn đoán riêng.",
+   "outcome": "NO-MERGE",
+   "round": "CALIB-TURN-CAP",
+   "when": "2026-11-08 22:50 → 2026-11-09 00:01"
+  }
+ ],
+ "note": "Append-only: mỗi bước train xong ghi 1 dòng, không sửa dòng cũ. Outcome: KEEP / REVERT / STOPPED / BLOCKED / IN_FLIGHT. Reward ghi theo gates.json (composite + số cổng cứng pass). Quyết giữ/revert cuối cùng vẫn theo luật vòng (cổng cứng trượt → dừng), không theo reward số.",
+ "updated": "2026-11-08 20:14 +07",
+ "version": 1
+}

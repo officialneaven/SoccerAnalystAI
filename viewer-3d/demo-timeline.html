@@ -9,7 +9,7 @@
   #app{position:fixed;inset:0}
   #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
   .plabel{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;color:#fff;text-align:center;pointer-events:none}
-  .plabel .nm{font-size:11px;font-weight:800;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap}
+  .plabel .nm{font-size:12px;font-weight:800;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap}
   .plabel .ac{font-size:8px;color:#ffe27a;text-shadow:0 1px 3px #000,0 0 5px #000;white-space:nowrap}
   .plabel .ph{font-size:8px;color:#a8d8ff;text-shadow:0 1px 3px #000,0 0 5px #000;white-space:nowrap}
   .plabel .oc{font-size:8px;font-weight:800;text-shadow:0 1px 3px #000,0 0 5px #000;white-space:nowrap}
@@ -19,7 +19,7 @@
   #squad .squad-title{font-size:12px;font-weight:800}
   #squad .squad-team{font-size:10px;color:#ffd166}
   #squad .team-btns{display:flex;gap:4px}
-  #squad .team-btn{background:#1e3a24;color:#fff;border:1px solid #55765c;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px}
+  #squad .team-btn{background:#1e3a24;color:#fff;border:1px solid #55765c;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px}
   #squad .team-btn.active{border-color:#fff}
   #squad .team{display:flex;gap:4px;flex:1;align-items:stretch}
   #squad .chip{flex:1;min-width:0;text-align:center;background:rgba(255,255,255,.06);border-radius:6px;padding:3px 2px}
@@ -31,7 +31,7 @@
   #squad .chip .segs span.off{background:transparent;border:1px solid rgba(255,255,255,.45);box-sizing:border-box}
   #hud{position:fixed;left:12px;top:12px;z-index:10;background:rgba(0,0,0,.62);color:#fff;border-radius:12px;padding:8px 10px;max-width:440px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
   #hud h1{font-size:13px;margin:0 0 4px}
-  #hud p{font-size:11px;margin:3px 0;color:#d7e3d8}
+  #hud p{font-size:12px;margin:3px 0;color:#d7e3d8}
   #hud .warn{color:#ffd166;font-weight:700}
   #bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(10,14,20,.88);box-shadow:0 -6px 24px rgba(0,0,0,.45)}
   #ctrl{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:8px 12px;color:#fff}
@@ -42,7 +42,12 @@
   #tlabel{font-size:12px;min-width:150px}
   #phaselabel{font-size:12px;color:#ffd166}
   #eventlabel{font-size:12px;color:#a8d8ff}
-  #status{font-size:11px;color:#ffb3b3}
+  #status{font-size:12px;color:#ffb3b3}
+  /* SHAPE/banner (2026-11-13): HUD starts collapsed — only a small pill + toggle. */
+  #hud .minipill{display:none;font-size:12px;font-weight:800;color:#ffd166;border:1px solid #ffd166;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  #hud.collapsed{max-width:none;padding:4px 6px}
+  #hud.collapsed .minipill{display:inline-block}
+  #hud.collapsed h1,#hud.collapsed .warn,#hud.collapsed #hudDetail,#hud.collapsed #status{display:none}
 </style>
 <script type="importmap">
 {"imports":{"three":"./libs/three.module.js","three/addons/":"./libs/"}}
@@ -51,8 +56,8 @@
 <body>
 <div id="app"></div>
 <div id="labels"></div>
-<div id="hud">
-  <div style="display:flex;gap:8px;align-items:center"><h1 style="flex:1">Demo timeline 10 giây — MU vs Bournemouth</h1><button id="hudToggle" style="background:#1e3a24;color:#fff;border:1px solid #55765c;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12px">Mở rộng</button></div>
+<div id="hud" class="collapsed">
+  <div style="display:flex;gap:8px;align-items:center"><h1 style="flex:1">Demo timeline 10 giây — MU vs Bournemouth</h1><span class="minipill">⚠ MÔ PHỎNG</span><button id="hudToggle" style="background:#1e3a24;color:#fff;border:1px solid #55765c;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12px">Mở rộng</button></div>
   <p class="warn">Bản mẫu, số liệu mẫu, không phải tracking thật (SAMPLE_ONLY_NOT_REAL_DATA).</p>
   <div id="hudDetail" style="display:none">
   <p>Pha bóng mẫu: CB → DM → CM → biên trái → LW dẫn bóng → chuyền cho ST + 1 pha xoạc của DM đội khách.</p>
@@ -73,11 +78,12 @@
     <button data-camview="tv" class="active">📺 Truyền hình</button>
     <button data-camview="overhead">🛰 Trên cao</button>
     <button data-camview="closeup">🔍 Cận cảnh</button>
+    <button id="shapeToggle" class="active">🔗 Shape: Bật</button>
     <span id="tlabel">t = 0.0s / 10.0s</span>
     <span id="phaselabel">Triển khai bóng</span>
     <input id="scrub" type="range" min="0" max="1000" value="0">
   </div>
-  <div class="row"><span id="eventlabel">Sự kiện: —</span><span id="syncnote" style="font-size:11px;color:#ff9a9a"></span></div>
+  <div class="row"><span id="eventlabel">Sự kiện: —</span><span id="syncnote" style="font-size:12px;color:#ff9a9a"></span></div>
 </div>
 <div id="squad"></div></div>
 <script type="module" src="./demo-timeline.js"></script>

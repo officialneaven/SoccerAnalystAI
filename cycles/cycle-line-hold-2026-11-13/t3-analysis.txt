@@ -1,0 +1,687 @@
+=== A. A/B 10 SEED: summaryByPhase (totals across 10 matches) ===
+away:attacking_transition        cycles= 54094 transitions= 132161 breaks= 156 (0.12% of transitions) p4b=0
+away:build_up                    cycles=  1828 transitions=   7624 breaks=   5 (0.07% of transitions) p4b=15
+away:defensive_transition        cycles= 53252 transitions= 129658 breaks= 175 (0.13% of transitions) p4b=0
+away:organised_attack            cycles= 49830 transitions= 114061 breaks=  50 (0.04% of transitions) p4b=0
+away:organised_defence           cycles= 76095 transitions= 109279 breaks=2751 (2.52% of transitions) p4b=0
+away:progression                 cycles= 34901 transitions= 114734 breaks=  42 (0.04% of transitions) p4b=0
+home:attacking_transition        cycles= 53252 transitions= 132511 breaks= 183 (0.14% of transitions) p4b=0
+home:build_up                    cycles=  2068 transitions=   9465 breaks=  11 (0.12% of transitions) p4b=0
+home:defensive_transition        cycles= 54094 transitions= 130622 breaks=  60 (0.05% of transitions) p4b=0
+home:organised_attack            cycles= 40373 transitions=  95199 breaks=  11 (0.01% of transitions) p4b=0
+home:organised_defence           cycles= 86559 transitions= 118711 breaks=2608 (2.20% of transitions) p4b=0
+home:progression                 cycles= 33654 transitions= 105675 breaks=  35 (0.03% of transitions) p4b=0
+TOTAL breaks=6087 transitions=1199700 break-rate=0.51%
+--- breaks share by phase ---
+  organised_defence        5359 (88.0%)
+  attacking_transition      339 (5.6%)
+  defensive_transition      235 (3.9%)
+  progression                77 (1.3%)
+  organised_attack           61 (1.0%)
+  build_up                   16 (0.3%)
+--- d9 (DRIFT PROXY per QC F-04 — mean |e| over ALL samples, NOT post-pull) ---
+  seed 42: meanAbsE=4.822 m  blank=190239  pctIncreased=68.8% (pairs 750965/1091182)
+  seed  1: meanAbsE=4.644 m  blank=182996  pctIncreased=68.6% (pairs 763400/1112367)
+  seed  2: meanAbsE=4.876 m  blank=194283  pctIncreased=68.8% (pairs 759988/1104726)
+  seed  3: meanAbsE=4.798 m  blank=190245  pctIncreased=68.4% (pairs 747297/1092919)
+  seed  4: meanAbsE=4.801 m  blank=194197  pctIncreased=69.3% (pairs 761480/1099075)
+  seed  5: meanAbsE=4.882 m  blank=188886  pctIncreased=68.9% (pairs 753683/1094466)
+  seed  6: meanAbsE=4.751 m  blank=191442  pctIncreased=68.8% (pairs 752007/1092817)
+  seed  7: meanAbsE=4.697 m  blank=194634  pctIncreased=68.4% (pairs 743028/1086255)
+  seed  8: meanAbsE=4.849 m  blank=200162  pctIncreased=68.5% (pairs 748746/1093795)
+  seed  9: meanAbsE=4.701 m  blank=192342  pctIncreased=68.5% (pairs 749164/1092987)
+--- runLog (10 seeds) ---
+  seed 42: entries=17860 openAtEnd=14 capCloses=8143 byReason={'cap': 8143, 'anticipation-entry': 3614, 'carrier': 4412, 'store-drop': 1181, 'became-carrier': 248, 'm2-block': 248, 'open': 14}
+  seed  1: entries=18861 openAtEnd=11 capCloses=8393 byReason={'cap': 8393, 'anticipation-entry': 3923, 'store-drop': 1302, 'carrier': 4715, 'became-carrier': 276, 'm2-block': 241, 'open': 11}
+  seed  2: entries=18509 openAtEnd=10 capCloses=8450 byReason={'cap': 8450, 'anticipation-entry': 3616, 'store-drop': 1220, 'carrier': 4777, 'became-carrier': 261, 'm2-block': 175, 'open': 10}
+  seed  3: entries=17580 openAtEnd=12 capCloses=7884 byReason={'cap': 7884, 'anticipation-entry': 3497, 'store-drop': 1157, 'carrier': 4540, 'm2-block': 213, 'became-carrier': 277, 'open': 12}
+  seed  4: entries=18081 openAtEnd=9 capCloses=8391 byReason={'cap': 8391, 'anticipation-entry': 3695, 'store-drop': 1118, 'carrier': 4445, 'became-carrier': 240, 'm2-block': 183, 'open': 9}
+  seed  5: entries=18829 openAtEnd=8 capCloses=8599 byReason={'cap': 8599, 'anticipation-entry': 3755, 'carrier': 4660, 'store-drop': 1320, 'became-carrier': 283, 'm2-block': 204, 'open': 8}
+  seed  6: entries=18388 openAtEnd=12 capCloses=8344 byReason={'cap': 8344, 'anticipation-entry': 3650, 'store-drop': 1151, 'carrier': 4712, 'became-carrier': 304, 'm2-block': 215, 'open': 12}
+  seed  7: entries=18128 openAtEnd=11 capCloses=8153 byReason={'cap': 8153, 'anticipation-entry': 3631, 'store-drop': 1247, 'carrier': 4603, 'became-carrier': 260, 'm2-block': 223, 'open': 11}
+  seed  8: entries=18061 openAtEnd=9 capCloses=8213 byReason={'cap': 8213, 'anticipation-entry': 3517, 'carrier': 4601, 'store-drop': 1226, 'became-carrier': 272, 'm2-block': 223, 'open': 9}
+  seed  9: entries=18055 openAtEnd=11 capCloses=8150 byReason={'cap': 8150, 'anticipation-entry': 3527, 'carrier': 4750, 'store-drop': 1134, 'became-carrier': 268, 'm2-block': 215, 'open': 11}
+--- B-21 D9 by gain (pooled, drift proxy) ---
+  g=   0: meanAbsE=4.781 pctIncreased=68.7% blankSamples=567518
+  g=0.05: meanAbsE=4.784 pctIncreased=69.3% blankSamples=587393
+  g= 0.1: meanAbsE=4.935 pctIncreased=69.9% blankSamples=588174
+  g=0.25: meanAbsE=5.184 pctIncreased=70.5% blankSamples=610987
+  g= 0.5: meanAbsE=5.509 pctIncreased=71.5% blankSamples=618354
+  g=   1: meanAbsE=5.793 pctIncreased=72.2% blankSamples=631769
+
+=== B1. P4: breaks per line, seed 8 (probe) ===
+total transitions=116911  breaks(NGẮT-đứt)=603 break-rate=0.52%
+breaks by line (both teams):
+  LDM—RDM         401  (transitions  4919, rate 8.15%)
+  GK—LCB           33  (transitions  5292, rate 0.62%)
+  GK—RCB           30  (transitions  5036, rate 0.60%)
+  LCB—RCB          23  (transitions  5362, rate 0.43%)
+  LCB—LDM          12  (transitions  5409, rate 0.22%)
+  LB—LCB           10  (transitions  6071, rate 0.16%)
+  LDM—CAM           9  (transitions  4943, rate 0.18%)
+  RDM—CAM           9  (transitions  4826, rate 0.19%)
+  LDM—LW            8  (transitions  5452, rate 0.15%)
+  LB—LW             8  (transitions  5249, rate 0.15%)
+  LW—ST             8  (transitions  5442, rate 0.15%)
+  CAM—LW            8  (transitions  5575, rate 0.14%)
+  CAM—RW            7  (transitions  5556, rate 0.13%)
+  ST—RW             7  (transitions  5357, rate 0.13%)
+  LB—LDM            6  (transitions  5420, rate 0.11%)
+  RCB—RB            6  (transitions  6099, rate 0.10%)
+  CAM—ST            5  (transitions  5728, rate 0.09%)
+  RCB—RDM           5  (transitions  5261, rate 0.10%)
+  RB—RDM            4  (transitions  5419, rate 0.07%)
+  RDM—RW            2  (transitions  5368, rate 0.04%)
+  RB—RW             2  (transitions  5009, rate 0.04%)
+breaks by team+line (top 12):
+  home LDM—RDM         204
+  away LDM—RDM         197
+  away GK—LCB           19
+  away GK—RCB           17
+  home GK—LCB           14
+  home GK—RCB           13
+  away LCB—RCB          12
+  home LCB—RCB          11
+  home LCB—LDM          10
+  home LB—LCB            9
+  home RDM—CAM           9
+  home LDM—CAM           8
+breaks by phase x line (top 15):
+  defensive_transition     LDM—RDM         208
+  organised_defence        LDM—RDM         192
+  organised_defence        GK—LCB           23
+  organised_defence        LCB—RCB          22
+  organised_defence        GK—RCB           22
+  organised_defence        LCB—LDM          12
+  organised_defence        LB—LCB           10
+  organised_defence        LDM—LW            8
+  organised_defence        LB—LW             8
+  organised_defence        LDM—CAM           8
+  organised_defence        CAM—RW            6
+  organised_defence        LB—LDM            6
+  organised_defence        RCB—RB            6
+  organised_defence        RDM—CAM           6
+  organised_defence        LW—ST             5
+--- rest-defence box lines during ATTACK phases (F-08: no separate warning) ---
+  box-line breaks while OWN team attacking (rest-defence should hold):
+    away LDM—RDM           1
+    home RCB—RDM           1
+  total box-line breaks (all phases): 441
+
+=== B2. D5: time-in-state per phase (samples, probe sampleAgg) ===
+  attacking_transition     n= 263975  CĂNG=41.1%  CHÙNG=28.6%  GIỮ=14.2%  NGẮT-phase=14.1%  NGẮT-đứt=1.9%  KÍCH HOẠT=0.0%
+  build_up                 n=   9750  CĂNG=29.9%  CHÙNG=26.6%  GIỮ=19.4%  NGẮT-đứt=10.9%  NGẮT-phase=8.0%  KÍCH HOẠT=5.3%
+  defensive_transition     n= 263975  CHÙNG=39.3%  CĂNG=29.6%  GIỮ=16.4%  NGẮT-phase=13.2%  NGẮT-đứt=0.9%  NGẮT-rest=0.5%
+  organised_attack         n= 233475  CĂNG=33.5%  GIỮ=30.1%  CHÙNG=27.0%  NGẮT-phase=9.0%  NGẮT-đứt=0.4%
+  organised_defence        n= 373450  CHÙNG=34.5%  CĂNG=24.6%  NGẮT-phase=14.8%  GIỮ=13.8%  NGẮT-rest=7.0%  NGẮT-đứt=5.4%
+  progression              n= 162150  CĂNG=32.9%  CHÙNG=31.6%  GIỮ=22.5%  NGẮT-phase=11.3%  NGẮT-đứt=1.6%  KÍCH HOẠT=0.0%
+state share by line (worst 6 by NGẮT-đứt share):
+  LDM—RDM        n=  52271  CĂNG=33.8%  CHÙNG=28.3%  NGẮT-đứt=28.2%  GIỮ=9.6%
+  LCB—RCB        n=  52271  CHÙNG=46.7%  CĂNG=40.3%  GIỮ=7.8%  NGẮT-đứt=5.2%
+  GK—RCB         n=  52271  CHÙNG=43.6%  CĂNG=32.9%  GIỮ=18.5%  NGẮT-đứt=4.9%
+  GK—LCB         n=  52271  CHÙNG=45.0%  CĂNG=34.8%  GIỮ=15.4%  NGẮT-đứt=4.8%
+  LCB—LDM        n=  52271  CHÙNG=40.4%  CĂNG=40.3%  GIỮ=17.5%  NGẮT-đứt=1.7%
+  ST—RW          n=  52271  CĂNG=38.5%  CHÙNG=36.8%  GIỮ=22.9%  NGẮT-đứt=1.7%
+
+=== B2b. D1 (module view): mean line length per phase, from sampleAgg lenMean ===
+  -- build_up worst drift vs anchor rest length (top 4) --
+    LDM—LW       mean= 22.1 rest= 34.8 ratio=0.64 drift=36%
+    RDM—LCB      mean= 18.5 rest= 29.1 ratio=0.64 drift=36%
+    LDM—RDM      mean=  9.2 rest= 14.0 ratio=0.66 drift=34%
+    RB—RW        mean= 27.2 rest= 40.0 ratio=0.68 drift=32%
+  -- progression worst drift vs anchor rest length (top 4) --
+    GK—LCB       mean= 32.1 rest= 20.6 ratio=1.56 drift=56%
+    GK—RCB       mean= 31.2 rest= 20.6 ratio=1.51 drift=51%
+    LDM—RCB      mean= 24.0 rest= 16.1 ratio=1.49 drift=49%
+    LCB—LDM      mean= 23.8 rest= 16.1 ratio=1.48 drift=48%
+  -- organised_attack worst drift vs anchor rest length (top 4) --
+    LCB—LDM      mean= 33.0 rest= 16.1 ratio=2.04 drift=104%
+    LDM—RCB      mean= 32.5 rest= 16.1 ratio=2.01 drift=101%
+    GK—LDM       mean= 57.5 rest= 33.0 ratio=1.74 drift=74%
+    GK—LCB       mean= 31.2 rest= 20.6 ratio=1.51 drift=51%
+  -- attacking_transition worst drift vs anchor rest length (top 4) --
+    GK—RCB       mean= 26.7 rest= 20.6 ratio=1.30 drift=30%
+    GK—LCB       mean= 26.5 rest= 20.6 ratio=1.28 drift=28%
+    LDM—CAM      mean= 19.9 rest= 27.0 ratio=0.74 drift=26%
+    LDM—RCB      mean= 20.2 rest= 16.1 ratio=1.25 drift=25%
+  -- organised_defence worst drift vs anchor rest length (top 4) --
+    LCB—RCB      mean=  9.1 rest= 16.0 ratio=0.57 drift=43%
+    LDM—CAM      mean= 18.0 rest= 27.0 ratio=0.66 drift=34%
+    LB—LCB       mean= 20.0 rest= 16.0 ratio=1.25 drift=25%
+    LDM—LW       mean= 27.0 rest= 34.8 ratio=0.77 drift=23%
+  -- defensive_transition worst drift vs anchor rest length (top 4) --
+    LDM—RCB      mean= 25.4 rest= 16.1 ratio=1.58 drift=58%
+    LCB—LDM      mean= 25.1 rest= 16.1 ratio=1.56 drift=56%
+    GK—LDM       mean= 48.8 rest= 33.0 ratio=1.48 drift=48%
+    GK—LCB       mean= 27.7 rest= 20.6 ratio=1.34 drift=34%
+
+=== B2c. D5 vs matrix §3.8: share of samples in the EXPECTED rest state ===
+  build_up                 n=   9750  in-expected-rest=33.4%  NGẮT-đứt=10.9%  other-state=55.7%
+    worst mismatch lines: CAM—LW=335, CAM—ST=331, LB—LW=325, LCB—LDM=322
+  progression              n= 162150  in-expected-rest=34.0%  NGẮT-đứt=1.6%  other-state=64.4%
+    worst mismatch lines: CAM—ST=5783, RCB—RB=5737, LDM—RDM=5599, LCB—RCB=5536
+  organised_attack         n= 233475  in-expected-rest=37.1%  NGẮT-đứt=0.4%  other-state=62.5%
+    worst mismatch lines: LCB—RCB=8461, LDM—RDM=7602, RB—RW=7339, LB—LW=7253
+  attacking_transition     n= 263975  in-expected-rest=40.1%  NGẮT-đứt=1.9%  other-state=58.0%
+    worst mismatch lines: LCB—RCB=9649, LCB—LDM=9472, RCB—RB=9187, LB—LCB=9184
+  organised_defence        n= 373450  in-expected-rest=39.1%  NGẮT-đứt=5.4%  other-state=55.5%
+    worst mismatch lines: LCB—RCB=14354, LDM—RDM=14102, GK—LCB=13750, GK—RCB=13585
+  defensive_transition     n= 263975  in-expected-rest=58.2%  NGẮT-đứt=1.5%  other-state=40.3%
+    worst mismatch lines: LCB—RCB=9856, LDM—RDM=9678, CAM—ST=9664, RCB—RB=9562
+
+=== B3. D6: re-formation time (summaries, 1 Hz resolution) ===
+  -> attacking_transition     n=457  median=6s  p25=4s  p75=8s  never-reached-in-10s: 0
+  -> build_up                 n= 37  median=2s  p25=0s  p75=7s  never-reached-in-10s: 0
+  -> defensive_transition     n=457  median=3s  p25=0s  p75=6s  never-reached-in-10s: 0
+  -> organised_attack         n=357  median=2s  p25=0s  p75=5s  never-reached-in-10s: 0
+  -> organised_defence        n=326  median=3s  p25=0s  p75=6s  never-reached-in-10s: 0
+  -> progression              n=386  median=3s  p25=0s  p75=7s  never-reached-in-10s: 0
+
+=== B4. D7: propagation delay — transitions after a phase switch (probe) ===
+median delay (s) from last switch to first transition of that line; share <=1s = how often the line reacts inside 1 s:
+  GK—LDM         n=  898  median=  2.40s  <=1s: 31%
+  CAM—LW         n= 5567  median=  2.60s  <=1s: 32%
+  CAM—RW         n= 5548  median=  2.60s  <=1s: 33%
+  CAM—ST         n= 5720  median=  2.60s  <=1s: 34%
+  GK—LCB         n= 5287  median=  2.60s  <=1s: 32%
+  GK—RDM         n= 1077  median=  2.60s  <=1s: 26%
+  LB—LDM         n= 5415  median=  2.60s  <=1s: 32%
+  LB—LW          n= 5245  median=  2.60s  <=1s: 31%
+  LCB—LDM        n= 5402  median=  2.60s  <=1s: 33%
+  LCB—RCB        n= 5359  median=  2.60s  <=1s: 33%
+  LDM—CAM        n= 4938  median=  2.60s  <=1s: 34%
+  LDM—LW         n= 5446  median=  2.60s  <=1s: 33%
+  LDM—RCB        n=  904  median=  2.60s  <=1s: 29%
+  LDM—RDM        n= 4910  median=  2.60s  <=1s: 36%
+  LW—ST          n= 5436  median=  2.60s  <=1s: 32%
+  RB—RDM         n= 5411  median=  2.60s  <=1s: 31%
+  RB—RW          n= 5003  median=  2.60s  <=1s: 31%
+  RCB—RB         n= 6092  median=  2.60s  <=1s: 32%
+  RCB—RDM        n= 5255  median=  2.60s  <=1s: 32%
+  RDM—CAM        n= 4819  median=  2.60s  <=1s: 35%
+  RDM—LCB        n= 1231  median=  2.60s  <=1s: 21%
+  RDM—RW         n= 5361  median=  2.60s  <=1s: 33%
+  ST—RW          n= 5349  median=  2.60s  <=1s: 33%
+  GK—RCB         n= 5031  median=  2.80s  <=1s: 31%
+  LB—LCB         n= 6063  median=  2.80s  <=1s: 32%
+
+=== B5. D8: active-vs-passive (proxy: delay of ALL transitions after last switch) ===
+  0-1s   37735 (32.3%)
+  1-2s   13236 (11.3%)
+  2-5s   46795 (40.1%)
+  >5s    19001 (16.3%)
+  n=116767 (W BLANK in design; this distribution is the proxy, not a W value)
+
+=== B6. Flicker (OF-4: no hysteresis, N=1 cycle) ===
+top flicker lines (flip-back within 5 s, both teams):
+  LB—LCB         flip-backs=2600  (transitions 6071)
+  CAM—LW         flip-backs=2593  (transitions 5575)
+  RCB—RB         flip-backs=2542  (transitions 6099)
+  LDM—LW         flip-backs=2529  (transitions 5452)
+  CAM—RW         flip-backs=2504  (transitions 5556)
+  LW—ST          flip-backs=2483  (transitions 5442)
+  CAM—ST         flip-backs=2481  (transitions 5728)
+  RDM—RW         flip-backs=2445  (transitions 5368)
+  LCB—RCB        flip-backs=2436  (transitions 5362)
+  RB—RDM         flip-backs=2394  (transitions 5419)
+total flip-backs (both teams, all lines): 49236
+transitions per line per team (seed 8, match total; home=MU, away=ARS):
+  CAM—LW         home= 2761 away= 2814 total= 5575
+  CAM—RW         home= 2739 away= 2817 total= 5556
+  CAM—ST         home= 2889 away= 2839 total= 5728
+  GK—LCB         home= 2720 away= 2572 total= 5292
+  GK—LDM         home=  420 away=  480 total=  900
+  GK—RCB         home= 2510 away= 2526 total= 5036
+  GK—RDM         home=  492 away=  587 total= 1079
+  LB—LCB         home= 2979 away= 3092 total= 6071
+  LB—LDM         home= 2751 away= 2669 total= 5420
+  LB—LW          home= 2645 away= 2604 total= 5249
+  LCB—LDM        home= 2668 away= 2741 total= 5409
+  LCB—RCB        home= 2730 away= 2632 total= 5362
+  LDM—CAM        home= 2462 away= 2481 total= 4943
+  LDM—LW         home= 2753 away= 2699 total= 5452
+  LDM—RCB        home=  444 away=  462 total=  906
+  LDM—RDM        home= 2431 away= 2488 total= 4919
+  LW—ST          home= 2702 away= 2740 total= 5442
+  RB—RDM         home= 2668 away= 2751 total= 5419
+  RB—RW          home= 2526 away= 2483 total= 5009
+  RCB—RB         home= 3001 away= 3098 total= 6099
+  RCB—RDM        home= 2540 away= 2721 total= 5261
+  RDM—CAM        home= 2351 away= 2475 total= 4826
+  RDM—LCB        home=  586 away=  647 total= 1233
+  RDM—RW         home= 2593 away= 2775 total= 5368
+  ST—RW          home= 2652 away= 2705 total= 5357
+
+=== C0. DC assignment (mean home-frame y) ===
+  ('ARS', 'ARS_3_Saliba') -> LCB
+  ('ARS', 'ARS_4_Gabriel') -> RCB
+  ('MU', 'MU_3_deLigt') -> LCB
+  ('MU', 'MU_4_Yoro') -> RCB
+
+=== C0b. Set-piece windows (flagged, excluded from shape stats) ===
+restart events=59  flagged frames=627 / 5401 (11.6%)
+phase labels in timeline: Counter({'attacking_transition': 2158, 'organised_attack': 1888, 'progression': 1279, 'build_up': 76})
+events: Counter({'press': 1322, 'pass': 691, 'dribble': 558, 'possession_change': 456, 'pass_failed': 387, 'tackle': 76, 'free_kick': 33, 'offside': 18, 'clearance': 15, 'throw_in': 15, 'foul': 15, 'shot': 14, 'goal_kick': 8, 'yellow_card': 5, 'save': 5, 'injury': 5, 'dropped_ball': 5, 'kickoff': 2, 'take_ball': 2, 'second_yellow': 2, 'red_card': 2, 'goal': 1, 'block': 1, 'corner': 1, 'full_time': 1})
+
+=== C1. Frame counts per (team, role, phase) bucket, set-piece-excluded ===
+  ARS attacking  attacking_transition      991 frames (18.3%)
+  ARS attacking  build_up                   46 frames (0.9%)
+  ARS attacking  organised_attack         1023 frames (18.9%)
+  ARS attacking  progression               557 frames (10.3%)
+  ARS defending  defensive_transition      838 frames (15.5%)
+  ARS defending  organised_defence        1319 frames (24.4%)
+  MU attacking  attacking_transition      838 frames (15.5%)
+  MU attacking  build_up                    8 frames (0.1%)
+  MU attacking  organised_attack          754 frames (14.0%)
+  MU attacking  progression               557 frames (10.3%)
+  MU defending  defensive_transition      991 frames (18.3%)
+  MU defending  organised_defence        1626 frames (30.1%)
+
+=== C2. P1: per-player mean home-frame position vs expected (§3, set-piece-excl.) ===
+format: slot meanX meanY chan(exp) |x-band exp| stand% meanSpeed | speed rank /11 | VERDICT
+
+-- ARS attacking attacking_transition (n=991 frames) --
+  GK   x=  1.5 y= 34.0 G(exp G) xband (0, 15) stand=52.3% v=0.70 m/s rank=11/11 OK
+  LB   x= 30.2 y=  8.9 T(exp T) xband (35, 60) stand=21.8% v=2.09 m/s rank= 8/11 WRONG-X
+  LCB  x= 29.5 y= 24.7 TG(exp TG) xband (10, 30) stand=10.0% v=2.50 m/s rank= 2/11 OK
+  RCB  x= 29.3 y= 43.3 PG(exp PG) xband (10, 30) stand=11.4% v=2.41 m/s rank= 3/11 OK
+  RB   x= 30.3 y= 59.0 P(exp P) xband (35, 60) stand=22.3% v=2.08 m/s rank= 9/11 WRONG-X
+  LDM  x= 50.7 y= 34.5 G(exp TG) xband (35, 60) stand= 9.9% v=2.25 m/s rank= 6/11 WRONG-CHANNEL
+  RDM  x= 63.5 y= 34.3 G(exp PG) xband (35, 60) stand= 8.4% v=2.69 m/s rank= 1/11 WRONG-CHANNEL
+  LW   x= 68.7 y= 17.1 T(exp T) xband (60, 95) stand=23.1% v=1.80 m/s rank=10/11 OK
+  CAM  x= 70.6 y= 34.0 G(exp G) xband (60, 90) stand=14.7% v=2.23 m/s rank= 7/11 OK
+  RW   x= 69.5 y= 49.7 PG(exp P) xband (60, 95) stand=20.4% v=2.34 m/s rank= 5/11 WRONG-CHANNEL
+  ST   x= 79.5 y= 34.1 G(exp G) xband (70, 100) stand=15.7% v=2.41 m/s rank= 4/11 OK
+
+-- ARS attacking organised_attack (n=1023 frames) --
+  GK   x=  1.5 y= 33.9 G(exp G) xband (0, 15) stand=58.7% v=0.57 m/s rank=11/11 OK
+  LB   x= 30.5 y= 10.2 T(exp T) xband (40, 65) stand= 7.9% v=2.78 m/s rank= 1/11 WRONG-X
+  LCB  x= 30.2 y= 24.6 TG(exp TG) xband (10, 30) stand= 8.6% v=2.68 m/s rank= 3/11 WRONG-X
+  RCB  x= 30.0 y= 43.2 PG(exp PG) xband (10, 30) stand= 9.0% v=2.64 m/s rank= 4/11 OK
+  RB   x= 30.9 y= 58.0 P(exp P) xband (40, 65) stand= 7.8% v=2.75 m/s rank= 2/11 WRONG-X
+  LDM  x= 56.6 y= 33.6 G(exp TG) xband (30, 55) stand=28.7% v=1.91 m/s rank= 6/11 WRONG-CHANNEL
+  RDM  x= 69.0 y= 32.9 G(exp PG) xband (30, 55) stand=22.7% v=2.02 m/s rank= 5/11 WRONG-CHANNEL
+  LW   x= 73.1 y= 16.4 T(exp T) xband (60, 90) stand=45.9% v=1.17 m/s rank= 9/11 OK
+  CAM  x= 77.1 y= 33.7 G(exp G) xband (60, 85) stand=45.7% v=1.16 m/s rank=10/11 OK
+  RW   x= 73.9 y= 49.9 PG(exp P) xband (60, 90) stand=45.3% v=1.35 m/s rank= 8/11 WRONG-CHANNEL
+  ST   x= 86.6 y= 34.3 G(exp G) xband (70, 95) stand=36.5% v=1.72 m/s rank= 7/11 OK
+
+-- ARS attacking progression (n=557 frames) --
+  GK   x=  1.5 y= 34.0 G(exp G) xband (0, 15) stand=55.7% v=0.67 m/s rank=11/11 OK
+  LB   x= 30.3 y= 10.1 T(exp T) xband (30, 55) stand=11.7% v=2.45 m/s rank= 5/11 OK
+  LCB  x= 30.5 y= 24.8 TG(exp TG) xband (10, 30) stand= 7.9% v=2.64 m/s rank= 2/11 WRONG-X
+  RCB  x= 29.7 y= 42.7 PG(exp PG) xband (10, 30) stand= 5.9% v=2.66 m/s rank= 1/11 OK
+  RB   x= 30.6 y= 57.8 P(exp P) xband (30, 55) stand= 9.5% v=2.57 m/s rank= 3/11 OK
+  LDM  x= 48.3 y= 34.8 G(exp TG) xband (35, 55) stand=23.7% v=1.94 m/s rank= 8/11 WRONG-CHANNEL
+  RDM  x= 60.9 y= 33.8 G(exp PG) xband (35, 55) stand=10.1% v=2.53 m/s rank= 4/11 WRONG-CHANNEL
+  LW   x= 65.8 y= 16.9 T(exp T) xband (60, 85) stand=28.7% v=1.79 m/s rank= 9/11 OK
+  CAM  x= 67.1 y= 34.3 G(exp G) xband (55, 80) stand=18.1% v=1.98 m/s rank= 6/11 OK
+  RW   x= 65.3 y= 50.8 P(exp P) xband (60, 85) stand=29.8% v=1.94 m/s rank= 7/11 OK
+  ST   x= 77.0 y= 34.4 G(exp G) xband (65, 90) stand=33.0% v=1.51 m/s rank=10/11 OK
+
+-- ARS defending defensive_transition (n=838 frames) --
+  GK   x=  1.7 y= 34.0 G(exp G) xband (0, 15) stand=49.5% v=0.74 m/s rank=11/11 OK
+  LB   x= 26.7 y=  9.1 T(exp T) xband (15, 40) stand= 7.6% v=2.52 m/s rank= 3/11 OK
+  LCB  x= 26.4 y= 26.2 TG(exp TG) xband (15, 40) stand= 1.8% v=2.81 m/s rank= 1/11 OK
+  RCB  x= 26.4 y= 42.2 PG(exp PG) xband (15, 40) stand= 3.0% v=2.71 m/s rank= 2/11 OK
+  RB   x= 26.7 y= 58.5 P(exp P) xband (15, 40) stand= 7.3% v=2.44 m/s rank= 4/11 OK
+  LDM  x= 40.7 y= 34.5 G(exp G) xband (35, 60) stand=19.5% v=1.86 m/s rank= 7/11 OK
+  RDM  x= 49.8 y= 33.7 G(exp G) xband (35, 60) stand=16.9% v=2.28 m/s rank= 5/11 OK
+  LW   x= 61.4 y= 17.0 T(exp T) xband (40, 70) stand=22.8% v=1.75 m/s rank=10/11 OK
+  CAM  x= 60.7 y= 33.9 G(exp G) xband (50, 75) stand=16.8% v=1.85 m/s rank= 8/11 OK
+  RW   x= 61.1 y= 50.7 P(exp P) xband (40, 70) stand=22.7% v=2.24 m/s rank= 6/11 OK
+  ST   x= 75.1 y= 34.0 G(exp G) xband (55, 80) stand=18.4% v=1.82 m/s rank= 9/11 OK
+
+-- ARS defending organised_defence (n=1319 frames) --
+  GK   x=  1.9 y= 34.1 G(exp G) xband (0, 15) stand=52.2% v=0.74 m/s rank=11/11 OK
+  LB   x= 22.2 y= 12.1 T(exp T) xband (15, 35) stand=38.1% v=1.21 m/s rank=10/11 OK
+  LCB  x= 21.4 y= 29.5 TG(exp TG) xband (15, 35) stand=13.6% v=2.30 m/s rank= 4/11 OK
+  RCB  x= 21.2 y= 39.0 PG(exp PG) xband (15, 35) stand=12.6% v=2.35 m/s rank= 3/11 OK
+  RB   x= 22.3 y= 55.7 P(exp P) xband (15, 35) stand=36.2% v=1.31 m/s rank= 9/11 OK
+  LDM  x= 35.2 y= 33.9 G(exp TG) xband (35, 55) stand= 4.9% v=2.53 m/s rank= 2/11 WRONG-CHANNEL
+  RDM  x= 43.2 y= 33.9 G(exp PG) xband (35, 55) stand= 7.3% v=2.81 m/s rank= 1/11 WRONG-CHANNEL
+  LW   x= 55.9 y= 18.0 T(exp T) xband (35, 55) stand=33.1% v=1.79 m/s rank= 7/11 WRONG-X
+  CAM  x= 55.1 y= 34.2 G(exp G) xband (50, 70) stand=27.1% v=1.88 m/s rank= 6/11 OK
+  RW   x= 54.7 y= 49.3 PG(exp P) xband (35, 55) stand=31.9% v=2.15 m/s rank= 5/11 WRONG-CHANNEL
+  ST   x= 70.8 y= 34.4 G(exp G) xband (55, 75) stand=41.5% v=1.43 m/s rank= 8/11 OK
+
+-- MU attacking attacking_transition (n=838 frames) --
+  GK   x=  1.5 y= 34.0 G(exp G) xband (0, 15) stand=64.6% v=0.75 m/s rank=11/11 OK
+  LB   x= 31.9 y=  8.8 T(exp T) xband (35, 60) stand=22.1% v=1.82 m/s rank=10/11 WRONG-X
+  LCB  x= 30.0 y= 26.3 TG(exp TG) xband (10, 30) stand= 6.3% v=2.10 m/s rank= 6/11 OK
+  RCB  x= 29.8 y= 41.7 PG(exp PG) xband (10, 30) stand=15.0% v=2.16 m/s rank= 5/11 OK
+  RB   x= 31.8 y= 59.5 P(exp P) xband (35, 60) stand=23.4% v=1.91 m/s rank= 9/11 WRONG-X
+  LDM  x= 54.5 y= 34.5 G(exp TG) xband (35, 60) stand= 4.3% v=2.74 m/s rank= 1/11 WRONG-CHANNEL
+  RDM  x= 59.8 y= 34.3 G(exp PG) xband (35, 60) stand=19.8% v=2.22 m/s rank= 4/11 WRONG-CHANNEL
+  LW   x= 67.1 y= 17.2 T(exp T) xband (60, 95) stand=28.6% v=1.98 m/s rank= 8/11 OK
+  CAM  x= 69.3 y= 34.3 G(exp G) xband (60, 90) stand=10.3% v=2.55 m/s rank= 3/11 OK
+  RW   x= 67.1 y= 50.8 P(exp P) xband (60, 95) stand=26.6% v=2.10 m/s rank= 7/11 OK
+  ST   x= 79.6 y= 33.2 G(exp G) xband (70, 100) stand=12.3% v=2.72 m/s rank= 2/11 OK
+
+-- MU attacking organised_attack (n=754 frames) --
+  GK   x=  1.5 y= 33.8 G(exp G) xband (0, 15) stand=59.8% v=0.78 m/s rank=11/11 OK
+  LB   x= 32.5 y=  9.7 T(exp T) xband (40, 65) stand= 8.8% v=2.54 m/s rank= 2/11 WRONG-X
+  LCB  x= 31.8 y= 25.7 TG(exp TG) xband (10, 30) stand= 6.5% v=2.43 m/s rank= 4/11 WRONG-X
+  RCB  x= 30.9 y= 42.9 PG(exp PG) xband (10, 30) stand=17.2% v=2.37 m/s rank= 5/11 WRONG-X
+  RB   x= 32.6 y= 58.3 P(exp P) xband (40, 65) stand= 8.0% v=2.69 m/s rank= 1/11 WRONG-X
+  LDM  x= 63.5 y= 36.9 G(exp TG) xband (30, 55) stand=11.0% v=2.50 m/s rank= 3/11 WRONG-CHANNEL
+  RDM  x= 63.7 y= 37.4 G(exp PG) xband (30, 55) stand=35.9% v=1.66 m/s rank= 7/11 WRONG-CHANNEL
+  LW   x= 73.5 y= 17.0 T(exp T) xband (60, 90) stand=46.6% v=1.47 m/s rank= 8/11 OK
+  CAM  x= 72.9 y= 34.2 G(exp G) xband (60, 85) stand=46.0% v=1.37 m/s rank= 9/11 OK
+  RW   x= 71.5 y= 52.3 P(exp P) xband (60, 90) stand=49.9% v=1.37 m/s rank=10/11 OK
+  ST   x= 88.3 y= 33.6 G(exp G) xband (70, 95) stand=30.1% v=2.04 m/s rank= 6/11 OK
+
+-- MU attacking progression (n=557 frames) --
+  GK   x=  1.5 y= 34.1 G(exp G) xband (0, 15) stand=68.9% v=0.74 m/s rank=11/11 OK
+  LB   x= 32.9 y=  9.8 T(exp T) xband (30, 55) stand= 9.0% v=2.51 m/s rank= 1/11 OK
+  LCB  x= 31.7 y= 25.6 TG(exp TG) xband (10, 30) stand= 6.1% v=2.37 m/s rank= 4/11 WRONG-X
+  RCB  x= 31.1 y= 42.6 PG(exp PG) xband (10, 30) stand=19.0% v=2.31 m/s rank= 5/11 WRONG-X
+  RB   x= 32.2 y= 58.3 P(exp P) xband (30, 55) stand=10.2% v=2.45 m/s rank= 2/11 OK
+  LDM  x= 53.7 y= 34.5 G(exp TG) xband (35, 55) stand=11.5% v=2.42 m/s rank= 3/11 WRONG-CHANNEL
+  RDM  x= 58.5 y= 35.1 G(exp PG) xband (35, 55) stand=22.8% v=1.95 m/s rank= 7/11 WRONG-CHANNEL
+  LW   x= 65.5 y= 16.5 T(exp T) xband (60, 85) stand=33.2% v=1.83 m/s rank= 9/11 OK
+  CAM  x= 65.3 y= 33.9 G(exp G) xband (55, 80) stand=17.4% v=2.18 m/s rank= 6/11 OK
+  RW   x= 64.6 y= 51.6 P(exp P) xband (60, 85) stand=32.9% v=1.86 m/s rank= 8/11 OK
+  ST   x= 76.9 y= 32.6 G(exp G) xband (65, 90) stand=30.2% v=1.81 m/s rank=10/11 OK
+
+-- MU defending defensive_transition (n=991 frames) --
+  GK   x=  1.7 y= 33.9 G(exp G) xband (0, 15) stand=58.9% v=0.84 m/s rank=11/11 OK
+  LB   x= 28.3 y=  9.1 T(exp T) xband (15, 40) stand= 7.2% v=2.42 m/s rank= 6/11 OK
+  LCB  x= 27.5 y= 27.5 TG(exp TG) xband (15, 40) stand= 2.5% v=2.65 m/s rank= 2/11 OK
+  RCB  x= 27.5 y= 40.4 PG(exp PG) xband (15, 40) stand= 5.1% v=2.82 m/s rank= 1/11 OK
+  RB   x= 28.2 y= 59.0 P(exp P) xband (15, 40) stand= 7.6% v=2.42 m/s rank= 5/11 OK
+  LDM  x= 42.0 y= 34.3 G(exp G) xband (35, 60) stand=11.0% v=2.62 m/s rank= 4/11 OK
+  RDM  x= 47.7 y= 34.1 G(exp G) xband (35, 60) stand=18.3% v=2.11 m/s rank= 8/11 OK
+  LW   x= 58.1 y= 17.9 T(exp T) xband (40, 70) stand=30.5% v=2.06 m/s rank= 9/11 OK
+  CAM  x= 54.1 y= 34.0 G(exp G) xband (50, 75) stand=12.0% v=2.65 m/s rank= 3/11 OK
+  RW   x= 58.7 y= 50.4 P(exp P) xband (40, 70) stand=28.7% v=2.06 m/s rank=10/11 OK
+  ST   x= 71.3 y= 33.7 G(exp G) xband (55, 80) stand=19.4% v=2.33 m/s rank= 7/11 OK
+
+-- MU defending organised_defence (n=1626 frames) --
+  GK   x=  1.9 y= 34.0 G(exp G) xband (0, 15) stand=61.6% v=0.74 m/s rank=11/11 OK
+  LB   x= 24.1 y= 11.6 T(exp T) xband (15, 35) stand=41.9% v=1.20 m/s rank=10/11 OK
+  LCB  x= 21.7 y= 30.8 G(exp TG) xband (15, 35) stand=13.0% v=2.35 m/s rank= 4/11 WRONG-CHANNEL
+  RCB  x= 21.8 y= 37.6 G(exp PG) xband (15, 35) stand=14.6% v=2.33 m/s rank= 5/11 WRONG-CHANNEL
+  RB   x= 24.1 y= 56.6 P(exp P) xband (15, 35) stand=41.3% v=1.21 m/s rank= 9/11 OK
+  LDM  x= 32.2 y= 34.5 G(exp TG) xband (35, 55) stand= 4.8% v=2.98 m/s rank= 1/11 WRONG-CHANNEL
+  RDM  x= 40.7 y= 34.3 G(exp PG) xband (35, 55) stand= 8.5% v=2.42 m/s rank= 3/11 WRONG-CHANNEL
+  LW   x= 51.9 y= 19.5 TG(exp T) xband (35, 55) stand=38.7% v=1.90 m/s rank= 7/11 WRONG-CHANNEL
+  CAM  x= 44.9 y= 34.2 G(exp G) xband (50, 70) stand=12.4% v=2.75 m/s rank= 2/11 WRONG-X
+  RW   x= 52.8 y= 49.5 PG(exp P) xband (35, 55) stand=34.3% v=1.95 m/s rank= 6/11 WRONG-CHANNEL
+  ST   x= 64.1 y= 33.7 G(exp G) xband (55, 75) stand=39.7% v=1.77 m/s rank= 8/11 OK
+
+=== C3. D1/D2/D3 per bucket (set-piece-excluded) ===
+rest lengths (anchor distances, §1.1): GK-LCB=20.6, GK-RCB=20.6, LB-LCB=16.0, LCB-RCB=16.0, RCB-RB=16.0, LB-LDM=27.3, LCB-LDM=16.1, RCB-RDM=29.1, RB-RDM=36.1, LDM-RDM=14.0, LDM-CAM=27.0, RDM-CAM=13.0, LB-LW=40.0, RB-RW=40.0, LDM-LW=34.8, RDM-RW=25.6, CAM-LW=22.0, CAM-ST=15.0, CAM-RW=22.0, LW-ST=26.6, ST-RW=26.6
+
+-- ARS attacking attacking_transition (n=991) --
+  hull area: mean=2574.5 p5=1903.1 p95=3204.8 m2 | mean pairwise: mean=37.9 p5=31.8 p95=43.8 m | x-spread: mean=80.4 p5=68.2 p95=96.2 m | z-spread: mean=50.4 p5=44.7 p95=62.9 m
+  D2 LDM-RDM shear angle: mean=-2.1 p5=-117.6 p95=101.6 deg (0 = longitudinal along x)
+  D1 worst line-length drift vs anchor rest length (top 6):
+    LCB—LDM      mean= 25.6 rest= 16.1 ratio=1.59 drift=59%
+    GK—LCB       mean= 29.9 rest= 20.6 ratio=1.45 drift=45%
+    GK—RCB       mean= 29.7 rest= 20.6 ratio=1.44 drift=44%
+    LDM—RDM      mean= 18.3 rest= 14.0 ratio=1.31 drift=31%
+    LB—LDM       mean= 35.0 rest= 27.3 ratio=1.28 drift=28%
+    CAM—ST       mean= 10.9 rest= 15.0 ratio=0.73 drift=27%
+
+-- ARS attacking organised_attack (n=1023) --
+  hull area: mean=2886.2 p5=2228.1 p95=3805.0 m2 | mean pairwise: mean=41.7 p5=35.5 p95=49.7 m | x-spread: mean=91.7 p5=78.1 p95=108.5 m | z-spread: mean=49.3 p5=41.5 p95=59.2 m
+  D2 LDM-RDM shear angle: mean=-6.6 p5=-126.1 p95=125.9 deg (0 = longitudinal along x)
+  D1 worst line-length drift vs anchor rest length (top 6):
+    LCB—LDM      mean= 31.4 rest= 16.1 ratio=1.95 drift=95%
+    LDM—RDM      mean= 23.2 rest= 14.0 ratio=1.65 drift=65%
+    RDM—CAM      mean= 19.7 rest= 13.0 ratio=1.52 drift=52%
+    GK—LCB       mean= 30.5 rest= 20.6 ratio=1.48 drift=48%
+    GK—RCB       mean= 30.3 rest= 20.6 ratio=1.47 drift=47%
+    RCB—RDM      mean= 42.5 rest= 29.1 ratio=1.46 drift=46%
+
+-- ARS attacking progression (n=557) --
+  hull area: mean=2396.1 p5=1582.4 p95=2968.1 m2 | mean pairwise: mean=36.2 p5=28.9 p95=41.4 m | x-spread: mean=77.2 p5=63.0 p95=87.9 m | z-spread: mean=48.8 p5=41.5 p95=58.7 m
+  D2 LDM-RDM shear angle: mean=-7.1 p5=-109.5 p95=74.0 deg (0 = longitudinal along x)
+  D1 worst line-length drift vs anchor rest length (top 6):
+    GK—LCB       mean= 30.7 rest= 20.6 ratio=1.49 drift=49%
+    GK—RCB       mean= 30.0 rest= 20.6 ratio=1.45 drift=45%
+    LCB—LDM      mean= 23.4 rest= 16.1 ratio=1.45 drift=45%
+    LDM—RDM      mean= 17.5 rest= 14.0 ratio=1.25 drift=25%
+    LDM—LW       mean= 27.6 rest= 34.8 ratio=0.79 drift=21%
+    CAM—ST       mean= 12.0 rest= 15.0 ratio=0.80 drift=20%
+
+-- ARS defending defensive_transition (n=838) --
+  hull area: mean=2382.4 p5=1360.4 p95=3014.7 m2 | mean pairwise: mean=34.8 p5=24.6 p95=40.3 m | x-spread: mean=74.8 p5=54.4 p95=84.4 m | z-spread: mean=49.6 p5=44.2 p95=61.7 m
+  D2 LDM-RDM shear angle: mean=-8.1 p5=-112.9 p95=60.7 deg (0 = longitudinal along x)
+  D1 worst line-length drift vs anchor rest length (top 6):
+    GK—RCB       mean= 26.6 rest= 20.6 ratio=1.29 drift=29%
+    GK—LCB       mean= 26.5 rest= 20.6 ratio=1.29 drift=29%
+    LDM—CAM      mean= 21.3 rest= 27.0 ratio=0.79 drift=21%
+    LDM—LW       mean= 28.5 rest= 34.8 ratio=0.82 drift=18%
+    LDM—RDM      mean= 11.5 rest= 14.0 ratio=0.82 drift=18%
+    LCB—LDM      mean= 18.9 rest= 16.1 ratio=1.17 drift=17%
+
+-- ARS defending organised_defence (n=1319) --
+  hull area: mean=2080.8 p5=1012.7 p95=2612.8 m2 | mean pairwise: mean=32.6 p5=19.9 p95=39.8 m | x-spread: mean=70.8 p5=45.0 p95=79.8 m | z-spread: mean=44.6 p5=39.0 p95=48.3 m
+  D2 LDM-RDM shear angle: mean=-0.2 p5=-123.4 p95=121.7 deg (0 = longitudinal along x)
+  D1 worst line-length drift vs anchor rest length (top 6):
+    LCB—RCB      mean= 10.8 rest= 16.0 ratio=0.68 drift=32%
+    LDM—RDM      mean= 10.4 rest= 14.0 ratio=0.74 drift=26%
+    LDM—CAM      mean= 21.1 rest= 27.0 ratio=0.78 drift=22%
+    LDM—LW       mean= 27.5 rest= 34.8 ratio=0.79 drift=21%
+    CAM—LW       mean= 18.4 rest= 22.0 ratio=0.84 drift=16%
+    RCB—RDM      mean= 24.6 rest= 29.1 ratio=0.85 drift=15%
+
+-- MU attacking attacking_transition (n=838) --
+  hull area: mean=2568.3 p5=1810.5 p95=3230.8 m2 | mean pairwise: mean=37.2 p5=30.1 p95=44.5 m | x-spread: mean=80.2 p5=65.1 p95=98.1 m | z-spread: mean=51.1 p5=46.2 p95=62.3 m
+  D2 LDM-RDM shear angle: mean=-5.1 p5=-150.5 p95=144.7 deg (0 = longitudinal along x)
+  D1 worst line-length drift vs anchor rest length (top 6):
+    LCB—LDM      mean= 27.7 rest= 16.1 ratio=1.72 drift=72%
+    GK—LCB       mean= 29.9 rest= 20.6 ratio=1.45 drift=45%
+    GK—RCB       mean= 29.8 rest= 20.6 ratio=1.45 drift=45%
+    LB—LDM       mean= 37.1 rest= 27.3 ratio=1.36 drift=36%
+    LDM—CAM      mean= 19.9 rest= 27.0 ratio=0.74 drift=26%
+    LDM—LW       mean= 26.0 rest= 34.8 ratio=0.75 drift=25%
+
+-- MU attacking organised_attack (n=754) --
+  hull area: mean=2928.0 p5=2178.4 p95=3909.0 m2 | mean pairwise: mean=41.0 p5=33.7 p95=49.7 m | x-spread: mean=91.1 p5=78.0 p95=107.9 m | z-spread: mean=50.7 p5=43.1 p95=60.2 m
+  D2 LDM-RDM shear angle: mean=-0.9 p5=-144.6 p95=147.0 deg (0 = longitudinal along x)
+  D1 worst line-length drift vs anchor rest length (top 6):
+    LCB—LDM      mean= 37.5 rest= 16.1 ratio=2.32 drift=132%
+    LB—LDM       mean= 45.1 rest= 27.3 ratio=1.65 drift=65%
+    GK—LCB       mean= 31.7 rest= 20.6 ratio=1.54 drift=54%
+    GK—RCB       mean= 31.1 rest= 20.6 ratio=1.51 drift=51%
+    RDM—CAM      mean= 18.9 rest= 13.0 ratio=1.45 drift=45%
+    CAM—ST       mean= 18.7 rest= 15.0 ratio=1.25 drift=25%
+
+-- MU attacking progression (n=557) --
+  hull area: mean=2429.2 p5=1547.0 p95=3103.8 m2 | mean pairwise: mean=35.8 p5=28.2 p95=42.2 m | x-spread: mean=77.6 p5=61.5 p95=92.6 m | z-spread: mean=49.8 p5=41.9 p95=59.4 m
+  D2 LDM-RDM shear angle: mean=-1.6 p5=-140.2 p95=139.0 deg (0 = longitudinal along x)
+  D1 worst line-length drift vs anchor rest length (top 6):
+    LCB—LDM      mean= 26.7 rest= 16.1 ratio=1.66 drift=66%
+    GK—LCB       mean= 31.8 rest= 20.6 ratio=1.54 drift=54%
+    GK—RCB       mean= 31.2 rest= 20.6 ratio=1.52 drift=52%
+    LDM—CAM      mean= 17.6 rest= 27.0 ratio=0.65 drift=35%
+    LB—LDM       mean= 35.7 rest= 27.3 ratio=1.31 drift=31%
+    LDM—LW       mean= 25.9 rest= 34.8 ratio=0.74 drift=26%
+
+-- MU defending defensive_transition (n=991) --
+  hull area: mean=2263.5 p5=1125.2 p95=3002.5 m2 | mean pairwise: mean=32.8 p5=22.4 p95=39.6 m | x-spread: mean=71.9 p5=45.7 p95=84.5 m | z-spread: mean=50.5 p5=43.6 p95=60.9 m
+  D2 LDM-RDM shear angle: mean=-6.3 p5=-144.7 p95=132.3 deg (0 = longitudinal along x)
+  D1 worst line-length drift vs anchor rest length (top 6):
+    LDM—CAM      mean= 14.8 rest= 27.0 ratio=0.55 drift=45%
+    GK—RCB       mean= 27.3 rest= 20.6 ratio=1.33 drift=33%
+    GK—LCB       mean= 27.2 rest= 20.6 ratio=1.32 drift=32%
+    LDM—RDM      mean=  9.9 rest= 14.0 ratio=0.70 drift=30%
+    LDM—LW       mean= 25.0 rest= 34.8 ratio=0.72 drift=28%
+    CAM—ST       mean= 18.8 rest= 15.0 ratio=1.25 drift=25%
+
+-- MU defending organised_defence (n=1626) --
+  hull area: mean=1984.6 p5=596.4 p95=2767.7 m2 | mean pairwise: mean=30.4 p5=16.7 p95=39.0 m | x-spread: mean=66.7 p5=28.5 p95=78.5 m | z-spread: mean=46.1 p5=38.0 p95=49.4 m
+  D2 LDM-RDM shear angle: mean=-1.4 p5=-114.9 p95=113.8 deg (0 = longitudinal along x)
+  D1 worst line-length drift vs anchor rest length (top 6):
+    LCB—RCB      mean=  8.3 rest= 16.0 ratio=0.52 drift=48%
+    LDM—CAM      mean= 14.4 rest= 27.0 ratio=0.53 drift=47%
+    CAM—ST       mean= 20.5 rest= 15.0 ratio=1.37 drift=37%
+    LB—LCB       mean= 21.1 rest= 16.0 ratio=1.32 drift=32%
+    RDM—CAM      mean=  8.9 rest= 13.0 ratio=0.69 drift=31%
+    RCB—RDM      mean= 21.2 rest= 29.1 ratio=0.73 drift=27%
+
+=== C4. The frame Danny saw: t=2706s (45:06), ARS attacking (organised_attack) ===
+phase=organised_attack ball=(-30.8,-7.5) score MU 0-1 ARS (Eze 8:39)
+
+-- MU positions (home frame) --
+  GK   MU_1_Lammens   x=  2.0 y= 30.0 v=0.14 m/s
+  LB   MU_5_Shaw      x= 23.8 y= 26.0 v=3.54 m/s
+  LCB  MU_3_deLigt    x= 23.8 y= 26.0 v=3.55 m/s
+  RCB  MU_4_Yoro      x= 17.4 y= 35.8 v=0.06 m/s
+  RB   MU_2_Mazraoui  x= 26.4 y= 56.9 v=1.74 m/s
+  LDM  MU_6_Baleba    x= 25.9 y= 26.0 v=3.71 m/s
+  RDM  MU_7_Mainoo    x= 25.9 y= 26.0 v=4.03 m/s
+  LW   MU_9_Rashford  x= 42.0 y= 21.0 v=3.63 m/s
+  CAM  MU_8_Fernandes x= 26.2 y= 25.9 v=4.68 m/s
+  RW   MU_10_Amad     x= 62.0 y= 55.7 v=0.00 m/s
+  ST   MU_11_Sesko    x= 43.3 y= 22.6 v=3.95 m/s
+  hull=1282 m2  x-spread=60.0 z-spread=35.9
+  line lengths vs rest:
+    GK—LCB        22.1 (rest  20.6, ratio 1.07)
+    GK—RCB        16.4 (rest  20.6, ratio 0.80)
+    LB—LCB         0.0 (rest  16.0, ratio 0.00)
+    LCB—RCB       11.7 (rest  16.0, ratio 0.73)
+    RCB—RB        22.9 (rest  16.0, ratio 1.43)
+    LB—LDM         2.1 (rest  27.3, ratio 0.08)
+    LCB—LDM        2.1 (rest  16.1, ratio 0.13)
+    RCB—RDM       13.0 (rest  29.1, ratio 0.45)
+    RB—RDM        30.9 (rest  36.1, ratio 0.86)
+    LDM—RDM        0.1 (rest  14.0, ratio 0.01)
+    LDM—CAM        0.3 (rest  27.0, ratio 0.01)
+    RDM—CAM        0.3 (rest  13.0, ratio 0.02)
+    LB—LW         18.8 (rest  40.0, ratio 0.47)
+    RB—RW         35.6 (rest  40.0, ratio 0.89)
+    LDM—LW        16.8 (rest  34.8, ratio 0.48)
+    RDM—RW        46.7 (rest  25.6, ratio 1.83)
+    CAM—LW        16.5 (rest  22.0, ratio 0.75)
+    CAM—ST        17.4 (rest  15.0, ratio 1.16)
+    CAM—RW        46.6 (rest  22.0, ratio 2.12)
+    LW—ST          2.1 (rest  26.6, ratio 0.08)
+    ST—RW         38.0 (rest  26.6, ratio 1.43)
+  triangle areas vs rest:
+    GK-LCB-RCB           93.7 (rest 152)
+    LB-LCB-LDM            0.0 (rest 116)
+    RCB-RDM-RB          134.7 (rest 228)
+    CAM-LW-ST            16.0 (rest 165)
+    LDM-RDM-CAM           0.0 (rest 0)
+    LDM-LW-LB             4.9 (rest 467)
+    RDM-RW-RB           550.3 (rest 453)
+    RDM-CAM-RW            4.9 (rest 143)
+    CAM-ST-RW           313.4 (rest 165)
+    LDM-CAM-LW            0.3 (rest 297)
+
+-- ARS positions (home frame) --
+  GK   ARS_1_Raya     x=  1.5 y= 38.0 v=0.00 m/s
+  LB   ARS_5_Calafiori x= 29.7 y= 13.6 v=0.28 m/s
+  LCB  ARS_3_Saliba   x= 25.1 y= 26.4 v=0.00 m/s
+  RCB  ARS_4_Gabriel  x= 26.2 y= 42.1 v=1.74 m/s
+  RB   ARS_2_Timber   x= 30.2 y= 56.1 v=0.27 m/s
+  LDM  ARS_6_Zubimendi x= 43.8 y= 35.0 v=1.55 m/s
+  RDM  ARS_7_Rice     x= 57.7 y= 35.0 v=3.32 m/s
+  LW   ARS_9_Tzolis   x= 68.4 y= 15.8 v=1.81 m/s
+  CAM  ARS_8_Eze      x= 89.8 y= 32.2 v=0.01 m/s
+  RW   ARS_10_Saka    x= 85.8 y= 41.5 v=3.73 m/s
+  ST   ARS_11_Havertz x= 80.4 y= 47.6 v=0.00 m/s
+  hull=2531 m2  x-spread=88.3 z-spread=42.5
+  line lengths vs rest:
+    GK—LCB        26.3 (rest  20.6, ratio 1.27)
+    GK—RCB        25.1 (rest  20.6, ratio 1.22)
+    LB—LCB        13.6 (rest  16.0, ratio 0.85)
+    LCB—RCB       15.8 (rest  16.0, ratio 0.99)
+    RCB—RB        14.6 (rest  16.0, ratio 0.91)
+    LB—LDM        25.6 (rest  27.3, ratio 0.94)
+    LCB—LDM       20.6 (rest  16.1, ratio 1.28)
+    RCB—RDM       32.3 (rest  29.1, ratio 1.11)
+    RB—RDM        34.7 (rest  36.1, ratio 0.96)
+    LDM—RDM       14.0 (rest  14.0, ratio 1.00)
+    LDM—CAM       46.1 (rest  27.0, ratio 1.71)
+    RDM—CAM       32.2 (rest  13.0, ratio 2.47)
+    LB—LW         38.8 (rest  40.0, ratio 0.97)
+    RB—RW         57.4 (rest  40.0, ratio 1.43)
+    LDM—LW        31.2 (rest  34.8, ratio 0.90)
+    RDM—RW        28.8 (rest  25.6, ratio 1.13)
+    CAM—LW        27.0 (rest  22.0, ratio 1.23)
+    CAM—ST        18.0 (rest  15.0, ratio 1.20)
+    CAM—RW        10.1 (rest  22.0, ratio 0.46)
+    LW—ST         34.0 (rest  26.6, ratio 1.28)
+    ST—RW          8.1 (rest  26.6, ratio 0.31)
+  triangle areas vs rest:
+    GK-LCB-RCB          192.1 (rest 152)
+    LB-LCB-LDM          139.5 (rest 116)
+    RCB-RDM-RB          234.6 (rest 228)
+    CAM-LW-ST           241.8 (rest 165)
+    LDM-RDM-CAM          19.2 (rest 0)
+    LDM-LW-LB           398.9 (rest 467)
+    RDM-RW-RB           386.1 (rest 453)
+    RDM-CAM-RW          143.9 (rest 143)
+    CAM-ST-RW            13.1 (rest 165)
+    LDM-CAM-LW          407.9 (rest 297)
+
+=== C5. Receiver behaviour: recvDisp + recvStatic (vs real 2.3 m / 17.1%) ===
+  passes parsed: 687 receptions found of 691 pass events (reception = ball within 3.0 m of receiver within 8 s after kick)
+  successful receptions measured: 687
+  recvDisp median=1.74 m  mean=2.11 m  p90=3.81 m  (real median 2.3 m)
+  recvStatic (v<0.5 at reception): 71/687 = 10.3%  (real 17.1%)
+  lead distance (kick pos -> lead point) median=0.94 m mean=1.39 m
+
+=== C6. New (line-hold T2) vs P1-backup timeline (same seed 8) ===
+backup frames=5401 events=3854 score=None goals=[{'t': 150.6, 'player': 'ARS_10_Saka', 'action': 'goal', 'anim': 'BLANK', 'note': 'free kick'}, {'t': 2215, 'player': 'MU_9_Rashford', 'action': 'goal', 'anim': 'BLANK', 'note': 'long shot'}, {'t': 2673.1, 'player': 'MU_8_Fernandes', 'action': 'goal', 'anim': 'BLANK', 'note': ''}, {'t': 3310.4, 'player': 'MU_11_Sesko', 'action': 'goal', 'anim': 'BLANK', 'note': 'header from corner'}]
+new    frames=5401 events=3640 score=None goals=[{'t': 519.2, 'player': 'ARS_8_Eze', 'action': 'goal', 'anim': 'BLANK', 'note': ''}]
+mean |pos_new - pos_backup| per player-frame: 13.68 m (median 9.12 m, p90 31.83 m)
+NOTE: score change 3-1 -> 0-1 is the ORBIT FIX (between the two trees), not line-hold (A/B shows line-hold bit-identical to post-orbit baseline at g_pull=0).
+
+=== C7. Stand% whole match per player (yardstick: real 7.5%) ===
+-- MU --
+  MU_10_Amad     stand= 35.6%  mean v=1.85 m/s
+  MU_11_Sesko    stand= 27.9%  mean v=2.07 m/s
+  MU_1_Lammens   stand= 62.9%  mean v=0.75 m/s
+  MU_2_Mazraoui  stand= 22.8%  mean v=1.92 m/s
+  MU_3_deLigt    stand=  9.4%  mean v=2.33 m/s
+  MU_4_Yoro      stand= 15.0%  mean v=2.35 m/s
+  MU_5_Shaw      stand= 23.1%  mean v=1.88 m/s
+  MU_6_Baleba    stand=  9.2%  mean v=2.67 m/s
+  MU_7_Mainoo    stand= 19.8%  mean v=2.10 m/s
+  MU_8_Fernandes stand= 18.7%  mean v=2.37 m/s
+  MU_9_Rashford  stand= 36.5%  mean v=1.85 m/s
+  TEAM MU: stand=25.5%  mean v=2.01 m/s
+-- ARS --
+  ARS_10_Saka    stand= 30.3%  mean v=2.00 m/s
+  ARS_11_Havertz stand= 29.7%  mean v=1.78 m/s
+  ARS_1_Raya     stand= 54.8%  mean v=0.67 m/s
+  ARS_2_Timber   stand= 20.3%  mean v=2.06 m/s
+  ARS_3_Saliba   stand= 10.6%  mean v=2.47 m/s
+  ARS_4_Gabriel  stand= 11.1%  mean v=2.43 m/s
+  ARS_5_Calafiori stand= 21.0%  mean v=2.04 m/s
+  ARS_6_Zubimendi stand= 18.1%  mean v=2.09 m/s
+  ARS_7_Rice     stand= 13.3%  mean v=2.45 m/s
+  ARS_8_Eze      stand= 25.3%  mean v=1.80 m/s
+  ARS_9_Tzolis   stand= 31.3%  mean v=1.65 m/s
+  TEAM ARS: stand=24.2%  mean v=1.95 m/s
+
+=== C8. Ball-swarm / stacks / pivot inversion (whole match, 1 Hz frames) ===
+frames by max same-team players within 3 m of the ball:
+  0 players:  934 frames (17.3%)
+  1 players: 2877 frames (53.3%)
+  2 players:  761 frames (14.1%)
+  3 players:  341 frames (6.3%)
+  4 players:  209 frames (3.9%)
+  5 players:  122 frames (2.3%)
+  6 players:   89 frames (1.6%)
+  7 players:   40 frames (0.7%)
+  8 players:   14 frames (0.3%)
+  9 players:   14 frames (0.3%)
+frames with >=1 same-team pair <1 m apart (a stack): 2228 (41.3%)
+most frequent stacked pairs:
+  MU deLigt + Yoro: 467 frames
+  MU Mainoo + Fernandes: 392 frames
+  ARS Rice + Eze: 349 frames
+  MU Sesko + Fernandes: 349 frames
+  ARS Havertz + Eze: 246 frames
+  MU Baleba + Fernandes: 208 frames
+  ARS Saliba + Gabriel: 207 frames
+  MU Baleba + Mainoo: 195 frames
+pivot shear: n=10802  inverted (|angle|>90 deg, RDM behind LDM): 1945 (18.0%)  mean=-2.8 deg
+  shear angle p10=-89 p50=0 p90=70 deg
